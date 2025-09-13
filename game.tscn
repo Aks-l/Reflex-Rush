@@ -1,0 +1,28 @@
+[gd_scene load_steps=3 format=3 uid="uid://dqttimpcemr2j"]
+
+[ext_resource type="Script" uid="uid://dhe2f6lvpebtr" path="res://game.gd" id="1_80nbo"]
+[ext_resource type="PackedScene" uid="uid://d0xpq8t3b2bpu" path="res://mole.tscn" id="2_e2o6t"]
+
+[node name="Game" type="Control"]
+layout_mode = 3
+anchor_right = 0.354
+anchor_bottom = 1.009
+offset_right = -4.80801
+offset_bottom = 0.167969
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_80nbo")
+mole_scene = ExtResource("2_e2o6t")
+spawn_area = Rect2(0, 0, 500, 1000)
+
+[node name="GlobalTimer" type="Timer" parent="."]
+wait_time = 7.659
+one_shot = true
+autostart = true
+
+[node name="SpawnTimer" type="Timer" parent="."]
+wait_time = 1.09
+autostart = true
+
+[connection signal="timeout" from="GlobalTimer" to="." method="_on_gametimer_timeout"]
+[connection signal="timeout" from="SpawnTimer" to="." method="_on_spawntimer_timeout"]
