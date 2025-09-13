@@ -11,6 +11,7 @@ offset_right = -4.80801
 offset_bottom = 0.167969
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 script = ExtResource("1_80nbo")
 mole_scene = ExtResource("2_e2o6t")
 spawn_area = Rect2(0, 0, 500, 1000)

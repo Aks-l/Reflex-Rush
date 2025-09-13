@@ -1,5 +1,6 @@
 extends Node2D
 
+@export var type: MoleType
 @export var lifetime := 2.0
 
 func _ready():
@@ -13,6 +14,6 @@ func _ready():
 func _on_timeout():
 	queue_free()
 
-func _on_click_mole(viewport: Node, event: InputEvent, shape_idx: int) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+func _on_click_mole(_viewport: Node, event: InputEvent, _shape_idx: int) -> void:
+	if (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) or (event is InputEventScreenTouch and event.pressed):
 		queue_free()
