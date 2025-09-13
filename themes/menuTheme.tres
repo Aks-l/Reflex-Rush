@@ -1,0 +1,4 @@
+[gd_resource type="Theme" format=3 uid="uid://b8llt17ymeiar"]
+
+[resource]
+Button/colors/font_color = Color(0.461514, 0.461513, 0.461513, 1)
