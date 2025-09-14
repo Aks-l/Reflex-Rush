@@ -4,11 +4,16 @@ extends Control
 @export var spawn_area: Rect2
 @export var possible_moles: Array[MoleType]
 
-var score: int = 0
+var score: float = 0
 @onready var score_label: Label = $ScoreCounter
+@onready var timer: Timer = $GlobalTimer
+@onready var time_label: Label = $TimeLabel
 
 func _ready():
 	pass
+	
+func _process(_delta: float) -> void:
+	time_label.text = "Time left: %.2f" % timer.time_left
 	
 func _on_gametimer_timeout() -> void:
 	print("Time's up")
@@ -31,8 +36,8 @@ func assign_random(mole: Node2D):
 	#CONNECT TO PRESSED-SIGNAL
 	mole.pressed.connect(_on_mole_pressed)
 	
-func _on_mole_pressed(points:int) -> void:
+func _on_mole_pressed(points:float) -> void:
 	score += points
-	score_label.text = "Score: " + str(score)
+	score_label.text = "Score: %.2f" % score
 	
 	

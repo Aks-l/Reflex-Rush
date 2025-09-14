@@ -21,12 +21,12 @@ spawn_area = Rect2(0, 0, 500, 1000)
 possible_moles = Array[ExtResource("3_7jktm")]([ExtResource("4_ryrav"), ExtResource("5_eow3j")])
 
 [node name="GlobalTimer" type="Timer" parent="."]
-wait_time = 7.659
+wait_time = 20.0
 one_shot = true
 autostart = true
 
 [node name="SpawnTimer" type="Timer" parent="."]
-wait_time = 1.09
+wait_time = 1.5
 autostart = true
 
 [node name="ScoreCounter" type="Label" parent="."]
@@ -34,6 +34,20 @@ layout_mode = 0
 offset_right = 40.0
 offset_bottom = 23.0
 text = "Score: 0"
+
+[node name="TimeLabel" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.008
+anchor_top = 0.039
+anchor_right = 0.008
+anchor_bottom = 0.039
+offset_left = -0.000576019
+offset_top = -0.375828
+offset_right = 283.999
+offset_bottom = 22.6242
+grow_horizontal = 2
+text = "Time left:"
 
 [connection signal="timeout" from="GlobalTimer" to="." method="_on_gametimer_timeout"]
 [connection signal="timeout" from="SpawnTimer" to="." method="_on_spawntimer_timeout"]

@@ -3,7 +3,9 @@ extends Node2D
 @export var type: MoleType
 @export var lifetime: float
 
-signal pressed(points: int)
+signal pressed(points: float)
+
+var t: Timer
 
 func _ready():
 	_apply_type()
@@ -18,7 +20,7 @@ func _apply_type() -> void:
 			lifetime = type.lifetime
 
 func _apply_timer():
-	var t = Timer.new()
+	t = Timer.new()
 	t.wait_time = lifetime
 	t.one_shot = true
 	add_child(t)
@@ -30,6 +32,6 @@ func _on_timeout():
 
 func _on_click_mole(_viewport: Node, event: InputEvent, _shape_idx: int) -> void:
 	if (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) or (event is InputEventScreenTouch and event.pressed):
-		pressed.emit(type.points)
-		print(type.points)
+		pressed.emit(type.points*t.time_left)
+		print(type.points * t.time_left)
 		queue_free()
