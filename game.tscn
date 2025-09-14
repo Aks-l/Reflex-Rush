@@ -29,5 +29,11 @@ autostart = true
 wait_time = 1.09
 autostart = true
 
+[node name="ScoreCounter" type="Label" parent="."]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 23.0
+text = "Score: 0"
+
 [connection signal="timeout" from="GlobalTimer" to="." method="_on_gametimer_timeout"]
 [connection signal="timeout" from="SpawnTimer" to="." method="_on_spawntimer_timeout"]

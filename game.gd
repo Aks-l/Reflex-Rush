@@ -4,6 +4,8 @@ extends Control
 @export var spawn_area: Rect2
 @export var possible_moles: Array[MoleType]
 
+var score: int = 0
+@onready var score_label: Label = $ScoreCounter
 
 func _ready():
 	pass
@@ -25,5 +27,12 @@ func assign_random(mole: Node2D):
 	#RANDOM TYPE
 	var chosen_mole: MoleType = possible_moles.pick_random()
 	mole.type = chosen_mole
+	
+	#CONNECT TO PRESSED-SIGNAL
+	mole.pressed.connect(_on_mole_pressed)
+	
+func _on_mole_pressed(points:int) -> void:
+	score += points
+	score_label.text = "Score: " + str(score)
 	
 	
