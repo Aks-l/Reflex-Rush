@@ -2,12 +2,8 @@ extends Control
 
 @export var mole_scene: PackedScene
 @export var spawn_area: Rect2
+@export var possible_moles: Array[MoleType]
 
-var moleTypes = ["RED", "BLUE"]
-var mole_sprites = {
-	"RED": preload("res://moleRED.png"),
-	"BLUE": preload("res://moleBLUE.png")
-}
 
 func _ready():
 	pass
@@ -27,7 +23,7 @@ func assign_random(mole: Node2D):
 	mole.position = Vector2(spawnX, spawnY)
 	
 	#RANDOM TYPE
-	var color = moleTypes[randi() % moleTypes.size()]
-	mole.get_node("Sprite2D").texture = mole_sprites[color]
+	var chosen_mole: MoleType = possible_moles.pick_random()
+	mole.type = chosen_mole
 	
 	

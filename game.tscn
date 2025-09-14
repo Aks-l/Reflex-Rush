@@ -1,7 +1,10 @@
-[gd_scene load_steps=3 format=3 uid="uid://dqttimpcemr2j"]
+[gd_scene load_steps=6 format=3 uid="uid://dqttimpcemr2j"]
 
 [ext_resource type="Script" uid="uid://dhe2f6lvpebtr" path="res://game.gd" id="1_80nbo"]
 [ext_resource type="PackedScene" uid="uid://d0xpq8t3b2bpu" path="res://mole.tscn" id="2_e2o6t"]
+[ext_resource type="Script" uid="uid://eu8f2f08lxm" path="res://moles/MoleType.gd" id="3_7jktm"]
+[ext_resource type="Resource" uid="uid://c7h1w82albipf" path="res://moles/moleBLUE.tres" id="4_ryrav"]
+[ext_resource type="Resource" uid="uid://dtc1oijkw5td8" path="res://moles/moleRED.tres" id="5_eow3j"]
 
 [node name="Game" type="Control"]
 layout_mode = 3
@@ -15,6 +18,7 @@ mouse_filter = 2
 script = ExtResource("1_80nbo")
 mole_scene = ExtResource("2_e2o6t")
 spawn_area = Rect2(0, 0, 500, 1000)
+possible_moles = Array[ExtResource("3_7jktm")]([ExtResource("4_ryrav"), ExtResource("5_eow3j")])
 
 [node name="GlobalTimer" type="Timer" parent="."]
 wait_time = 7.659

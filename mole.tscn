@@ -1,6 +1,6 @@
 [gd_scene load_steps=4 format=3 uid="uid://d0xpq8t3b2bpu"]
 
-[ext_resource type="Texture2D" uid="uid://dmre83lhig0sg" path="res://moleRED.png" id="1_dmcpu"]
+[ext_resource type="Texture2D" uid="uid://dmre83lhig0sg" path="res://moles/moleRED.png" id="1_dmcpu"]
 [ext_resource type="Script" uid="uid://b50gjtkhgyfa7" path="res://mole.gd" id="1_fo5de"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fo5de"]

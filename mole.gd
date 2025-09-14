@@ -1,9 +1,21 @@
 extends Node2D
 
 @export var type: MoleType
-@export var lifetime := 2.0
+@export var lifetime: float
 
 func _ready():
+	_apply_type()
+	_apply_timer()
+
+func _apply_type() -> void:
+	if type:
+		var sprite := $Sprite2D as Sprite2D
+		if sprite:
+			sprite.texture = type.texture
+		if type.lifetime > 0.0:
+			lifetime = type.lifetime
+
+func _apply_timer():
 	var t = Timer.new()
 	t.wait_time = lifetime
 	t.one_shot = true

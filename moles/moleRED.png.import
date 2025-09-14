@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dbf6df0x447rn"
-path="res://.godot/imported/moleBLUE.png-4341629495ab80826ec75d1b1e268ebd.ctex"
+uid="uid://dmre83lhig0sg"
+path="res://.godot/imported/moleRED.png-aaa2c8471410890e3921652dfad8f162.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://moleBLUE.png"
-dest_files=["res://.godot/imported/moleBLUE.png-4341629495ab80826ec75d1b1e268ebd.ctex"]
+source_file="res://moles/moleRED.png"
+dest_files=["res://.godot/imported/moleRED.png-aaa2c8471410890e3921652dfad8f162.ctex"]
 
 [params]
 
