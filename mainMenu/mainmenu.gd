@@ -24,4 +24,4 @@ func _on_quit_pressed() -> void:
 
 
 func _on_single_player_button_pressed() -> void:
-	pass #TODO
+	get_tree().change_scene_to_file("res://game.tscn")

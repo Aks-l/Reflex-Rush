@@ -8,16 +8,15 @@
 
 [node name="Game" type="Control"]
 layout_mode = 3
-anchor_right = 0.354
-anchor_bottom = 1.009
-offset_right = -4.80801
-offset_bottom = 0.167969
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_80nbo")
 mole_scene = ExtResource("2_e2o6t")
-spawn_area = Rect2(0, 0, 500, 1000)
+spawn_area = Rect2(0, 0, 412, 740)
 possible_moles = Array[ExtResource("3_7jktm")]([ExtResource("4_ryrav"), ExtResource("5_eow3j")])
 
 [node name="GlobalTimer" type="Timer" parent="."]
