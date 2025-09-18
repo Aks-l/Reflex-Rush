@@ -1,9 +1,8 @@
-# PROG2052-Prosjekt
+# PROG2052_H25_Grp6
 
 
 
 ## Getting started
-
 
 To make it easy for you to get started with GitLab, here's a list of recommended next steps.
 
@@ -16,14 +15,14 @@ Already a pro? Just edit this README.md and make it your own. Want to make it ea
 
 ```
 cd existing_repo
-git remote add origin https://gitlab.stud.idi.ntnu.no/akselhw/prog2052-prosjekt.git
+git remote add origin https://gitlab.stud.idi.ntnu.no/akselhw/prog2052_h25_grp6.git
 git branch -M main
 git push -uf origin main
 ```
 
 ## Integrate with your tools
 
-- [ ] [Set up project integrations](https://gitlab.stud.idi.ntnu.no/akselhw/prog2052-prosjekt/-/settings/integrations)
+- [ ] [Set up project integrations](https://gitlab.stud.idi.ntnu.no/akselhw/prog2052_h25_grp6/-/settings/integrations)
 
 ## Collaborate with your team
 
