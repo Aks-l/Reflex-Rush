@@ -1,0 +1,28 @@
+[gd_scene load_steps=3 format=3 uid="uid://dn7b3d4uuhsug"]
+
+[ext_resource type="Script" uid="uid://d0uru12qvo2ga" path="res://mainMenu/generic_button.gd" id="1_63ny5"]
+[ext_resource type="Theme" uid="uid://b8llt17ymeiar" path="res://themes/menuTheme.tres" id="1_kna63"]
+
+[node name="GenericButton" type="Button"]
+custom_minimum_size = Vector2(30, 20)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -25.0
+offset_top = -15.5
+offset_right = 25.0
+offset_bottom = 15.5
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = ExtResource("1_kna63")
+theme_override_font_sizes/font_size = 30
+action_mode = 0
+text = "Label
+"
+script = ExtResource("1_63ny5")
+
+[connection signal="pressed" from="." to="." method="_on_pressed"]

@@ -1,0 +1,43 @@
+[gd_scene load_steps=2 format=3 uid="uid://dugvc1k0o8hy0"]
+
+[ext_resource type="Texture2D" uid="uid://bil8a44apke1q" path="res://images/icon.svg" id="1_4wnwj"]
+
+[node name="LeaderBoardEntry" type="HBoxContainer"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -128.0
+offset_top = 26.0
+offset_right = 128.0
+offset_bottom = 66.0
+grow_horizontal = 2
+theme_override_constants/separation = 30
+
+[node name="Rank" type="Label" parent="."]
+custom_minimum_size = Vector2(20, 0)
+layout_mode = 2
+text = "1"
+
+[node name="PlayerName" type="Label" parent="."]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+text = "Bob Rock"
+text_overrun_behavior = 1
+
+[node name="Country" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="TextureRect" type="TextureRect" parent="Country"]
+layout_mode = 2
+texture = ExtResource("1_4wnwj")
+expand_mode = 2
+
+[node name="CountryLabel" type="Label" parent="Country"]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+text = "Nepal"
+
+[node name="Score" type="Label" parent="."]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+text = "9000"

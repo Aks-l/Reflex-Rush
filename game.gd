@@ -1,0 +1,43 @@
+extends Control
+
+@export var mole_scene: PackedScene
+@export var spawn_area: Rect2
+@export var possible_moles: Array[MoleType]
+
+var score: float = 0
+@onready var score_label: Label = $ScoreCounter
+@onready var timer: Timer = $GlobalTimer
+@onready var time_label: Label = $TimeLabel
+
+func _ready():
+	pass
+	
+func _process(_delta: float) -> void:
+	time_label.text = "Time left: %.2f" % timer.time_left
+	
+func _on_gametimer_timeout() -> void:
+	print("Time's up")
+
+func _on_spawntimer_timeout() -> void:
+	var mole = mole_scene.instantiate()
+	assign_random(mole)
+	add_child(mole)
+
+func assign_random(mole: Node2D):
+	# RANDOM POSITION
+	var spawnX = randf_range(spawn_area.position.x, spawn_area.position.x + spawn_area.size.x)
+	var spawnY = randf_range(spawn_area.position.y, spawn_area.position.y + spawn_area.size.y)	
+	mole.position = Vector2(spawnX, spawnY)
+	
+	#RANDOM TYPE
+	var chosen_mole: MoleType = possible_moles.pick_random()
+	mole.type = chosen_mole
+	
+	#CONNECT TO PRESSED-SIGNAL
+	mole.pressed.connect(_on_mole_pressed)
+	
+func _on_mole_pressed(points:float) -> void:
+	score += points
+	score_label.text = "Score: %.2f" % score
+	
+	
