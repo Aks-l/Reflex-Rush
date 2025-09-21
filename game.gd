@@ -18,14 +18,22 @@ func _process(_delta: float) -> void:
 	time_label.text = "Time left: %.2f" % timer.time_left
 	
 func _on_gametimer_timeout() -> void:
+	# stop spawning new moles
 	if is_instance_valid(spawn_timer):
 		spawn_timer.stop()
-	game_over_ui.call("show_game_over")
+	# remove all moles
+	for m in get_tree().get_nodes_in_group("spawned_moles"):
+		if is_instance_valid(m):
+			m.queue_free()
+	# show game over screen
+	game_over_ui.call("show_game_over", score)
 
 func _on_spawntimer_timeout() -> void:
 	var mole = mole_scene.instantiate()
 	assign_random(mole)
 	add_child(mole)
+	# track with group for easy removal afterwards
+	mole.add_to_group("spawned_moles")
 
 func assign_random(mole: Node2D):
 	# RANDOM POSITION
