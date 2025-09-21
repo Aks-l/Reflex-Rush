@@ -35,6 +35,17 @@ wait_time = 7.0
 one_shot = true
 autostart = true
 
+[node name="SpawnTimer" type="Timer" parent="."]
+wait_time = 0.534
+autostart = true
+
+[node name="ScoreCounter" type="Label" parent="."]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 23.0
+text = "Score: 0"
+
+[node name="TimeLabel" type="Label" parent="."]
 [node name="GameOver" parent="." instance=ExtResource("6_ryrav")]
 layout_mode = 1
 
