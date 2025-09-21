@@ -8,6 +8,8 @@ var score: float = 0
 @onready var score_label: Label = $ScoreCounter
 @onready var timer: Timer = $GlobalTimer
 @onready var time_label: Label = $TimeLabel
+@onready var spawn_timer: Timer = $SpawnTimer
+@onready var game_over_ui: Control = $GameOver
 
 func _ready():
 	pass
@@ -16,7 +18,9 @@ func _process(_delta: float) -> void:
 	time_label.text = "Time left: %.2f" % timer.time_left
 	
 func _on_gametimer_timeout() -> void:
-	print("Time's up")
+	if is_instance_valid(spawn_timer):
+		spawn_timer.stop()
+	game_over_ui.call("show_game_over")
 
 func _on_spawntimer_timeout() -> void:
 	var mole = mole_scene.instantiate()
