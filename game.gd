@@ -11,6 +11,8 @@ var streak: int = 0
 
 @onready var timer: Timer = get_node_or_null(timer_path) as Timer
 @onready var topbar: Node = get_node_or_null(topbar_path)
+@onready var spawn_timer: Timer = $SpawnTimer
+@onready var game_over_ui: Control = $GameOver
 
 func _ready():
 	# Initialize TopBar, if present
@@ -31,12 +33,22 @@ func _process(_delta: float) -> void:
 		topbar.set_time_left(timer.time_left)
 	
 func _on_gametimer_timeout() -> void:
-	print("Time's up")
+	# stop spawning new moles
+	if is_instance_valid(spawn_timer):
+		spawn_timer.stop()
+	# remove all moles
+	for m in get_tree().get_nodes_in_group("spawned_moles"):
+		if is_instance_valid(m):
+			m.queue_free()
+	# show game over screen
+	game_over_ui.call("show_game_over", score)
 
 func _on_spawntimer_timeout() -> void:
 	var mole = mole_scene.instantiate()
 	assign_random(mole)
 	add_child(mole)
+	# track with group for easy removal afterwards
+	mole.add_to_group("spawned_moles")
 
 func assign_random(mole: Node2D):
 	# RANDOM POSITION
