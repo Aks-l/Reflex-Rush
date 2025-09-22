@@ -6,31 +6,29 @@ extends Control
 
 var score: float = 0
 var streak: int = 0
-@export var score_label_path: NodePath = ^"HBoxContainer/ScoreBox/ScoreCounter"
-@export var time_label_path: NodePath = ^"HBoxContainer/TimeBox/TimeLabel"
-@export var streak_label_path: NodePath = ^"HBoxContainer/StreakBox/StreakLabel"
 @export var timer_path: NodePath = ^"GlobalTimer"
+@export var topbar_path: NodePath = NodePath("")  # Assign to the TopBar node in the scene
 
-@onready var score_label: Label = get_node_or_null(score_label_path) as Label
 @onready var timer: Timer = get_node_or_null(timer_path) as Timer
-@onready var time_label: Label = get_node_or_null(time_label_path) as Label
-@onready var streak_label: Label = get_node_or_null(streak_label_path) as Label
+@onready var topbar: Node = get_node_or_null(topbar_path)
 
 func _ready():
-	# Initialize UI safely in case nodes were moved or renamed
-	if score_label:
-		score_label.text = "Score: %.2f" % score
-	if time_label and timer:
-		time_label.text = "Time left: %.1f" % timer.time_left
-	elif time_label:
-		time_label.text = "Time left: --"
-	if streak_label:
-		streak_label.text = "Streak: %d" % streak
+	# Initialize TopBar, if present
+	if topbar:
+		if topbar.has_method("set_score"):
+			topbar.set_score(score)
+		if topbar.has_method("set_streak"):
+			topbar.set_streak(streak)
+		if topbar.has_method("set_time_left"):
+			if timer:
+				topbar.set_time_left(timer.time_left)
+			else:
+				topbar.set_time_left(0.0)
 	
 func _process(_delta: float) -> void:
-	# Guard against nulls if the scene hierarchy changes
-	if time_label and timer:
-		time_label.text = "Time left: %.1f" % timer.time_left
+	# Update TopBar clock
+	if topbar and timer and topbar.has_method("set_time_left"):
+		topbar.set_time_left(timer.time_left)
 	
 func _on_gametimer_timeout() -> void:
 	print("Time's up")
@@ -57,20 +55,21 @@ func assign_random(mole: Node2D):
 	
 func _on_mole_pressed(points:float) -> void:
 	score += points
-	score_label.text = "Score: %.2f" % score
+	if topbar and topbar.has_method("set_score"):
+		topbar.set_score(score)
 	# Streak logic: RED gives positive points -> increment; BLUE gives negative -> reset
 	if points > 0.0:
 		streak += 1
 	elif points < 0.0:
 		streak = 0
-	if streak_label:
-		streak_label.text = "Streak: %d" % streak
+	if topbar and topbar.has_method("set_streak"):
+		topbar.set_streak(streak)
 
 func _on_mole_missed(mole_type: MoleType) -> void:
 	# If a RED mole (positive points) times out, streak resets
 	if mole_type and mole_type.points > 0:
 		streak = 0
-		if streak_label:
-			streak_label.text = "Streak: %d" % streak
+		if topbar and topbar.has_method("set_streak"):
+			topbar.set_streak(streak)
 	
 	

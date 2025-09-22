@@ -1,10 +1,11 @@
-[gd_scene load_steps=7 format=3 uid="uid://dqttimpcemr2j"]
+[gd_scene load_steps=8 format=3 uid="uid://dqttimpcemr2j"]
 
 [ext_resource type="Script" uid="uid://dhe2f6lvpebtr" path="res://game.gd" id="1_80nbo"]
 [ext_resource type="PackedScene" uid="uid://d0xpq8t3b2bpu" path="res://mole.tscn" id="2_e2o6t"]
 [ext_resource type="Script" uid="uid://eu8f2f08lxm" path="res://moles/MoleType.gd" id="3_7jktm"]
 [ext_resource type="Resource" uid="uid://c7h1w82albipf" path="res://moles/moleBLUE.tres" id="4_ryrav"]
 [ext_resource type="Resource" uid="uid://dtc1oijkw5td8" path="res://moles/moleRED.tres" id="5_eow3j"]
+[ext_resource type="Script" uid="uid://c7ptaoj6q1d38" path="res://ui/top_bar.gd" id="6_topbar"]
 
 [sub_resource type="StyleBoxFlat" id="1"]
 content_margin_left = 8.0
@@ -34,50 +35,63 @@ script = ExtResource("1_80nbo")
 mole_scene = ExtResource("2_e2o6t")
 spawn_area = Rect2(0, 0, 412, 740)
 possible_moles = Array[ExtResource("3_7jktm")]([ExtResource("4_ryrav"), ExtResource("5_eow3j")])
+topbar_path = NodePath("TopBar")
 
-[node name="TopBarBG" type="ColorRect" parent="."]
-layout_mode = 0
+[node name="TopBar" type="Control" parent="."]
+anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 0.15
+mouse_filter = 2
+script = ExtResource("6_topbar")
+
+[node name="TopBarBG" type="ColorRect" parent="TopBar"]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 color = Color(0.05, 0.05, 0.05, 0.75)
 
-[node name="HBoxContainer" type="HBoxContainer" parent="."]
+[node name="HBoxContainer" type="HBoxContainer" parent="TopBar"]
 layout_mode = 0
 anchor_right = 1.0
-anchor_bottom = 0.15
+anchor_bottom = 1.0
 offset_left = 12.0
 offset_top = 8.0
 offset_right = -12.0
 offset_bottom = -8.0
+mouse_filter = 2
 theme_override_constants/separation = 24
 alignment = 1
 
-[node name="ScoreBox" type="PanelContainer" parent="HBoxContainer"]
+[node name="ScoreBox" type="PanelContainer" parent="TopBar/HBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
+mouse_filter = 2
 theme_override_styles/panel = SubResource("1")
 
-[node name="ScoreCounter" type="Label" parent="HBoxContainer/ScoreBox"]
+[node name="ScoreCounter" type="Label" parent="TopBar/HBoxContainer/ScoreBox"]
 layout_mode = 2
 text = "Score: 0"
 horizontal_alignment = 1
 
-[node name="TimeBox" type="PanelContainer" parent="HBoxContainer"]
+[node name="TimeBox" type="PanelContainer" parent="TopBar/HBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
+mouse_filter = 2
 theme_override_styles/panel = SubResource("1")
 
-[node name="TimeLabel" type="Label" parent="HBoxContainer/TimeBox"]
+[node name="TimeLabel" type="Label" parent="TopBar/HBoxContainer/TimeBox"]
 layout_mode = 2
 text = "Time left:"
 horizontal_alignment = 1
 
-[node name="StreakBox" type="PanelContainer" parent="HBoxContainer"]
+[node name="StreakBox" type="PanelContainer" parent="TopBar/HBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
+mouse_filter = 2
 theme_override_styles/panel = SubResource("1")
 
-[node name="StreakLabel" type="Label" parent="HBoxContainer/StreakBox"]
+[node name="StreakLabel" type="Label" parent="TopBar/HBoxContainer/StreakBox"]
 layout_mode = 2
 text = "Streak: 0"
 horizontal_alignment = 1
