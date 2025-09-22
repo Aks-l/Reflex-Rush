@@ -15,6 +15,8 @@ var streak: int = 0
 @onready var game_over_ui: Control = $GameOver
 
 func _ready():
+	# Ensure RNG is seeded once
+	randomize()
 	# Initialize TopBar, if present
 	if topbar:
 		if topbar.has_method("set_score"):
@@ -26,6 +28,12 @@ func _ready():
 				topbar.set_time_left(timer.time_left)
 			else:
 				topbar.set_time_left(0.0)
+
+	# Make sure timers are running
+	if timer:
+		timer.start()
+	if spawn_timer:
+		spawn_timer.start()
 	
 func _process(_delta: float) -> void:
 	# Update TopBar clock
