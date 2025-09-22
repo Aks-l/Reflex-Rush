@@ -4,6 +4,7 @@ extends Node2D
 @export var lifetime: float
 
 signal pressed(points: float)
+signal missed(mole_type: MoleType)
 
 var t: Timer
 
@@ -28,6 +29,8 @@ func _apply_timer():
 	t.start()
 
 func _on_timeout():
+	# Notify game that this mole was missed (timed out)
+	missed.emit(type)
 	queue_free()
 
 func _on_click_mole(_viewport: Node, event: InputEvent, _shape_idx: int) -> void:
