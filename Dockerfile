@@ -1,0 +1,39 @@
+#Builder
+FROM golang:1.25-alpine AS builder
+WORKDIR /app
+
+#Install git for fetching and ca for TLS
+RUN apk add --no-cache git ca-certificates
+
+#Get dependencies
+ENV GOTOOLCHAIN=auto
+COPY go.mod ./
+RUN go mod download
+
+COPY . .
+
+#Build binary
+ENV CGO_ENABLED=0
+RUN go build -ldflags "-s -w -extldflags '-static'" -o server .
+
+
+#Runner stage
+FROM alpine:3.20 AS final
+
+# Add app user, cannot run as root, ensure minimal permissions
+RUN addgroup -S app && adduser -S app -G app
+WORKDIR /home/app
+
+#Certificates for TLS
+RUN apk add --no-cache ca-certificates
+
+#Copy over files
+COPY --from=builder /app/server ./server
+COPY --from=builder /app/config ./config
+
+#Expose service port
+EXPOSE 8080
+
+USER app
+
+ENTRYPOINT ["./server"]
