@@ -1,0 +1,442 @@
+package handlers
+
+import (
+	models "backend-API/Models"
+	"context"
+	"database/sql"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"strconv"
+	"time"
+
+	util "backend-API/Utils"
+
+	"github.com/lib/pq"
+	"github.com/go-playground/validator/v10"
+	"golang.org/x/crypto/bcrypt"
+)
+//TODO: move errors to separate package/file
+
+// ErrAlreadyExists indicates an insert failed due to trying to create a record that already exists
+var ErrAlreadyExists = errors.New("record already exists")
+// ErrValidation indicates a request failed input validation
+var ErrValidation = errors.New("validation error")
+
+// RegisterUser validates input, hashes the password, and inserts the user and credentials in a single transaction
+// Returns the created user model on success
+// Possible errors:
+//   - missing required fields (username, email, password)
+//   - validation errors (invalid email format, username constraints, country code format, password strength)
+//   - email or username already exists
+//   - database errors during insertion
+func RegisterUser(ctx context.Context, db *sql.DB, u models.NewUserStruct) (models.User, error) {
+	if u.Username == "" || u.Email == "" || u.Password == "" {
+		return models.User{}, fmt.Errorf("%w: missing required fields: username, email, and password", ErrValidation)
+	}
+	// Validate fields based on struct tags
+	validate := validator.New()
+	if err := validate.Struct(u); err != nil {
+		return models.User{}, fmt.Errorf("%w: %v", ErrValidation, err)
+	}
+
+	// Check for existing email or username
+	var exists bool
+	if err := db.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM users WHERE email = $1)", u.Email).Scan(&exists); err != nil {
+		return models.User{}, fmt.Errorf("email check failed: %w", err)
+	}
+	if exists {
+		return models.User{}, ErrAlreadyExists
+	}
+	if err := db.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM users WHERE username = $1)", u.Username).Scan(&exists); err != nil {
+		return models.User{}, fmt.Errorf("username check failed: %w", err)
+	}
+	if exists {
+		return models.User{}, ErrAlreadyExists
+	}
+
+	// TODO: evaluate cost and password strength
+	hash, err := bcrypt.GenerateFromPassword([]byte(u.Password), bcrypt.DefaultCost)
+	if err != nil {
+		return models.User{}, err
+	}
+
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return models.User{}, err
+	}
+	defer tx.Rollback()
+
+	var id int64
+	var createdAt time.Time
+	if err := tx.QueryRowContext(ctx, `
+		INSERT INTO users (email, username, display_name, country_code)
+		VALUES ($1, $2, $3, $4)
+		RETURNING id, created_at
+	`, u.Email, u.Username, u.DisplayName, u.CountryCode).Scan(&id, &createdAt); err != nil {
+
+		// Check for unique violation
+		if pgErr, ok := err.(*pq.Error); ok && pgErr.Code == "23505" {
+			return models.User{}, ErrAlreadyExists
+		}
+
+		return models.User{}, err
+	}
+
+	if _, err := tx.ExecContext(ctx, `
+		INSERT INTO login_details (user_id, password_hash)
+		VALUES ($1, $2)
+	`, id, string(hash)); err != nil {
+		return models.User{}, err
+	}
+
+	if err := tx.Commit(); err != nil {
+		return models.User{}, err
+	}
+
+	email := u.Email
+	uname := u.Username
+	return models.User{
+		ID:          id,
+		Email:       &email,
+		Username:    &uname,
+		DisplayName: u.DisplayName,
+		CountryCode: u.CountryCode,
+		CreatedAt:   createdAt,
+	}, nil
+}
+
+// getUserByID fetches a user by id and returns the public model
+// Returns sql.ErrNoRows if not found
+// Possible errors:
+//   - sql.ErrNoRows if user with given ID does not exist
+//   - database errors during query
+func getUserByID(ctx context.Context, db *sql.DB, id int64) (models.User, error) {
+	var row models.UserRow
+	if err := db.QueryRowContext(ctx, `
+		SELECT id, email, username, display_name, country_code, created_at
+		FROM users WHERE id = $1
+	`, id).Scan(&row.ID, &row.Email, &row.Username, &row.DisplayName, &row.CountryCode, &row.CreatedAt); err != nil {
+
+		return models.User{}, err
+	}
+
+	return row.ToModel(), nil
+}
+
+// CountUsers returns the number of rows in the users table
+// Expects: GET /users/count
+// Returns: JSON with {"count": n: int} or appropriate error
+// Possible errors:
+//   - database errors during query
+func CountUsers(db *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			util.LogInfo(fmt.Sprintf("CountUsers: method not allowed: %s", r.Method))
+			util.WriteJSONError(w, "method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+
+		var n int
+		if err := db.QueryRowContext(r.Context(), "SELECT COUNT(*) FROM users").Scan(&n); err != nil {
+			util.LogError(err, "CountUsers: query row")
+			util.WriteJSONError(w, "failed to get user count", http.StatusInternalServerError)
+			return
+		}
+
+		util.WriteJSONResponse(w, map[string]int{"count": n}, http.StatusOK)
+	}
+}
+
+// UpdateUser updates user fields based on the provided map of updates
+// Only fields present in the updates map are modified
+// Returns the updated user model or an error
+// Possible errors:
+//   - no fields to update
+//   - validation errors for provided fields
+//   - user with given ID does not exist
+//   - database errors during update
+func UpdateUser(ctx context.Context, db *sql.DB, id int64, updates map[string]interface{}) (models.User, error) {
+
+	if len(updates) == 0 {
+		return models.User{}, fmt.Errorf("no fields to update")
+	}
+
+	// Validate fields using struct tags
+	validate := validator.New()
+	temp := models.UserDataStruct{}
+
+	updateBytes, err := json.Marshal(updates)
+	if err != nil {
+		return models.User{}, fmt.Errorf("failed to marshal updates: %v", err)
+	}
+	
+	err = json.Unmarshal(updateBytes, &temp)
+	if err != nil {
+		return models.User{}, fmt.Errorf("invalid update data: %v", err)
+	}
+
+	if err := validate.Struct(temp); err != nil {
+		return models.User{}, fmt.Errorf("%w: %v", ErrValidation, err)
+	}
+
+	user, err := getUserByID(ctx, db, id)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return models.User{}, sql.ErrNoRows
+		}
+		return models.User{}, fmt.Errorf("failed to get user by ID: %w", err)
+	}
+
+	// Apply updates to user
+	if temp.Email != nil {
+		user.Email = temp.Email
+	}
+
+	if temp.Username != nil {
+		user.Username = temp.Username
+	}
+
+	if temp.DisplayName != nil {
+		user.DisplayName = temp.DisplayName //TODO: maybe deny multiple users with same display name
+	}
+	
+	if temp.CountryCode != nil {
+		user.CountryCode = temp.CountryCode
+	}
+	
+	// Convert pointer fields to driver-compatible values (string or NULL)
+	var emailVal interface{}
+	if user.Email != nil { emailVal = *user.Email } else { emailVal = nil }
+	var usernameVal interface{}
+	if user.Username != nil { usernameVal = *user.Username } else { usernameVal = nil }
+	var displayNameVal interface{}
+	if user.DisplayName != nil { displayNameVal = *user.DisplayName } else { displayNameVal = nil }
+	var countryCodeVal interface{}
+	if user.CountryCode != nil { countryCodeVal = *user.CountryCode } else { countryCodeVal = nil }
+
+	_, err = db.ExecContext(ctx, `
+		UPDATE users
+		SET email = $1, username = $2, display_name = $3, country_code = $4
+		WHERE id = $5
+	`, emailVal, usernameVal, displayNameVal, countryCodeVal, id)
+
+	if err != nil {
+		return models.User{}, fmt.Errorf("failed to update user: %w", err)
+	}
+
+	return user, nil
+}
+
+// DeleteUser removes a user from the database
+// Returns nil on success or an error
+// Possible errors:
+//   - database errors during deletion
+func DeleteUser(ctx context.Context, db *sql.DB, id int64) error {
+	res, err := db.ExecContext(ctx, "DELETE FROM users WHERE id = $1", id)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return sql.ErrNoRows
+	}
+	return nil
+}
+
+// validateID checks if the provided ID string is a valid integer ID
+// Returns the parsed int64 ID or an error if invalid
+// Possible errors:
+//   - missing ID
+//   - non-integer ID
+//   - negative or zero ID
+func validateID(id string) (int64, error) {
+	if id == "" {
+		return 0, fmt.Errorf("missing ID: no ID provided")
+	}
+
+	idInt, err := strconv.ParseInt(id, 10, 64)
+	if err != nil {
+		return 0, fmt.Errorf("invalid ID: %v", err)
+	}
+
+	if idInt <= 0 {
+		return 0, fmt.Errorf("invalid ID: must be a positive integer, got %d", idInt)
+	}
+
+	return idInt, nil
+}
+
+// UserHandler handles requests tied to user data
+// Supports:
+//   - GET /users?id={id} to fetch user data by ID
+//   - POST /users to register a new user (Expects JSON body: {"username": string, "display_name": string, "country_code": string, "email": string, "password": string})
+//
+// Returns: JSON with user data or appropriate error
+// Endpoints:
+//   - GET /users?id={id} to fetch user data by ID
+//   - POST /users to register a new user
+//   - DELETE /users?id={id} to delete a user by ID
+//   - PUT/PATCH /users?id={id} to update user fields (Expects JSON body with fields to update)
+//
+// Returns: JSON with user data or appropriate error
+// TODO: require authentication for certain actions
+func UserHandler(db *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		switch r.Method {
+		case http.MethodGet:
+			// Get userdata by ID
+			id := r.URL.Query().Get("id")
+			if id == "" {
+				util.LogInfo("UserHandler: missing user ID in query")
+				util.WriteJSONError(w, "missing user ID", http.StatusBadRequest)
+				return
+			}
+
+			userID, err := validateID(id)
+			if err != nil {
+				util.WriteJSONError(w, fmt.Sprintf("invalid user ID: %v", err), http.StatusBadRequest)
+				return
+			}
+			
+			user, err := getUserByID(r.Context(), db, userID)
+			if err != nil {
+				if errors.Is(err, sql.ErrNoRows) {
+					util.WriteJSONError(w, "user not found", http.StatusNotFound)
+					return
+				}
+				util.LogError(err, "UserHandler: GetUserByID")
+				util.WriteJSONError(w, "failed to get user", http.StatusInternalServerError)
+				return
+			}
+
+			util.WriteJSONResponse(w, user, http.StatusOK)
+
+		case http.MethodPost:
+			// Register a new user
+			var user models.NewUserStruct
+			var requestBody, err = io.ReadAll(r.Body)
+			defer util.SafeClose(r.Body, "UserHandler: close request body")
+
+			if err != nil {
+				util.LogError(err, "UserHandler: read request body")
+				util.WriteJSONError(w, fmt.Sprintf("failed to read request body: %v", err), http.StatusBadRequest)
+				return
+			}
+
+			if err := json.Unmarshal(requestBody, &user); err != nil {
+				util.LogError(err, "UserHandler: parse json")
+				util.WriteJSONError(w, fmt.Sprintf("invalid request body: %v", err), http.StatusBadRequest)
+				return
+			}
+
+			created, err := RegisterUser(r.Context(), db, user)
+			if err != nil {
+				if errors.Is(err, ErrValidation) {
+					util.WriteJSONError(w, err.Error(), http.StatusBadRequest)
+					return
+				}
+				if errors.Is(err, ErrAlreadyExists) {
+					util.LogError(err, "UserHandler: user already exists")
+					util.WriteJSONError(w, "email or username already exists", http.StatusConflict)
+					return
+				}
+			
+				util.LogError(err, "UserHandler: CreateUserWithPassword")
+				util.WriteJSONError(w, "failed to create user", http.StatusInternalServerError)
+				return
+			}
+			
+			util.WriteJSONResponse(w, created, http.StatusCreated)
+
+		case http.MethodDelete:
+			// Delete user
+			idStr := r.URL.Query().Get("id")
+			if idStr == "" {
+				util.LogInfo("UserHandler: missing user ID in query for delete")
+				util.WriteJSONError(w, "missing user ID", http.StatusBadRequest)
+				return
+			}
+
+			id, err := validateID(idStr)
+			if err != nil {
+				util.LogError(err, "UserHandler: validateID")
+				util.WriteJSONError(w, fmt.Sprintf("invalid user ID: %v", err), http.StatusBadRequest)
+				return
+			}
+
+			if err := DeleteUser(r.Context(), db, id); err != nil {
+				if errors.Is(err, sql.ErrNoRows) {
+					util.WriteJSONError(w, "user not found", http.StatusNotFound)
+					return
+				}
+				util.LogError(err, "UserHandler: DeleteUser")
+				util.WriteJSONError(w, fmt.Sprintf("failed to delete user: %v", err), http.StatusInternalServerError) //TODO: maybe not expose internal error
+				return
+			}
+
+			util.WriteJSONResponse(w, map[string]string{"status": "user deleted"}, http.StatusOK)
+
+		case http.MethodPut, http.MethodPatch:
+			// Update user
+			idStr := r.URL.Query().Get("id")
+			if idStr == "" {
+				util.LogInfo("UserHandler: missing user ID in query for update")
+				util.WriteJSONError(w, "missing user ID", http.StatusBadRequest)
+				return
+			}
+
+			id, err := validateID(idStr)
+			if err != nil {
+				util.LogError(err, "UserHandler: validateID")
+				util.WriteJSONError(w, fmt.Sprintf("invalid user ID: %v", err), http.StatusBadRequest)
+				return
+			}
+
+			var updates map[string]interface{}
+			body, err := io.ReadAll(r.Body)
+			defer util.SafeClose(r.Body, "UserHandler: close request body (update)")
+			if err != nil {
+				util.LogError(err, "UserHandler: read request body (update)")
+				util.WriteJSONError(w, fmt.Sprintf("failed to read request body: %v", err), http.StatusBadRequest)
+				return
+			}
+
+			if err := json.Unmarshal(body, &updates); err != nil {
+				util.LogError(err, "UserHandler: parse json (update)")
+				util.WriteJSONError(w, fmt.Sprintf("invalid request body: %v", err), http.StatusBadRequest)
+				return
+			}
+
+			user, err := UpdateUser(r.Context(), db, id, updates)
+			if err != nil {
+				if errors.Is(err, sql.ErrNoRows) {
+					util.WriteJSONError(w, "user not found", http.StatusNotFound)
+					return
+				}
+				if errors.Is(err, ErrValidation) {
+					util.WriteJSONError(w, err.Error(), http.StatusBadRequest)
+					return
+				}
+				// Check for unique violation
+				var pgErr *pq.Error
+
+				if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+					util.WriteJSONError(w, "email or username already exists", http.StatusConflict)
+					return
+				}
+
+				util.LogError(err, "UserHandler: UpdateUser")
+				util.WriteJSONError(w, "failed to update user", http.StatusInternalServerError)
+				return
+			}
+
+			util.WriteJSONResponse(w, user, http.StatusOK)
+
+		default:
+			util.LogInfo(fmt.Sprintf("UserHandler: method not allowed: %s", r.Method))
+			util.WriteJSONError(w, "method not allowed", http.StatusMethodNotAllowed)
+		}
+	}
+}

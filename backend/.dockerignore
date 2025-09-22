@@ -1,0 +1,26 @@
+# VCS
+.git
+.gitignore
+
+# Modules cache (let Docker layer caching handle)
+**/vendor
+
+# Binaries
+server
+*.exe
+*.out
+*.test
+
+# Editor / OS
+.idea
+.vscode
+.DS_Store
+Thumbs.db
+
+# Logs / temp
+*.log
+*.tmp
+
+
+*.txt
+*.json
