@@ -22,6 +22,10 @@ window/size/viewport_height=740
 window/stretch/mode="canvas_items"
 window/handheld/orientation=1
 
+[dotnet]
+
+project/assembly_name="NinjaReflex"
+
 [rendering]
 
 renderer/rendering_method="mobile"
