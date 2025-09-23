@@ -11,26 +11,12 @@ var players = [
 	{"name": "Bob Builder The long named", "score": 2}, 
 	{"name": "BoB Rock", "score": 5},
 	{"name": "BoB Rock", "score": 12},
-	{"name": "BoB Rock", "score": 150},
-	{"name": "BoB Rock", "score": 150},
-	{"name": "BoB Rock", "score": 150},
+	{"name": "BoB Rock", "score": 113},
+	{"name": "BoB Rock", "score": 124},
+	{"name": "Joe Shcmoe", "score": 45},
 	{"name": "BoB Rock", "score": 6},
-	{"name": "BoB Rock", "score": 150},
-	{"name": "BoB Rock", "score": 50},
-	{"name": "BoB Rock", "score": 150},
-	{"name": "BoB Rock", "score": 150},
-	{"name": "BoB Rock", "score": 150},
-	{"name": "BoB Rock", "score": 60},
-	{"name": "BoB Rock", "score": 150},
-	{"name": "BoB Rock", "score": 150},
-	{"name": "BoB Rock", "score": 1},
-	{"name": "BoB Rock", "score": 1},
-	{"name": "BoB Rock", "score": 1},
-	{"name": "BoB Rock", "score": 1},
-	{"name": "BoB Rock", "score": 1},
-	{"name": "BoB Rock", "score": 1},
-	{"name": "BoB Rock", "score": 1},
-	{"name": "BoB Rock", "score": 1},
+	{"name": "BoB Rock", "score": 56},
+	{"name": "BoB Rock", "score": 50}
 	
 ]
 func _ready():
@@ -42,6 +28,7 @@ func _ready():
 	
 
 func populate_leaderboard(players_data: Array) -> void:
+	players_data.sort_custom(_sort_by_score)
 	for i in range(players_data.size()):
 		var player = players_data[i]
 		var entry = entry_scene.instantiate()
@@ -72,3 +59,6 @@ func load_from_file() -> Array:
 		return content
 	else:
 		return []
+		
+func _sort_by_score(a, b):
+	return a["score"] > b["score"]
