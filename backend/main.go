@@ -1,0 +1,36 @@
+package main
+
+import (
+	"log"
+	"net/http"
+
+	database "backend-API/Database"
+	handlers "backend-API/Handlers"
+)
+
+func main() {
+	mux := http.NewServeMux()
+
+	// open DB once and reuse
+	dbCfg, err := database.LoadConfigFromFile("config/db.json")
+	if err != nil { log.Fatalf("load db config: %v", err) }
+	db := database.MustOpen(dbCfg)
+	defer db.Close()
+
+	// apply pool settings from JSON config
+	database.ApplyPool(db, dbCfg)
+
+	// Health routes
+	mux.HandleFunc("/health", handlers.Health())
+	mux.HandleFunc("/db/health", handlers.DBPing(db))
+
+	// User routes
+	mux.HandleFunc("/users/count", handlers.CountUsers(db))
+	mux.HandleFunc("/users", handlers.UserHandler(db))
+
+
+	log.Println("Server listening on :8080")
+	if err := http.ListenAndServe(":8080", mux); err != nil {
+		log.Fatalf("server error: %v", err)
+	}
+}
