@@ -1,4 +1,4 @@
-extends Control
+extends "res://ui/base_top_bar.gd"
 class_name TopBar
 
 @export var score_label_path: NodePath = ^"HBoxContainer/ScoreBox/ScoreCounter"
