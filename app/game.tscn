@@ -24,14 +24,12 @@ topbar_path = NodePath("TopBar")
 
 [node name="TopBar" parent="." instance=ExtResource("6_topbar_scene")]
 layout_mode = 1
-anchors_preset = -1
 
 [node name="SpawnTimer" type="Timer" parent="."]
 wait_time = 1.2
-autostart = true
 
 [node name="GlobalTimer" type="Timer" parent="."]
-wait_time = 7.0
+wait_time = 30.0
 one_shot = true
 autostart = true
 
