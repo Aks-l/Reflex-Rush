@@ -1,3 +1,11 @@
+*/addons
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+
+
+
+# other
+.dat
+.json
