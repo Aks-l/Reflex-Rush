@@ -3,6 +3,9 @@ extends Node2D
 @export var type: MoleType
 @export var lifetime: float
 
+@onready var sprite: Sprite2D = $Sprite2D
+@onready var hit: CollisionShape2D = $CollisionShape2D
+
 signal pressed(points: float)
 signal missed(mole_type: MoleType)
 
@@ -14,7 +17,6 @@ func _ready():
 
 func _apply_type() -> void:
 	if type:
-		var sprite := $Sprite2D as Sprite2D
 		if sprite:
 			sprite.texture = type.texture
 		if type.lifetime > 0.0:
@@ -38,3 +40,20 @@ func _on_click_mole(_viewport: Node, event: InputEvent, _shape_idx: int) -> void
 		pressed.emit(type.points*t.time_left)
 		print(type.points * t.time_left)
 		queue_free()
+
+func set_size(pixels: float) -> void:
+	if sprite and sprite.texture:
+		var tex_size := sprite.texture.get_size()
+		var scale_factor : float = pixels / max(tex_size.x, tex_size.y)
+		sprite.scale = Vector2.ONE * scale_factor
+		sprite.centered = true
+		self.position -= Vector2.ZERO 
+		
+	if hit and hit.shape:
+		var r := hit.shape
+		if r is RectangleShape2D:
+			r.size = Vector2(pixels, pixels)
+		elif r is CircleShape2D:
+			r.radius = pixels * 0.5
+		
+		hit.position = Vector2.ZERO
