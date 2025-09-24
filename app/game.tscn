@@ -1,7 +1,7 @@
 [gd_scene load_steps=8 format=3 uid="uid://dqttimpcemr2j"]
 
 [ext_resource type="Script" uid="uid://dhe2f6lvpebtr" path="res://game.gd" id="1_80nbo"]
-[ext_resource type="PackedScene" uid="uid://d0xpq8t3b2bpu" path="res://mole.tscn" id="2_e2o6t"]
+[ext_resource type="PackedScene" uid="uid://e0r17bb43gto" path="res://mole.tscn" id="2_e2o6t"]
 [ext_resource type="Script" uid="uid://eu8f2f08lxm" path="res://moles/MoleType.gd" id="3_7jktm"]
 [ext_resource type="Resource" uid="uid://c7h1w82albipf" path="res://moles/moleBLUE.tres" id="4_ryrav"]
 [ext_resource type="Resource" uid="uid://dtc1oijkw5td8" path="res://moles/moleRED.tres" id="5_eow3j"]
@@ -35,6 +35,17 @@ wait_time = 7.0
 one_shot = true
 autostart = true
 
+[node name="SpawnTimer" type="Timer" parent="."]
+wait_time = 1.06
+autostart = true
+
+[node name="ScoreCounter" type="Label" parent="."]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 23.0
+text = "Score: 0"
+
+[node name="TimeLabel" type="Label" parent="."]
 [node name="GameOver" parent="." instance=ExtResource("6_ryrav")]
 layout_mode = 1
 
