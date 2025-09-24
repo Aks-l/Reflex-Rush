@@ -9,15 +9,17 @@ var score: float = 0
 @onready var timer: Timer = $GlobalTimer
 @onready var time_label: Label = $TimeLabel
 
-var GRID_X: int = 10
-var GRID_Y: int = 10
+var GRID_X: int = 4
+var GRID_Y: int = 5
 var spawn_locations: Array[Vector2]
 var mole_size: int
+
+
 
 func _ready():
 	spawn_locations = get_spawn_locations(GRID_X, GRID_Y)
 	mole_size = get_mole_size(GRID_X, GRID_Y)
-	
+
 func _process(_delta: float) -> void:
 	time_label.text = "Time left: %.2f" % timer.time_left
 	

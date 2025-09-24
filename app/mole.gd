@@ -40,20 +40,28 @@ func _on_click_mole(_viewport: Node, event: InputEvent, _shape_idx: int) -> void
 		pressed.emit(type.points*t.time_left)
 		print(type.points * t.time_left)
 		queue_free()
-
+		
 func set_size(pixels: float) -> void:
-	if sprite and sprite.texture:
-		var tex_size := sprite.texture.get_size()
-		var scale_factor : float = pixels / max(tex_size.x, tex_size.y)
-		sprite.scale = Vector2.ONE * scale_factor
-		sprite.centered = true
-		self.position -= Vector2.ZERO 
-		
-	if hit and hit.shape:
-		var r := hit.shape
-		if r is RectangleShape2D:
-			r.size = Vector2(pixels, pixels)
-		elif r is CircleShape2D:
-			r.radius = pixels * 0.5
-		
-		hit.position = Vector2.ZERO
+	if not (sprite and sprite.texture and hit):
+		return
+
+	pixels = max(pixels, 8.0)
+
+	var tex_size: Vector2 = sprite.texture.get_size()
+	var k: float = pixels / max(tex_size.x, tex_size.y)
+	sprite.centered = true
+	sprite.position = Vector2.ZERO
+	sprite.scale = Vector2(k, k)
+
+	var vis_size := Vector2(
+		tex_size.x * abs(sprite.scale.x),
+		tex_size.y * abs(sprite.scale.y)
+	)
+
+	var rect := RectangleShape2D.new()
+	rect.size = vis_size            
+	hit.shape = rect
+
+	hit.position = Vector2.ZERO
+	hit.scale = Vector2.ONE     
+	hit.disabled = false
