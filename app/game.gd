@@ -14,6 +14,7 @@ const LIFETIME_EFFECT_STRENGTH := 0.4
 
 var score: float = 0
 var streak: int = 0
+var on_fire_meter: int = 0
 var potential_max_score: float = 0.0
 var _performance_modifier: float = 0.0
 @export var timer_path: NodePath = ^"GlobalTimer"
@@ -37,7 +38,8 @@ func _ready():
 	if timer:
 		timer.start()
 	if spawn_timer:
-		spawn_timer.wait_time = SpawnRateUtil.wait_time(base_spawn_wait_time, streak)
+		var base_wait := SpawnRateUtil.wait_time(base_spawn_wait_time, streak)
+		spawn_timer.wait_time = base_wait * SpawnRateUtil.on_fire_multiplier(on_fire_meter)
 		spawn_timer.start()
 	
 func _process(_delta: float) -> void:
@@ -94,8 +96,10 @@ func _on_mole_pressed(points:float) -> void:
 	# Streak logic: RED gives positive points -> increment; BLUE gives negative -> reset
 	if points > 0.0:
 		streak += 1
+		on_fire_meter += 1
 	elif points < 0.0:
 		streak = 0
+		on_fire_meter = max(on_fire_meter - 20, 0) ### Blue mole penalty to on-fire meter
 	topbar.set_streak(streak)
 	_update_spawn_timer_from_streak()
 
@@ -103,6 +107,8 @@ func _on_mole_missed(mole_type: MoleType) -> void:
 	# If a RED mole (positive points) times out, streak resets
 	if mole_type and mole_type.points > 0:
 		streak = 0
+	# Missing a red (or other positive) reduces the on-fire meter slightly
+	on_fire_meter = max(on_fire_meter - 6, 0) ### Miss penalty to on-fire meter
 	topbar.set_streak(streak)
 	_update_spawn_timer_from_streak()
 
@@ -118,6 +124,7 @@ func _update_spawn_timer_from_streak() -> void:
 	if not is_instance_valid(spawn_timer):
 		return
 	var new_wait: float = SpawnRateUtil.wait_time(base_spawn_wait_time, streak)
+	new_wait *= SpawnRateUtil.on_fire_multiplier(on_fire_meter)
 	# Apply new wait time beginning next interval. If desired, we can also 
 	# restart to take effect immediately; leaving as-is to avoid rhythm breaks.
 	spawn_timer.wait_time = new_wait
