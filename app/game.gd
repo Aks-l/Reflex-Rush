@@ -8,6 +8,12 @@ const PerformanceModUtil = preload("res://utils/PerformanceModifier.gd")
 # At 0.4, lifetime is only moved 40% towards the fully modified value to avoid overly hard difficulty spikes.
 const LIFETIME_EFFECT_STRENGTH := 0.4
 
+# On-fire meter tuning constants
+# Subtracted when the player hits a negative-point (blue) mole; sharp penalty to discourage mistakes.
+const ON_FIRE_PENALTY_HIT_NEGATIVE := 20
+# Subtracted when a positive-point mole is missed (times out); small penalty to reflect lost momentum.
+const ON_FIRE_PENALTY_MISS_POSITIVE := 6
+
 @export var mole_scene: PackedScene
 @export var spawn_area: Rect2
 @export var possible_moles: Array[MoleType]
@@ -128,7 +134,7 @@ func _on_mole_pressed(points:float) -> void:
 		on_fire_meter += 1
 	elif points < 0.0:
 		streak = 0
-		on_fire_meter = max(on_fire_meter - 20, 0) ### Blue mole penalty to on-fire meter
+		on_fire_meter = max(on_fire_meter - ON_FIRE_PENALTY_HIT_NEGATIVE, 0) ### Blue mole penalty to on-fire meter
 	topbar.set_streak(streak)
 	_update_spawn_timer_from_streak()
 
@@ -137,7 +143,7 @@ func _on_mole_missed(mole_type: MoleType) -> void:
 	if mole_type and mole_type.points > 0:
 		streak = 0
 	# Missing a red (or other positive) reduces the on-fire meter slightly
-	on_fire_meter = max(on_fire_meter - 6, 0) ### Miss penalty to on-fire meter
+	on_fire_meter = max(on_fire_meter - ON_FIRE_PENALTY_MISS_POSITIVE, 0) ### Miss penalty to on-fire meter
 	topbar.set_streak(streak)
 	_update_spawn_timer_from_streak()
 
