@@ -18,34 +18,22 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_80nbo")
 mole_scene = ExtResource("2_e2o6t")
-spawn_area = Rect2(0, 0, 412, 740)
+spawn_area = Rect2(0, 110, 412, 630)
 possible_moles = Array[ExtResource("3_7jktm")]([ExtResource("4_ryrav"), ExtResource("5_eow3j")])
 topbar_path = NodePath("TopBar")
 
 [node name="TopBar" parent="." instance=ExtResource("6_topbar_scene")]
 layout_mode = 1
-anchors_preset = -1
 
 [node name="SpawnTimer" type="Timer" parent="."]
-wait_time = 1.2
+wait_time = 1.045
 autostart = true
 
 [node name="GlobalTimer" type="Timer" parent="."]
-wait_time = 7.0
+wait_time = 15.941
 one_shot = true
 autostart = true
 
-[node name="SpawnTimer" type="Timer" parent="."]
-wait_time = 1.06
-autostart = true
-
-[node name="ScoreCounter" type="Label" parent="."]
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 23.0
-text = "Score: 0"
-
-[node name="TimeLabel" type="Label" parent="."]
 [node name="GameOver" parent="." instance=ExtResource("6_ryrav")]
 layout_mode = 1
 

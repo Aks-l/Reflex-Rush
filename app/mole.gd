@@ -8,6 +8,9 @@ extends Node2D
 
 signal pressed(points: float)
 signal missed(mole_type: MoleType)
+signal vacated(coord: Vector2)
+
+var occupying: Vector2 = Vector2.ZERO
 
 var t: Timer
 
@@ -39,6 +42,7 @@ func _on_click_mole(_viewport: Node, event: InputEvent, _shape_idx: int) -> void
 	if (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) or (event is InputEventScreenTouch and event.pressed):
 		pressed.emit(type.points*t.time_left)
 		print(type.points * t.time_left)
+
 		queue_free()
 		
 func set_size(pixels: float) -> void:
@@ -65,3 +69,6 @@ func set_size(pixels: float) -> void:
 	hit.position = Vector2.ZERO
 	hit.scale = Vector2.ONE     
 	hit.disabled = false
+
+func _on_tree_exited() -> void:
+	emit_signal("vacated", occupying)
