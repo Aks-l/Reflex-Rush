@@ -1,64 +1,78 @@
 extends Control
 
-@onready var container = $ScrollContainer/VBoxContainer
-var entry_scene = preload("res://menuScenes/leader_board_entry.tscn")
-# path to file local leaderboard is stored and written to for now
-const LEADBOARDFILEPATH = "res://reflex_leader_board.dat"	
+class PlayerEntry:
+	extends RefCounted
+	var name: String
+	var score: int
 
-# Example player data hardcoded for now
-var players = [
-	{"name": "Alice Rock", "score": 1},
-	{"name": "Bob Builder The long named", "score": 2}, 
-	{"name": "BoB Rock", "score": 5},
-	{"name": "BoB Rock", "score": 12},
-	{"name": "BoB Rock", "score": 113},
-	{"name": "BoB Rock", "score": 124},
-	{"name": "Joe Shcmoe", "score": 45},
-	{"name": "BoB Rock", "score": 6},
-	{"name": "BoB Rock", "score": 56},
-	{"name": "BoB Rock", "score": 50}
-	
-]
-func _ready():
-	#Just for debuging
-	save_to_file(players)
-	var q = load_from_file()
-	print(q)
-	populate_leaderboard(players)
-	
+	static func from_dict(d: Dictionary) -> PlayerEntry:
+		var p: PlayerEntry = PlayerEntry.new()
+		p.name = String(d.get("name", "guest"))
+		p.score = int(d.get("score", 0))
+		return p
 
-func populate_leaderboard(players_data: Array) -> void:
-	players_data.sort_custom(_sort_by_score)
-	for i in range(players_data.size()):
-		var player = players_data[i]
-		var entry = entry_scene.instantiate()
-		entry.get_node("Rank").text = str(i + 1)
-		entry.get_node("PlayerName").text = player.name
-		entry.get_node("Score").text = str(player.score)
-		entry.get_node("Country/CountryLabel").text = "North Korea"  #hardcoded for now
-		entry.get_node("Country/CountryIcon").texture = load("res://moles/moleBLUE.png") # hardcoded for now
+@onready var container: VBoxContainer = $ScrollContainer/VBoxContainer
+var entry_scene: PackedScene = preload("res://menuScenes/leader_board_entry.tscn")
+
+const LEADBOARDFILEPATH: String = "user://leaderboard.ndjson"
+const MAIN_MENU_SCENE: String = "res://mainMenu/mainmenu.tscn"
+
+@export var return_button_path: NodePath = NodePath("")
+@onready var return_button: Button = get_node_or_null(return_button_path) as Button
+
+## Initialize with data from file
+func _ready() -> void:
+	var abs_path: String = ProjectSettings.globalize_path(LEADBOARDFILEPATH)
+	print("Leaderboard file (absolute): ", abs_path)
+
+	if return_button != null and not return_button.is_connected("pressed", Callable(self, "_on_return_pressed")):
+		return_button.pressed.connect(_on_return_pressed)
+
+	var data: Array[PlayerEntry] = load_from_file()
+	populate_leaderboard(data)
+
+## Populate the leaderboard UI with player data
+func populate_leaderboard(players_data: Array[PlayerEntry]) -> void:
+	var i: int = 0
+	while i < players_data.size():
+		var player: PlayerEntry = players_data[i]
+		var entry: Control = entry_scene.instantiate()
+		var rank_lbl: Label = entry.get_node("Rank") as Label
+		var name_lbl: Label = entry.get_node("PlayerName") as Label
+		var score_lbl: Label = entry.get_node("Score") as Label
+		var country_lbl: Label = entry.get_node("Country/CountryLabel") as Label
+		var country_icon: TextureRect = entry.get_node("Country/CountryIcon") as TextureRect
+
+		rank_lbl.text = str(i + 1)
+		name_lbl.text = player.name
+		score_lbl.text = str(player.score)
+		country_lbl.text = "North Korea"	# hardcoded for now
+		country_icon.texture = load("res://moles/moleBLUE.png") as Texture2D	# hardcoded for now
 
 		container.add_child(entry)
+		i += 1
 
+## Load player data from file, return empty array if file missing or error
+func load_from_file() -> Array[PlayerEntry]:
+	var list: Array[PlayerEntry] = []
+	if not FileAccess.file_exists(LEADBOARDFILEPATH):
+		return list
 
+	var f: FileAccess = FileAccess.open(LEADBOARDFILEPATH, FileAccess.READ)
+	if f == null:
+		return list
+
+	while not f.eof_reached():
+		var line: String = f.get_line()
+		if line.strip_edges().is_empty():
+			continue
+		var parsed: Variant = JSON.parse_string(line)
+		if parsed is Dictionary:
+			var d: Dictionary = parsed as Dictionary
+			if d.has("name") and d.has("score"):
+				list.append(PlayerEntry.from_dict(d))
+	return list
+
+## Handle return to main menu
 func _on_return_pressed() -> void:
-	get_tree().change_scene_to_file("res://mainMenu/mainmenu.tscn")
-	
-# Saves a leadboard
-func save_to_file(data:Array) -> void:
-	var file = FileAccess.open(LEADBOARDFILEPATH,FileAccess.WRITE)
-	if file:
-		file.store_line(JSON.stringify(data))
-		file.close()
-		
-func load_from_file() -> Array:
-	var file = FileAccess.open(LEADBOARDFILEPATH,FileAccess.READ)
-	if file:
-		var string = file.get_as_text()
-		var content = str_to_var(string)
-		return content
-	else:
-		return []
-		
-func _sort_by_score(a, b):
-	return a["score"] > b["score"]
+	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
