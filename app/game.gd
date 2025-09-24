@@ -19,6 +19,11 @@ var streak: int = 0
 @onready var spawn_timer: Timer = $SpawnTimer
 @onready var game_over_ui: Control = $GameOver
 
+var GRID_X = 4
+var GRID_Y = 5
+var spawn_locations
+var mole_size
+
 func _ready():
 	randomize() # Ensure RNG is seeded once
 	# Initialize TopBar via interface (NullTopBar absorbs calls if missing)
@@ -50,13 +55,15 @@ func _on_spawntimer_timeout() -> void:
 	var mole = mole_scene.instantiate()
 	assign_random(mole)
 	add_child(mole)
+	mole.set_size(mole_size)
 	# track with group for easy removal afterwards
 	mole.add_to_group("spawned_moles")
 
 func assign_random(mole: Node2D):
 	var spawnX = randf_range(spawn_area.position.x, spawn_area.position.x + spawn_area.size.x)
 	var spawnY = randf_range(spawn_area.position.y, spawn_area.position.y + spawn_area.size.y)	
-	mole.position = Vector2(spawnX, spawnY)
+	#mole.position = Vector2(spawnX, spawnY)
+	mole.position = spawn_locations.pick_random()
 	
 	var chosen_mole: MoleType = possible_moles.pick_random()
 	mole.type = chosen_mole
@@ -104,4 +111,3 @@ func get_mole_size(x, y):
 	var cell_w: float = spawn_area.size.x / x
 	var cell_h: float = spawn_area.size.y / y
 	return min(cell_w, cell_h) * 0.8
-
