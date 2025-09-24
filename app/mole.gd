@@ -7,7 +7,6 @@ signal pressed(points: float)
 signal missed(mole_type: MoleType)
 
 var t: Timer
-const LinearTimeFractionScoring = preload("res://moles/scoring/LinearTimeFractionScoring.gd")
 
 func _ready():
 	_apply_type()
@@ -18,7 +17,8 @@ func _apply_type() -> void:
 		var sprite := $Sprite2D as Sprite2D
 		if sprite:
 			sprite.texture = type.texture
-		if type.lifetime > 0.0:
+		# Only set lifetime from type if not already provided by spawner/game
+		if lifetime <= 0.0 and type.lifetime > 0.0:
 			lifetime = type.lifetime
 
 func _apply_timer():

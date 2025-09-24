@@ -2,6 +2,11 @@ extends Control
 
 ## Using global classes via class_name for UI; SpawnRate is preloaded locally.
 const SpawnRateUtil = preload("res://utils/SpawnRate.gd")
+const PerformanceModUtil = preload("res://utils/PerformanceModifier.gd")
+
+# How much the performance+streak modifiers affect mole lifetime (0=no effect, 1=full effect).
+# At 0.4, lifetime is only moved 40% towards the fully modified value to avoid overly hard difficulty spikes.
+const LIFETIME_EFFECT_STRENGTH := 0.4
 
 @export var mole_scene: PackedScene
 @export var spawn_area: Rect2
@@ -9,6 +14,8 @@ const SpawnRateUtil = preload("res://utils/SpawnRate.gd")
 
 var score: float = 0
 var streak: int = 0
+var potential_max_score: float = 0.0
+var _performance_modifier: float = 0.0
 @export var timer_path: NodePath = ^"GlobalTimer"
 @export var topbar_path: NodePath = NodePath("")  # Assign to the TopBar node in the scene (instanced from res://ui/top_bar.tscn)
 @export var base_spawn_wait_time: float = 1.2
@@ -51,14 +58,31 @@ func _on_spawntimer_timeout() -> void:
 	add_child(mole)
 	# track with group for easy removal afterwards
 	mole.add_to_group("spawned_moles")
+	# Update potential score for red (positive points) moles only.
+	if mole.type and mole.type.points > 0:
+		potential_max_score += float(mole.type.points)
+	_update_score_hud()
 
 func assign_random(mole: Node2D):
 	var spawnX = randf_range(spawn_area.position.x, spawn_area.position.x + spawn_area.size.x)
 	var spawnY = randf_range(spawn_area.position.y, spawn_area.position.y + spawn_area.size.y)	
 	mole.position = Vector2(spawnX, spawnY)
 	
-	var chosen_mole: MoleType = possible_moles.pick_random()
+	
+	# only red for testing = possible_moles[1]    possible_moles.pick_random()
+	var chosen_mole: MoleType = possible_moles[1]
 	mole.type = chosen_mole
+	# Scale lifetime by current performance and streak spawn multiplier (combined)
+	# PerformanceModUtil.compute takes ratio in [0,1]; stored in _performance_modifier.
+	# SpawnRateUtil.multiplier decreases with higher streak; here it also shortens lifetime accordingly.
+	if chosen_mole and chosen_mole.lifetime > 0.0:
+		var spawn_mult: float = SpawnRateUtil.multiplier(streak)
+		var perf_mult: float = _performance_modifier if _performance_modifier > 0.0 else 1.0
+		var combined_mult: float = perf_mult * spawn_mult
+		# Apply only a portion of the combined effect to lifetime to soften difficulty.
+		# scaled_mult = lerp(1.0, combined_mult, LIFETIME_EFFECT_STRENGTH)
+		var scaled_mult: float = lerp(1.0, combined_mult, LIFETIME_EFFECT_STRENGTH)
+		mole.lifetime = chosen_mole.lifetime * scaled_mult
 	
 	mole.pressed.connect(_on_mole_pressed)
 	if mole.has_signal("missed"):
@@ -66,7 +90,7 @@ func assign_random(mole: Node2D):
 	
 func _on_mole_pressed(points:float) -> void:
 	score += points
-	topbar.set_score(score)
+	_update_score_hud()
 	# Streak logic: RED gives positive points -> increment; BLUE gives negative -> reset
 	if points > 0.0:
 		streak += 1
@@ -81,6 +105,14 @@ func _on_mole_missed(mole_type: MoleType) -> void:
 		streak = 0
 	topbar.set_streak(streak)
 	_update_spawn_timer_from_streak()
+
+func _update_score_hud() -> void:
+	var max_score: float = max(potential_max_score, 0.0001)
+	var ratio: float = clampf(score / max_score, 0.0, 1.0)
+	_performance_modifier = PerformanceModUtil.compute(ratio)
+	# Minimal UI: only update visible score; keep other values internal.
+	if topbar:
+		topbar.set_score(score)
 
 func _update_spawn_timer_from_streak() -> void:
 	if not is_instance_valid(spawn_timer):

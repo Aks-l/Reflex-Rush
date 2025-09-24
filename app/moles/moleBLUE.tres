@@ -6,6 +6,6 @@
 [resource]
 script = ExtResource("1_he88k")
 texture = ExtResource("2_c2q10")
-points = -1
+points = -30
 lifetime = 3.0
 metadata/_custom_type_script = "uid://eu8f2f08lxm"
