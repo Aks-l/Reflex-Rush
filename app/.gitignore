@@ -7,5 +7,5 @@
 
 
 # other
-.dat
-.json
+*.dat
+*.json
