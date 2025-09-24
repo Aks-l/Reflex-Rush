@@ -27,7 +27,7 @@ text_overrun_behavior = 1
 [node name="Country" type="HBoxContainer" parent="."]
 layout_mode = 2
 
-[node name="TextureRect" type="TextureRect" parent="Country"]
+[node name="CountryIcon" type="TextureRect" parent="Country"]
 layout_mode = 2
 texture = ExtResource("1_4wnwj")
 expand_mode = 2
