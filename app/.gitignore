@@ -1,6 +1,7 @@
 */addons
 # Godot 4+ specific ignores
 .godot/              # auto-generated project cache
+app/.godot/          # auto-generated project cache  
 .import/              # imported assets cache
 export.cfg
 export_presets.cfg    # export settings, often per-user
