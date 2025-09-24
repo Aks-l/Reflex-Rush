@@ -1,4 +1,4 @@
-[gd_scene load_steps=4 format=3 uid="uid://d0xpq8t3b2bpu"]
+[gd_scene load_steps=4 format=3 uid="uid://e0r17bb43gto"]
 
 [ext_resource type="Texture2D" uid="uid://dmre83lhig0sg" path="res://moles/moleRED.png" id="1_dmcpu"]
 [ext_resource type="Script" uid="uid://b50gjtkhgyfa7" path="res://mole.gd" id="1_fo5de"]
@@ -10,12 +10,10 @@ size = Vector2(434.56, 428.24)
 script = ExtResource("1_fo5de")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
-position = Vector2(24.75, 25)
 scale = Vector2(0.216518, 0.235849)
 texture = ExtResource("1_dmcpu")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(24.75, 24.75)
 scale = Vector2(0.111607, 0.117925)
 shape = SubResource("RectangleShape2D_fo5de")
 
