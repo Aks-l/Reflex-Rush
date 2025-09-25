@@ -156,7 +156,8 @@ func build_spawn_map(grid_x: int, grid_y: int, area: Rect2 = spawn_area) -> Dict
 			map[Vector2(x, y)] = false  # free
 	return map
 
-## Save the game data as JSON to a local NDJSON file (append safely)
+## Save the game data as JSON to a local NDJSON file, creates file if none exists
+##
 func local_save_game(score: float, name: String = "guest") -> void:
 	var path := "user://leaderboard.ndjson"
 	var entry := {"name": name, "score": score}
@@ -164,7 +165,7 @@ func local_save_game(score: float, name: String = "guest") -> void:
 	var f: FileAccess
 
 	if FileAccess.file_exists(path):
-		# Open without truncating, then append at EOF
+		# Opens without overwriting file contents
 		f = FileAccess.open(path, FileAccess.READ_WRITE)
 		if f == null:
 			push_warning("Couldn't open existing leaderboard: %s (err %d)"
@@ -172,14 +173,13 @@ func local_save_game(score: float, name: String = "guest") -> void:
 			return
 		f.seek_end()
 	else:
-		# Create the file the first time
+		# Creates a new file if none exists
 		f = FileAccess.open(path, FileAccess.WRITE_READ)
 		if f == null:
 			push_warning("Couldn't create leaderboard: %s (err %d)"
 				% [path, FileAccess.get_open_error()])
 			return
-		# New file starts empty; already at position 0
 
-	f.store_line(JSON.stringify(entry))  # adds newline for NDJSON
+	f.store_line(JSON.stringify(entry)) #Ensures newline at the end of file
 	f.flush()
 	f.close()
