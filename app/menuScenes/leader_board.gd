@@ -71,6 +71,7 @@ func load_from_file() -> Array[PlayerEntry]:
 			var d: Dictionary = parsed as Dictionary
 			if d.has("name") and d.has("score"):
 				list.append(PlayerEntry.from_dict(d))
+		list.sort_custom(func(a, b): return a["score"] > b["score"])
 	return list
 
 ## Handle return to main menu
