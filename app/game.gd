@@ -19,13 +19,22 @@ var streak: int = 0
 @onready var spawn_timer: Timer = $SpawnTimer
 @onready var game_over_ui: Control = $GameOver
 
+var GRID_X = 4
+var GRID_Y = 5
+var spawn_map: Dictionary
+var mole_size
+
 func _ready():
 	randomize() # Ensure RNG is seeded once
+	print(ProjectSettings.globalize_path("user://"))
 	# Initialize TopBar via interface (NullTopBar absorbs calls if missing)
 	topbar.set_score(score)
 	topbar.set_streak(streak)
 	topbar.set_time_left(timer.time_left if timer else 0.0)
 
+	spawn_map = build_spawn_map(GRID_X, GRID_Y)
+	mole_size = get_mole_size(GRID_X, GRID_Y)
+	
 	if timer:
 		timer.start()
 	if spawn_timer:
@@ -42,26 +51,48 @@ func _on_gametimer_timeout() -> void:
 		if is_instance_valid(m):
 			m.queue_free()
 	game_over_ui.call("show_game_over", score)
+	local_save_game(score)
 
 func _on_spawntimer_timeout() -> void:
 	var mole = mole_scene.instantiate()
-	assign_random(mole)
+	if not assign_random(mole):
+		mole.queue_free()
+		return
+
 	add_child(mole)
-	# track with group for easy removal afterwards
+	mole.set_size(mole_size)
 	mole.add_to_group("spawned_moles")
 
-func assign_random(mole: Node2D):
-	var spawnX = randf_range(spawn_area.position.x, spawn_area.position.x + spawn_area.size.x)
-	var spawnY = randf_range(spawn_area.position.y, spawn_area.position.y + spawn_area.size.y)	
-	mole.position = Vector2(spawnX, spawnY)
-	
-	var chosen_mole: MoleType = possible_moles.pick_random()
-	mole.type = chosen_mole
-	
-	mole.pressed.connect(_on_mole_pressed)
+func assign_random(mole: Node2D) -> bool:
+	var target: Vector2 = pick_free_location()
+	if target == null:
+		return false
+
+	# place + remember occupancy
+	mole.position = target
+	mole.occupying = target  # var occupying: Vector2 on mole.gd
+
+	# mark this cell free when the mole leaves
+	mole.connect("tree_exited", func():
+		if spawn_map.has(target):
+			spawn_map[target] = false
+	)
+
+	# --- Mole type + gameplay signals ---
+	if possible_moles.size() > 0:
+		var chosen_mole: MoleType = possible_moles.pick_random()
+		mole.type = chosen_mole
+	else:
+		push_warning("possible_moles is empty; spawned mole has no type.")
+
+	# Connect gameplay signals (assuming mole.gd defines them)
+	if mole.has_signal("pressed"):
+		mole.pressed.connect(_on_mole_pressed)
 	if mole.has_signal("missed"):
 		mole.missed.connect(_on_mole_missed)
-	
+
+	return true
+
 func _on_mole_pressed(points:float) -> void:
 	score += points
 	topbar.set_score(score)
@@ -78,4 +109,77 @@ func _on_mole_missed(mole_type: MoleType) -> void:
 		streak = 0
 	topbar.set_streak(streak)
 	
-	
+func get_spawn_locations(grid_x: int, grid_y: int, area: Rect2 = spawn_area) -> Array[Vector2]:
+
+	var inner := Rect2(area.position, area.size )
+
+	var cell_w: float = inner.size.x / grid_x
+	var cell_h: float = inner.size.y / grid_y
+
+	var points: Array[Vector2] = []
+	points.resize(grid_x * grid_y)
+
+	var i := 0
+	for row in range(grid_y):
+		var y := inner.position.y + (row + 0.5) * cell_h
+		for col in range(grid_x):
+			var x := inner.position.x + (col + 0.5) * cell_w
+			points[i] = Vector2(x, y)
+			i += 1
+	return points
+
+func get_mole_size(x, y):
+	var cell_w: float = spawn_area.size.x / x
+	var cell_h: float = spawn_area.size.y / y
+	return min(cell_w, cell_h) * 0.8
+
+
+func pick_free_location() -> Variant:
+	var free_locations: Array[Vector2] = []
+	for loc in spawn_map.keys():
+		if not spawn_map[loc]: # false/0 means free
+			free_locations.append(loc)
+	if free_locations.is_empty():
+		return null
+	var chosen: Vector2 = free_locations.pick_random()
+	spawn_map[chosen] = true # mark occupied
+	return chosen
+
+func build_spawn_map(grid_x: int, grid_y: int, area: Rect2 = spawn_area) -> Dictionary:
+	var map := {}
+	var cell_w: float = area.size.x / grid_x
+	var cell_h: float = area.size.y / grid_y
+	for row in range(grid_y):
+		var y := area.position.y + (row + 0.5) * cell_h
+		for col in range(grid_x):
+			var x := area.position.x + (col + 0.5) * cell_w
+			map[Vector2(x, y)] = false  # free
+	return map
+
+## Save the game data as JSON to a local NDJSON file, creates file if none exists
+##
+func local_save_game(score: float, name: String = "guest") -> void:
+	var path := "user://leaderboard.ndjson"
+	var entry := {"name": name, "score": score}
+
+	var f: FileAccess
+
+	if FileAccess.file_exists(path):
+		# Opens without overwriting file contents
+		f = FileAccess.open(path, FileAccess.READ_WRITE)
+		if f == null:
+			push_warning("Couldn't open existing leaderboard: %s (err %d)"
+				% [path, FileAccess.get_open_error()])
+			return
+		f.seek_end()
+	else:
+		# Creates a new file if none exists
+		f = FileAccess.open(path, FileAccess.WRITE_READ)
+		if f == null:
+			push_warning("Couldn't create leaderboard: %s (err %d)"
+				% [path, FileAccess.get_open_error()])
+			return
+
+	f.store_line(JSON.stringify(entry)) #Ensures newline at the end of file
+	f.flush()
+	f.close()
