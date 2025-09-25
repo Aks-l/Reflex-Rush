@@ -25,8 +25,9 @@ var GRID_Y = 5
 var spawn_map: Dictionary
 var mole_size
 
-func _ready(): ## Initialize scene state and timers; seed RNG and set up HUD.
-	randomize() # Ensure RNG is seeded once 
+func _ready():
+	randomize() # Ensure RNG is seeded once
+	print(ProjectSettings.globalize_path("user://"))
 	# Initialize TopBar via interface (NullTopBar absorbs calls if missing)
 	_score_mgr = ScoreManager.new()
 	topbar.set_score(_score_mgr.score)
@@ -53,6 +54,7 @@ func _on_gametimer_timeout() -> void:
 		if is_instance_valid(m):
 			m.queue_free()
 	game_over_ui.call("show_game_over", _score_mgr.score)
+	local_save_game(_score_mgr.score)
 
 func _on_spawntimer_timeout() -> void:
 	var mole = mole_scene.instantiate()
@@ -166,3 +168,31 @@ func build_spawn_map(grid_x: int, grid_y: int, area: Rect2 = spawn_area) -> Dict
 			var x := area.position.x + (col + 0.5) * cell_w
 			map[Vector2(x, y)] = false  # free
 	return map
+
+## Save the game data as JSON to a local NDJSON file, creates file if none exists
+##
+func local_save_game(score: float, name: String = "guest") -> void:
+	var path := "user://leaderboard.ndjson"
+	var entry := {"name": name, "score": score}
+
+	var f: FileAccess
+
+	if FileAccess.file_exists(path):
+		# Opens without overwriting file contents
+		f = FileAccess.open(path, FileAccess.READ_WRITE)
+		if f == null:
+			push_warning("Couldn't open existing leaderboard: %s (err %d)"
+				% [path, FileAccess.get_open_error()])
+			return
+		f.seek_end()
+	else:
+		# Creates a new file if none exists
+		f = FileAccess.open(path, FileAccess.WRITE_READ)
+		if f == null:
+			push_warning("Couldn't create leaderboard: %s (err %d)"
+				% [path, FileAccess.get_open_error()])
+			return
+
+	f.store_line(JSON.stringify(entry)) #Ensures newline at the end of file
+	f.flush()
+	f.close()
