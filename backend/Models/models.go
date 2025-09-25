@@ -66,3 +66,9 @@ type UserDataStruct struct {
 	DisplayName *string `json:"display_name,omitempty" validate:"omitempty,min=8,max=30,alphanum"`
 	CountryCode *string `json:"country_code,omitempty" validate:"omitempty,iso3166_1_alpha2"`
 }
+
+type LeaderboardEntry struct {
+	Score    uint8  `json:"score"`
+	Username string `json:"username"`
+	Mode     string `json:"mode"` // TODO possibly change to enum
+}
