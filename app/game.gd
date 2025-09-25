@@ -1,32 +1,18 @@
 extends Control
 
-## Using global classes via class_name for UI; SpawnRate is preloaded locally.
+## Using global classes via class_name for UI; helpers are preloaded locally.
 const SpawnRateUtil = preload("res://utils/SpawnRate.gd")
 const PerformanceModUtil = preload("res://utils/PerformanceModifier.gd")
-
-# How much the performance+streak modifiers affect mole lifetime (0=no effect, 1=full effect).
-# At 0.4, lifetime is only moved 40% towards the fully modified value to avoid overly hard difficulty spikes.
-const LIFETIME_EFFECT_STRENGTH := 0.4
-
-# On-fire meter tuning constants
-# Subtracted when the player hits a negative-point (blue) mole; sharp penalty to discourage mistakes.
-const ON_FIRE_PENALTY_HIT_NEGATIVE := 20
-# Subtracted when a positive-point mole is missed (times out); small penalty to reflect lost momentum.
-const ON_FIRE_PENALTY_MISS_POSITIVE := 6
+const ScoreManager = preload("res://utils/ScoreManager.gd")
+const LIFETIME_EFFECT_STRENGTH := 0.4 # Lifetime scaling blend for performance/on-fire (0=no effect, 1=full effect).
 
 @export var mole_scene: PackedScene
 @export var spawn_area: Rect2
 @export var possible_moles: Array[MoleType]
-
-var score: float = 0
-var streak: int = 0
-var on_fire_meter: int = 0
-var potential_max_score: float = 0.0
-var _performance_modifier: float = 0.0
+var _score_mgr: ScoreManager
 @export var timer_path: NodePath = ^"GlobalTimer"
 @export var topbar_path: NodePath = NodePath("")  # Assign to the TopBar node in the scene (instanced from res://ui/top_bar.tscn)
 @export var base_spawn_wait_time: float = 1.2
-
 @onready var timer: Timer = get_node_or_null(timer_path) as Timer
 @onready var topbar: BaseTopBar = (
 	get_node_or_null(topbar_path) as BaseTopBar
@@ -39,11 +25,12 @@ var GRID_Y = 5
 var spawn_map: Dictionary
 var mole_size
 
-func _ready():
+func _ready(): ## Initialize scene state and timers; seed RNG and set up HUD.
 	randomize() # Ensure RNG is seeded once 
 	# Initialize TopBar via interface (NullTopBar absorbs calls if missing)
-	topbar.set_score(score)
-	topbar.set_streak(streak)
+	_score_mgr = ScoreManager.new()
+	topbar.set_score(_score_mgr.score)
+	topbar.set_streak(_score_mgr.streak)
 	topbar.set_time_left(timer.time_left if timer else 0.0)
 
 	spawn_map = build_spawn_map(GRID_X, GRID_Y)
@@ -55,7 +42,7 @@ func _ready():
 		spawn_timer.wait_time = base_spawn_wait_time # initial wait time
 		spawn_timer.start()
 	
-func _process(_delta: float) -> void:
+func _process(_delta: float) -> void: 
 	if timer:
 		topbar.set_time_left(timer.time_left)
 	
@@ -65,7 +52,7 @@ func _on_gametimer_timeout() -> void:
 	for m in get_tree().get_nodes_in_group("spawned_moles"):
 		if is_instance_valid(m):
 			m.queue_free()
-	game_over_ui.call("show_game_over", score)
+	game_over_ui.call("show_game_over", _score_mgr.score)
 
 func _on_spawntimer_timeout() -> void:
 	var mole = mole_scene.instantiate()
@@ -76,7 +63,6 @@ func _on_spawntimer_timeout() -> void:
 	add_child(mole)
 	mole.set_size(mole_size)
 	mole.add_to_group("spawned_moles")
-
 
 func assign_random(mole: Node2D) -> bool:
 	var target: Vector2 = pick_free_location()
@@ -99,19 +85,14 @@ func assign_random(mole: Node2D) -> bool:
 		# chosen_mole = possible_moles[1] # only red for testing
 		chosen_mole = possible_moles.pick_random()
 		mole.type = chosen_mole
-		_register_mole_potential(chosen_mole) # update potential max score
+		_score_mgr.register_potential(chosen_mole) # update potential max score
 	else:
 		push_warning("possible_moles is empty; spawned mole has no type.")
 
 	# Scale lifetime softly by current performance and on-fire meter (streak does not affect lifetime)
 	# PerformanceModUtil.compute takes ratio in [0,1]; stored in _performance_modifier.
 	if chosen_mole and chosen_mole.lifetime > 0.0:
-		var perf_mult: float = _performance_modifier if _performance_modifier > 0.0 else 1.0
-		var fire_mult: float = SpawnRateUtil.on_fire_multiplier(on_fire_meter)
-		var combined_mult: float = perf_mult * fire_mult
-		# Apply only a portion of the combined effect to lifetime to soften difficulty.
-		# scaled_mult = lerp(1.0, combined_mult, LIFETIME_EFFECT_STRENGTH)
-		var scaled_mult: float = lerp(1.0, combined_mult, LIFETIME_EFFECT_STRENGTH)
+		var scaled_mult: float = _score_mgr.lifetime_multiplier(LIFETIME_EFFECT_STRENGTH)
 		mole.lifetime = chosen_mole.lifetime * scaled_mult
 
 	# Connect gameplay signals (assuming mole.gd defines them)
@@ -119,64 +100,34 @@ func assign_random(mole: Node2D) -> bool:
 		mole.pressed.connect(_on_mole_pressed)
 	if mole.has_signal("missed"):
 		mole.missed.connect(_on_mole_missed)
-
 	return true
 
-
-func _on_mole_pressed(points:float) -> void: # Handle mole press events
-	score += points
-	_update_performance_modifier()
+func _on_mole_pressed(points:float) -> void: # update score/streak/on-fire and HUD.
+	_score_mgr.on_press(points)
 	_update_score_hud()
-	# Streak logic: RED gives positive points -> increment; BLUE gives negative -> reset
-	if points > 0.0:
-		streak += 1
-		on_fire_meter += 1
-	elif points < 0.0:
-		streak = 0
-		on_fire_meter = max(on_fire_meter - ON_FIRE_PENALTY_HIT_NEGATIVE, 0) ### Blue mole penalty to on-fire meter
-	topbar.set_streak(streak)
+	topbar.set_streak(_score_mgr.streak)
 	_update_spawn_timer()
 
-func _on_mole_missed(mole_type: MoleType) -> void:
-	if mole_type and mole_type.points > 0:
-		streak = 0 # If a RED mole (positive points) times out, streak resets
-	# Missing a red (or other positive) reduces the on-fire meter 
-	on_fire_meter = max(on_fire_meter - ON_FIRE_PENALTY_MISS_POSITIVE, 0) 
-	topbar.set_streak(streak)
+func _on_mole_missed(mole_type: MoleType) -> void: # reset as needed and update HUD.
+	_score_mgr.on_miss(mole_type)
+	topbar.set_streak(_score_mgr.streak)
 	_update_spawn_timer()
 
-func _update_score_hud() -> void:
+func _update_score_hud() -> void: 	## Push score value to HUD.
 	if topbar:
-		topbar.set_score(score)
-
-func _update_performance_modifier() -> void:
-	var max_score: float = max(potential_max_score, 0.0001)
-	var ratio: float = clampf(score / max_score, 0.0, 1.0)
-	_performance_modifier = PerformanceModUtil.compute(ratio)
-
-# Update potential score for red (positive points) moles only.
-func _register_mole_potential(mole_type: MoleType) -> void:
-	if mole_type and mole_type.points > 0:
-		potential_max_score += float(mole_type.points)
-		_update_performance_modifier()
+		topbar.set_score(_score_mgr.score)
 
 func _update_spawn_timer() -> void:
 	if not is_instance_valid(spawn_timer): # Guard: spawn_timer may be null/freed during teardown or scene switches.
 		return
-	var new_wait: float = base_spawn_wait_time * SpawnRateUtil.on_fire_multiplier(on_fire_meter)
+	var new_wait: float = base_spawn_wait_time * _score_mgr.spawn_rate_multiplier()
 	spawn_timer.wait_time = new_wait
 	
-
-	################################################## Grid and spawn location management
-
-
+################################################## Grid and spawn location management
 func get_spawn_locations(grid_x: int, grid_y: int, area: Rect2 = spawn_area) -> Array[Vector2]:
-
 	var inner := Rect2(area.position, area.size )
-
 	var cell_w: float = inner.size.x / grid_x
 	var cell_h: float = inner.size.y / grid_y
-
 	var points: Array[Vector2] = []
 	points.resize(grid_x * grid_y)
 
@@ -193,7 +144,6 @@ func get_mole_size(x, y):
 	var cell_w: float = spawn_area.size.x / x
 	var cell_h: float = spawn_area.size.y / y
 	return min(cell_w, cell_h) * 0.8
-
 
 func pick_free_location() -> Variant:
 	var free_locations: Array[Vector2] = []
