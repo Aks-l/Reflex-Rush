@@ -163,8 +163,9 @@ func local_save_game(score: float, name: String = "guest") -> void:
 		"name": name,
 		"score": score
 	}
-
-	var f := FileAccess.open(path, FileAccess.READ_WRITE)
+	
+	
+	var f := FileAccess.open(path, FileAccess.WRITE_READ)
 	if f == null:
 		push_warning("Couldn't open leaderboard file for writing: " + path)
 		return

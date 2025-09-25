@@ -46,7 +46,7 @@ func populate_leaderboard(players_data: Array[PlayerEntry]) -> void:
 		rank_lbl.text = str(i + 1)
 		name_lbl.text = player.name
 		score_lbl.text = str(player.score)
-		country_lbl.text = "North Korea"	# hardcoded for now
+		country_lbl.text = "Norway"	# hardcoded for now
 		country_icon.texture = load("res://moles/moleBLUE.png") as Texture2D	# hardcoded for now
 
 		container.add_child(entry)
