@@ -52,8 +52,7 @@ func _ready():
 	if timer:
 		timer.start()
 	if spawn_timer:
-		var base_wait := SpawnRateUtil.wait_time(base_spawn_wait_time, streak)
-		spawn_timer.wait_time = base_wait * SpawnRateUtil.on_fire_multiplier(on_fire_meter)
+		spawn_timer.wait_time = base_spawn_wait_time # initial wait time
 		spawn_timer.start()
 	
 func _process(_delta: float) -> void:
@@ -77,10 +76,7 @@ func _on_spawntimer_timeout() -> void:
 	add_child(mole)
 	mole.set_size(mole_size)
 	mole.add_to_group("spawned_moles")
-	# Update potential score for red (positive points) moles only.
-	if mole.type and mole.type.points > 0:
-		potential_max_score += float(mole.type.points)
-	_update_score_hud()
+
 
 func assign_random(mole: Node2D) -> bool:
 	var target: Vector2 = pick_free_location()
@@ -103,15 +99,16 @@ func assign_random(mole: Node2D) -> bool:
 		# chosen_mole = possible_moles[1] # only red for testing
 		chosen_mole = possible_moles.pick_random()
 		mole.type = chosen_mole
+		_register_mole_potential(chosen_mole) # update potential max score
 	else:
 		push_warning("possible_moles is empty; spawned mole has no type.")
-	# Scale lifetime by current performance and streak spawn multiplier (combined)
+
+	# Scale lifetime softly by current performance and on-fire meter (streak does not affect lifetime)
 	# PerformanceModUtil.compute takes ratio in [0,1]; stored in _performance_modifier.
-	# SpawnRateUtil.multiplier decreases with higher streak; here it also shortens lifetime accordingly.
 	if chosen_mole and chosen_mole.lifetime > 0.0:
-		var spawn_mult: float = SpawnRateUtil.multiplier(streak)
 		var perf_mult: float = _performance_modifier if _performance_modifier > 0.0 else 1.0
-		var combined_mult: float = perf_mult * spawn_mult
+		var fire_mult: float = SpawnRateUtil.on_fire_multiplier(on_fire_meter)
+		var combined_mult: float = perf_mult * fire_mult
 		# Apply only a portion of the combined effect to lifetime to soften difficulty.
 		# scaled_mult = lerp(1.0, combined_mult, LIFETIME_EFFECT_STRENGTH)
 		var scaled_mult: float = lerp(1.0, combined_mult, LIFETIME_EFFECT_STRENGTH)
@@ -125,8 +122,10 @@ func assign_random(mole: Node2D) -> bool:
 
 	return true
 
-func _on_mole_pressed(points:float) -> void:
+
+func _on_mole_pressed(points:float) -> void: # Handle mole press events
 	score += points
+	_update_performance_modifier()
 	_update_score_hud()
 	# Streak logic: RED gives positive points -> increment; BLUE gives negative -> reset
 	if points > 0.0:
@@ -136,34 +135,41 @@ func _on_mole_pressed(points:float) -> void:
 		streak = 0
 		on_fire_meter = max(on_fire_meter - ON_FIRE_PENALTY_HIT_NEGATIVE, 0) ### Blue mole penalty to on-fire meter
 	topbar.set_streak(streak)
-	_update_spawn_timer_from_streak()
+	_update_spawn_timer()
 
 func _on_mole_missed(mole_type: MoleType) -> void:
-	# If a RED mole (positive points) times out, streak resets
 	if mole_type and mole_type.points > 0:
-		streak = 0
-	# Missing a red (or other positive) reduces the on-fire meter slightly
-	on_fire_meter = max(on_fire_meter - ON_FIRE_PENALTY_MISS_POSITIVE, 0) ### Miss penalty to on-fire meter
+		streak = 0 # If a RED mole (positive points) times out, streak resets
+	# Missing a red (or other positive) reduces the on-fire meter 
+	on_fire_meter = max(on_fire_meter - ON_FIRE_PENALTY_MISS_POSITIVE, 0) 
 	topbar.set_streak(streak)
-	_update_spawn_timer_from_streak()
+	_update_spawn_timer()
 
 func _update_score_hud() -> void:
-	var max_score: float = max(potential_max_score, 0.0001)
-	var ratio: float = clampf(score / max_score, 0.0, 1.0)
-	_performance_modifier = PerformanceModUtil.compute(ratio)
-	# Minimal UI: only update visible score; keep other values internal.
 	if topbar:
 		topbar.set_score(score)
 
-func _update_spawn_timer_from_streak() -> void:
-	if not is_instance_valid(spawn_timer):
+func _update_performance_modifier() -> void:
+	var max_score: float = max(potential_max_score, 0.0001)
+	var ratio: float = clampf(score / max_score, 0.0, 1.0)
+	_performance_modifier = PerformanceModUtil.compute(ratio)
+
+# Update potential score for red (positive points) moles only.
+func _register_mole_potential(mole_type: MoleType) -> void:
+	if mole_type and mole_type.points > 0:
+		potential_max_score += float(mole_type.points)
+		_update_performance_modifier()
+
+func _update_spawn_timer() -> void:
+	if not is_instance_valid(spawn_timer): # Guard: spawn_timer may be null/freed during teardown or scene switches.
 		return
-	var new_wait: float = SpawnRateUtil.wait_time(base_spawn_wait_time, streak)
-	new_wait *= SpawnRateUtil.on_fire_multiplier(on_fire_meter)
-	# Apply new wait time beginning next interval. If desired, we can also 
-	# restart to take effect immediately; leaving as-is to avoid rhythm breaks.
+	var new_wait: float = base_spawn_wait_time * SpawnRateUtil.on_fire_multiplier(on_fire_meter)
 	spawn_timer.wait_time = new_wait
 	
+
+	################################################## Grid and spawn location management
+
+
 func get_spawn_locations(grid_x: int, grid_y: int, area: Rect2 = spawn_area) -> Array[Vector2]:
 
 	var inner := Rect2(area.position, area.size )

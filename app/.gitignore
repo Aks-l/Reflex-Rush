@@ -1,7 +1,9 @@
+@"
 */addons
+/addons/
 # Godot 4+ specific ignores
 .godot/              # auto-generated project cache
-app/.godot/          # auto-generated project cache  
+/app/.godot/          # auto-generated project cache  
 .import/              # imported assets cache
 export.cfg
 export_presets.cfg    # export settings, often per-user
@@ -20,11 +22,10 @@ Thumbs.db
 *.log
 *.tmp
 
-# If you build or download plugins locally that shouldn’t be versioned
-addons/*/bin/
-addons/*/windows/~*
 
 # Android/iOS exports
 /android/
 /ios/
 /build/ # if you export builds to the project folder
+
+"@ | Set-Content -Encoding ascii .gitignore
