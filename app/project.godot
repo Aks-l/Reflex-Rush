@@ -22,13 +22,14 @@ window/size/viewport_height=740
 window/stretch/mode="canvas_items"
 window/handheld/orientation=1
 
+[dotnet]
+
+project/assembly_name="NinjaReflex"
+
 [editor]
 
 version_control/plugin_name="GitPlugin"
 version_control/autoload_on_startup=true
-[dotnet]
-
-project/assembly_name="NinjaReflex"
 
 [rendering]
 
