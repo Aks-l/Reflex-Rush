@@ -1,10 +1,12 @@
 package handlers
 
 import (
+	"context"
 	"database/sql"
 	"encoding/json"
 	"net/http"
 
+	models "backend-API/Models"
 	util "backend-API/Utils"
 )
 
@@ -45,4 +47,62 @@ func CreateScore(db *sql.DB) http.HandlerFunc {
 			util.WriteJSONError(w, "method not allowed", http.StatusMethodNotAllowed)
 		}
 	}
+}
+
+// fetches a Score based on received id
+// if not found returns an empty leaderboardEntry and the error
+// otherwise returns an leaderboardEntry
+func readScore(ctx context.Context, db *sql.DB, id int64) (models.LeaderboardEntry, error) {
+	var row models.LeaderboardEntry
+	if err := db.QueryRowContext(ctx, `
+		SELECT score, mode, username, 
+		FROM scores WHERE id = $1
+	`, id).Scan(&row.Score, &row.Mode, &row.Username); err != nil {
+		return models.LeaderboardEntry{}, err
+	}
+	return row, nil
+}
+
+func updateScore(db *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		switch r.Method {
+		case http.MethodPost:
+
+			var body struct {
+				id           int
+				username     string
+				mode         string
+				value        int
+				last_updated int
+			}
+
+			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+				util.LogError(err, "UpdateScore: decode JSON body")
+				util.WriteJSONError(w, "invalid JSON body", http.StatusBadRequest)
+				return
+			}
+
+			if _, err := db.ExecContext(r.Context(), " UPDATE scores SET username = $1, SET mode = $2, SET value = $3, SET last_updated = $4 WHERE id = $5", body.username, body.mode, body.value, body.last_updated, body.id); err != nil {
+				util.LogError(err, "UpdateScore: update score")
+				util.WriteJSONError(w, "failed to update score", http.StatusInternalServerError)
+				return
+			}
+
+			util.WriteJSONResponse(w, map[string]string{"status": "Update Finished"}, http.StatusCreated)
+
+		default:
+			util.WriteJSONError(w, "method not allowed", http.StatusMethodNotAllowed)
+		}
+	}
+}
+
+func deleteScore(ctx context.Context, db *sql.DB, id int64) error {
+	res, err := db.ExecContext(ctx, "DELETE FROM score WHERE id = $1", id)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return sql.ErrNoRows
+	}
+	return nil
 }

@@ -62,13 +62,13 @@ type NewUserStruct struct {
 // UserData supports partial updates; nil fields are not modified
 type UserDataStruct struct {
 	Email       *string `json:"email,omitempty" validate:"omitempty,email"`
-	Username    *string `json:"username,omitempty" validate:"omitempty,min=8,max=30,alphanum"`
+	Username    *string `json:"username,omitempty" validate:"omgit staitempty,min=8,max=30,alphanum"`
 	DisplayName *string `json:"display_name,omitempty" validate:"omitempty,min=8,max=30,alphanum"`
 	CountryCode *string `json:"country_code,omitempty" validate:"omitempty,iso3166_1_alpha2"`
 }
 
 type LeaderboardEntry struct {
-	Score    uint8  `json:"score"`
-	Username string `json:"username"`
-	Mode     string `json:"mode"` // TODO possibly change to enum
+	Score    *uint8  `json:"score"`
+	Username *string `json:"username"`
+	Mode     *string `json:"mode"` // TODO possibly change to enum
 }
