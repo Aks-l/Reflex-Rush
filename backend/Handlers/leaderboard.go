@@ -24,7 +24,6 @@ type LeaderboardParams struct {
 // queries the database for leaderboard entries using GetLeaderboard,
 // and writes a JSON response with the results or an appropriate error.
 func LeaderboardHandler(db *sql.DB) http.HandlerFunc {
-	log.Println("Leaderboard handler initialized")
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet {
 			util.LogInfo(fmt.Sprintf("Leaderboard: method not allowed: %s", r.Method))
