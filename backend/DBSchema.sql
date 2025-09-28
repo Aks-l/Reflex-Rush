@@ -26,6 +26,18 @@ CREATE TABLE IF NOT EXISTS scores (
     recorded_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+CREATE TABLE IF NOT EXISTS dailyscores (
+    score_id BIGSERIAL PRIMARY KEY
+);
+
+CREATE TABLE IF NOT EXISTS monthlyscores (
+    score_id BIGSERIAL PRIMARY KEY
+);
+
+CREATE TABLE IF NOT EXISTS yearlyscores (
+    score_id BIGSERIAL PRIMARY KEY
+);
+
 -- Score indexes
 CREATE INDEX IF NOT EXISTS mode_scores_index ON scores (mode, value DESC); --Index for mode leaderboards
 CREATE INDEX IF NOT EXISTS mode_user_score_index ON scores (mode, user_id, value DESC); --Index for user scores by mode
@@ -43,3 +55,12 @@ INSERT INTO scores (user_id, mode, value) VALUES
 (3, 'multiplayer', 1600),
 (2, 'multiplayer', 1400);
 
+INSERT INTO dailyscores (score_id) VALUES
+(1);
+
+INSERT INTO monthlyscores (score_id) VALUES
+(1),
+(2),
+(3),
+(4),
+(5);
