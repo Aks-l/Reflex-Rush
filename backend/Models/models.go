@@ -68,7 +68,7 @@ type UserDataStruct struct {
 }
 
 type LeaderboardEntry struct {
-	Score    *uint8  `json:"score"`
+	Score    *int    `json:"score"`
 	Username *string `json:"username"`
 	Mode     *string `json:"mode"` // TODO possibly change to enum
 }
