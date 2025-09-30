@@ -1,9 +1,9 @@
 package handlers
 
 import (
-	"context"
 	"database/sql"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"strconv"
 
@@ -12,17 +12,17 @@ import (
 )
 
 // TODO implement a system to make the handler work
-func scoreHandler(db *sql.DB) http.HandlerFunc {
+func ScoreHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		switch r.Method {
 		case http.MethodPost:
-			CreateScore(db)
+			createScore(db)
 		case http.MethodGet:
-			//readscore
+			readScore(db)
 		case http.MethodPut:
-			//updatescore
+			updateScore(db)
 		case http.MethodDelete:
-			//deleteScore
+			deleteScore(db)
 		default:
 			util.WriteJSONError(w, "method not allowed", http.StatusMethodNotAllowed)
 		}
@@ -32,7 +32,7 @@ func scoreHandler(db *sql.DB) http.HandlerFunc {
 // CreateScore inserts a new score for a user into the scores table.
 // Expects: JSON body: {"user_id": int, "value": int}
 // Returns: 201 Created on success, or appropriate error
-func CreateScore(db *sql.DB) http.HandlerFunc {
+func createScore(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		switch r.Method {
 		case http.MethodPost:
@@ -54,9 +54,35 @@ func CreateScore(db *sql.DB) http.HandlerFunc {
 				return
 			}
 
-			if _, err := db.ExecContext(r.Context(), "INSERT INTO scores(user_id, value) VALUES ($1, $2)", body.UserID, body.Value); err != nil {
+			tx, err := db.BeginTx(r.Context(), nil)
+			if err != nil {
+				util.WriteJSONError(w, "transaction Failedd", http.StatusInternalServerError)
+				return
+			}
+			defer tx.Rollback()
+			var scoreID int64
+			err = tx.QueryRowContext(r.Context(),
+				"INSERT INTO scores(user_id, value) VALUES ($1, $2) RETURNING id",
+				body.UserID, body.Value).Scan(&scoreID)
+			if err != nil {
 				util.LogError(err, "CreateScore: insert score")
 				util.WriteJSONError(w, "failed to insert score", http.StatusInternalServerError)
+				return
+			}
+
+			tables := []string{"dailyscore", "monthlyscore", "yearlyscore"}
+			for _, table := range tables {
+				if _, err := tx.ExecContext(r.Context(),
+					fmt.Sprintf("INSERT INTO %s (score_id) VALUES ($1)", table),
+					scoreID); err != nil {
+					util.LogError(err, fmt.Sprintf("CreateScore: insert into %s", table))
+					util.WriteJSONError(w, "failed to insert related score", http.StatusInternalServerError)
+					return
+				}
+			}
+
+			if err := tx.Commit(); err != nil {
+				util.WriteJSONError(w, "Commit failed", http.StatusInternalServerError)
 				return
 			}
 
@@ -71,7 +97,7 @@ func CreateScore(db *sql.DB) http.HandlerFunc {
 // fetches a Score based on received id
 // if not found returns an empty leaderboardEntry and the error
 // otherwise returns an leaderboardEntry
-func ReadScore(db *sql.DB) http.HandlerFunc {
+func readScore(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Expecting ?id=123
 		idStr := r.URL.Query().Get("id")
@@ -137,17 +163,6 @@ func updateScore(db *sql.DB) http.HandlerFunc {
 			util.WriteJSONError(w, "method not allowed", http.StatusMethodNotAllowed)
 		}
 	}
-}
-
-func deleteScoree(ctx context.Context, db *sql.DB, id int64) error {
-	res, err := db.ExecContext(ctx, "DELETE FROM score WHERE id = $1", id)
-	if err != nil {
-		return err
-	}
-	if n, _ := res.RowsAffected(); n == 0 {
-		return sql.ErrNoRows
-	}
-	return nil
 }
 
 func deleteScore(db *sql.DB) http.HandlerFunc {

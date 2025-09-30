@@ -32,7 +32,7 @@ func LeaderboardHandler(db *sql.DB) http.HandlerFunc {
 		}
 
 		// Parse query parameters
-		params, err := ParseLeaderboardParams(r)
+		params, err := parseLeaderboardParams(r)
 		if err != nil {
 			util.WriteJSONError(w, err.Error(), http.StatusBadRequest)
 			log.Println("param parse error:", err)
@@ -40,7 +40,7 @@ func LeaderboardHandler(db *sql.DB) http.HandlerFunc {
 		}
 
 		// Query database
-		results, err := GetLeaderboard(db, params.Period, params.Mode, params.Limit)
+		results, err := getLeaderboard(db, params.Period, params.Mode, params.Limit)
 		if err != nil {
 			util.WriteJSONError(w, "db query failed", http.StatusInternalServerError)
 			log.Println("db error:", err)
@@ -54,7 +54,7 @@ func LeaderboardHandler(db *sql.DB) http.HandlerFunc {
 // ParseLeaderboardParams: parses and validates the query parameters for the leaderboard endpoint.
 // It reads "mode", "period", "cursor", and optional "limit" from the request URL query.
 // Returns a LeaderboardParams struct if valid, or an error if any required parameter is missing or invalid.
-func ParseLeaderboardParams(r *http.Request) (*LeaderboardParams, error) {
+func parseLeaderboardParams(r *http.Request) (*LeaderboardParams, error) {
 	mode := r.URL.Query().Get("mode")
 	period := r.URL.Query().Get("period")
 	cursor := r.URL.Query().Get("cursor")
@@ -95,7 +95,7 @@ func ParseLeaderboardParams(r *http.Request) (*LeaderboardParams, error) {
 }
 
 // BuildLeaderboardQuery: generates SQL query string for the leaderboard
-func BuildLeaderboardQuery(periodTable string) string {
+func buildLeaderboardQuery(periodTable string) string {
 	return fmt.Sprintf(`
 		SELECT u.username, s.value, s.mode
 		FROM scores s
@@ -107,8 +107,8 @@ func BuildLeaderboardQuery(periodTable string) string {
 }
 
 // GetLeaderboard retrieves leaderboard entries from the database
-func GetLeaderboard(db *sql.DB, periodTable, mode string, limit int) ([]models.LeaderboardEntry, error) {
-	query := BuildLeaderboardQuery(periodTable)
+func getLeaderboard(db *sql.DB, periodTable, mode string, limit int) ([]models.LeaderboardEntry, error) {
+	query := buildLeaderboardQuery(periodTable)
 	rows, err := db.Query(query, mode, limit)
 	if err != nil {
 		return nil, fmt.Errorf("query failed: %w", err)
