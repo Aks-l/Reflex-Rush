@@ -16,13 +16,18 @@ func ScoreHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		switch r.Method {
 		case http.MethodPost:
-			createScore(db)
+			createScore(db)(w, r)
 		case http.MethodGet:
-			readScore(db)
+			idStr := r.PathValue("id")
+			if idStr == "" {
+				readAllScores(db)(w, r)
+			} else {
+				readScore(db, idStr)(w, r)
+			}
 		case http.MethodPut:
-			updateScore(db)
+			updateScore(db)(w, r)
 		case http.MethodDelete:
-			deleteScore(db)
+			deleteScore(db)(w, r)
 		default:
 			util.WriteJSONError(w, "method not allowed", http.StatusMethodNotAllowed)
 		}
@@ -94,17 +99,47 @@ func createScore(db *sql.DB) http.HandlerFunc {
 	}
 }
 
+func readAllScores(db *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		rows, err := db.QueryContext(r.Context(),
+			`SELECT value, mode, username FROM scores`)
+		if err != nil {
+			util.LogError(err, "ReadAllScores: query failed")
+			util.WriteJSONError(w, "internal server error", http.StatusInternalServerError)
+			return
+		}
+		defer rows.Close()
+
+		var scores []models.LeaderboardEntry
+
+		for rows.Next() {
+			var row models.LeaderboardEntry
+			if err := rows.Scan(&row.Score, &row.Mode, &row.Username); err != nil {
+				util.LogError(err, "ReadAllScores: row scan failed")
+				util.WriteJSONError(w, "internal server error", http.StatusInternalServerError)
+				return
+			}
+			scores = append(scores, row)
+		}
+
+		// Check for errors from iterating over rows
+		if err := rows.Err(); err != nil {
+			util.LogError(err, "ReadAllScores: rows iteration error")
+			util.WriteJSONError(w, "internal server error", http.StatusInternalServerError)
+			return
+		}
+
+		// Return all scores as JSON
+		util.WriteJSONResponse(w, scores, http.StatusOK)
+	}
+}
+
 // fetches a Score based on received id
 // if not found returns an empty leaderboardEntry and the error
 // otherwise returns an leaderboardEntry
-func readScore(db *sql.DB) http.HandlerFunc {
+func readScore(db *sql.DB, idStr string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Expecting ?id=123
-		idStr := r.URL.Query().Get("id")
-		if idStr == "" {
-			util.WriteJSONError(w, "id query parameter required", http.StatusBadRequest)
-			return
-		}
 
 		id, err := strconv.ParseInt(idStr, 10, 64)
 		if err != nil {
@@ -114,7 +149,7 @@ func readScore(db *sql.DB) http.HandlerFunc {
 
 		var row models.LeaderboardEntry
 		err = db.QueryRowContext(r.Context(),
-			`SELECT score, mode, username FROM scores WHERE id = $1`, id).
+			`SELECT value, mode, username FROM scores WHERE id = $1`, id).
 			Scan(&row.Score, &row.Mode, &row.Username)
 
 		if err != nil {
@@ -168,7 +203,7 @@ func updateScore(db *sql.DB) http.HandlerFunc {
 func deleteScore(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Expecting ?id=123
-		idStr := r.URL.Query().Get("id")
+		idStr := r.PathValue("id")
 		if idStr == "" {
 			util.WriteJSONError(w, "id query parameter required", http.StatusBadRequest)
 			return
@@ -176,6 +211,7 @@ func deleteScore(db *sql.DB) http.HandlerFunc {
 
 		id, err := strconv.ParseInt(idStr, 10, 64)
 		if err != nil {
+			util.LogError(err, "Invalid id: "+idStr)
 			util.WriteJSONError(w, "invalid id parameter", http.StatusBadRequest)
 			return
 		}
@@ -195,6 +231,7 @@ func deleteScore(db *sql.DB) http.HandlerFunc {
 		}
 
 		if rowsDeleted == 0 {
+			util.LogError(err, "UpdateScore: decode JSON body")
 			util.WriteJSONError(w, "score not found", http.StatusNotFound)
 			return
 		}
