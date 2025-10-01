@@ -28,6 +28,8 @@ func main() {
 	mux.HandleFunc("/users/count", handlers.CountUsers(db))
 	mux.HandleFunc("/users", handlers.UserHandler(db))
 
+	// Matchmaking routes
+	mux.HandleFunc("/ws/match", handlers.MatchWS(db))
 
 	log.Println("Server listening on :8080")
 	if err := http.ListenAndServe(":8080", mux); err != nil {
