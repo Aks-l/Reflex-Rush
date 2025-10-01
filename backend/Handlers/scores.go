@@ -43,19 +43,14 @@ func createScore(db *sql.DB) http.HandlerFunc {
 		case http.MethodPost:
 
 			var body struct {
-				UserID int `json:"user_id"`
-				Value  int `json:"value"`
+				Username string `json:"username"`
+				Mode     string `json:"mode"`
+				Value    int    `json:"value"`
 			}
 
 			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 				util.LogError(err, "CreateScore: decode JSON body")
 				util.WriteJSONError(w, "invalid JSON body", http.StatusBadRequest)
-				return
-			}
-
-			if body.UserID == 0 {
-				util.LogInfo("CreateScore: user_id is required, got 0")
-				util.WriteJSONError(w, "user_id is required", http.StatusBadRequest)
 				return
 			}
 
@@ -67,15 +62,15 @@ func createScore(db *sql.DB) http.HandlerFunc {
 			defer tx.Rollback()
 			var scoreID int64
 			err = tx.QueryRowContext(r.Context(),
-				"INSERT INTO scores(user_id, value) VALUES ($1, $2) RETURNING id",
-				body.UserID, body.Value).Scan(&scoreID)
+				"INSERT INTO scores(username, mode, value) VALUES ($1, $2, $3) RETURNING id",
+				body.Username, body.Mode, body.Value).Scan(&scoreID)
 			if err != nil {
 				util.LogError(err, "CreateScore: insert score")
 				util.WriteJSONError(w, "failed to insert score", http.StatusInternalServerError)
 				return
 			}
 
-			tables := []string{"dailyscore", "monthlyscore", "yearlyscore"}
+			tables := []string{"dailyscores", "monthlyscores", "yearlyscores"}
 			for _, table := range tables {
 				if _, err := tx.ExecContext(r.Context(),
 					fmt.Sprintf("INSERT INTO %s (score_id) VALUES ($1)", table),
@@ -169,34 +164,41 @@ func readScore(db *sql.DB, idStr string) http.HandlerFunc {
 // TODO allow partial updates
 func updateScore(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		switch r.Method {
-		case http.MethodPost:
-
-			var body struct {
-				id           int
-				username     string
-				mode         string
-				value        int
-				last_updated int
-			}
-
-			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-				util.LogError(err, "UpdateScore: decode JSON body")
-				util.WriteJSONError(w, "invalid JSON body", http.StatusBadRequest)
-				return
-			}
-
-			if _, err := db.ExecContext(r.Context(), " UPDATE scores SET username = $1, SET mode = $2, SET value = $3, SET last_updated = $4 WHERE id = $5", body.username, body.mode, body.value, body.last_updated, body.id); err != nil {
-				util.LogError(err, "UpdateScore: update score")
-				util.WriteJSONError(w, "failed to update score", http.StatusInternalServerError)
-				return
-			}
-
-			util.WriteJSONResponse(w, map[string]string{"status": "Update Finished"}, http.StatusCreated)
-
-		default:
-			util.WriteJSONError(w, "method not allowed", http.StatusMethodNotAllowed)
+		var body struct {
+			Id       int    `json:"id"`
+			Username string `json:"username"`
+			Mode     string `json:"mode"`
+			Value    int    `json:"value"`
 		}
+
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			util.LogError(err, "UpdateScore: decode JSON body")
+			util.WriteJSONError(w, "invalid JSON body", http.StatusBadRequest)
+			return
+		}
+
+		res, err := db.ExecContext(r.Context(),
+			"UPDATE scores SET username = $1, mode = $2, value = $3 WHERE id = $4",
+			body.Username, body.Mode, body.Value, body.Id)
+		if err != nil {
+			util.LogError(err, "UpdateScore: update score")
+			util.WriteJSONError(w, "failed to update score", http.StatusInternalServerError)
+			return
+		}
+
+		rowsAffected, err := res.RowsAffected()
+		if err != nil {
+			util.LogError(err, "UpdateScore: rows affected")
+			util.WriteJSONError(w, "internal server error", http.StatusInternalServerError)
+			return
+		}
+
+		if rowsAffected == 0 {
+			util.WriteJSONError(w, "score not found", http.StatusNotFound)
+			return
+		}
+
+		util.WriteJSONResponse(w, map[string]string{"status": "Update Finished"}, http.StatusOK)
 	}
 }
 
@@ -216,7 +218,7 @@ func deleteScore(db *sql.DB) http.HandlerFunc {
 			return
 		}
 
-		res, err := db.ExecContext(r.Context(), "DELETE FROM score WHERE id = $1", id)
+		res, err := db.ExecContext(r.Context(), "DELETE FROM scores WHERE id = $1", id)
 		if err != nil {
 			util.LogError(err, "DeleteScore: query failed")
 			util.WriteJSONError(w, "internal server error", http.StatusInternalServerError)
