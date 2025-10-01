@@ -116,7 +116,27 @@ func buildLeaderboardQuery(periodTable string) string {
 	`, periodTable)
 }
 
-// GetLeaderboard retrieves leaderboard entries from the database
+// getLeaderboard retrieves leaderboard entries from the database for a given period and mode.
+//
+// Parameters:
+//   - db: a pointer to the sql.DB database connection.
+//   - periodTable: the name of the table containing the period-specific scores (e.g., "dailyscores").
+//   - mode: the game mode to filter by (e.g., "singleplayer" or "multiplayer").
+//   - limit: the maximum number of leaderboard entries to return.
+//   - cursor: an optional sql.NullInt64 representing the score cursor for pagination.
+//             If Valid is false, the cursor is ignored; otherwise, only scores less than the cursor are returned.
+//
+// Behavior:
+//   - Builds a SQL query joining the scores table with the period-specific table.
+//   - Filters entries by mode and optionally by cursor.
+//   - Orders results by score descending.
+//   - Limits the number of results to the specified limit.
+//   - Scans each row into a LeaderboardEntry struct and returns a slice of entries.
+//
+// Returns:
+//   - A slice of models.LeaderboardEntry representing the leaderboard entries.
+//   - An error if the query or row scanning fails.
+
 func getLeaderboard(db *sql.DB, periodTable, mode string, limit int, cursor sql.NullInt64) ([]models.LeaderboardEntry, error) {
 	query := buildLeaderboardQuery(periodTable)
 	rows, err := db.Query(query, mode, cursor, limit)

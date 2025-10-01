@@ -11,6 +11,15 @@ import (
 	util "backend-API/Utils"
 )
 
+// ScoreHandler routes HTTP requests for score-related operations based on the request method.
+//   - POST:   calls createScore to add a new score.
+//   - GET:    if "id" is provided in the path, calls readScore to fetch a single score;
+//     if no "id" is provided, calls readAllScores to fetch all scores.
+//   - PUT:    calls updateScore to update an existing score.
+//   - DELETE: calls deleteScore to remove a score by ID.
+//   - Any other HTTP method responds with "method not allowed".
+//
+// All responses are returned as JSON with appropriate status codes.
 func ScoreHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		switch r.Method {
@@ -93,6 +102,9 @@ func createScore(db *sql.DB) http.HandlerFunc {
 	}
 }
 
+// fetches all scores from the database
+// if any error occurs that error is returneed
+// otherwise the scores are returned as a struct with a statatusok
 func readAllScores(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		rows, err := db.QueryContext(r.Context(),
@@ -160,7 +172,11 @@ func readScore(db *sql.DB, idStr string) http.HandlerFunc {
 	}
 }
 
-// TODO allow partial updates
+// updateScore handles HTTP requests to update a score in the database.
+// It expects a JSON body containing the score's ID, username, mode, and value.
+// If the score with the given ID is not found, it responds with a 404 error.
+// If the update succeeds, it responds with a success message.
+// Any JSON decoding errors or database errors are returned with appropriate HTTP status codes.
 func updateScore(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
@@ -201,6 +217,11 @@ func updateScore(db *sql.DB) http.HandlerFunc {
 	}
 }
 
+// deleteScore handles HTTP requests to delete a score from the database.
+// It expects an "id" path or query parameter specifying the score to delete.
+// If the score with the given ID is not found, it responds with a 404 error.
+// On successful deletion, it responds with a success message.
+// Any errors in parsing the ID or executing the database query are returned with appropriate HTTP status codes.
 func deleteScore(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Expecting ?id=123
