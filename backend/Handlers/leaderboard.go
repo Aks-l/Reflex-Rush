@@ -15,7 +15,7 @@ import (
 type LeaderboardParams struct {
 	Mode   string
 	Period string
-	Cursor string
+	Cursor sql.NullInt64
 	Limit  int
 }
 
@@ -40,7 +40,7 @@ func LeaderboardHandler(db *sql.DB) http.HandlerFunc {
 		}
 
 		// Query database
-		results, err := getLeaderboard(db, params.Period, params.Mode, params.Limit)
+		results, err := getLeaderboard(db, params.Period, params.Mode, params.Limit, params.Cursor)
 		if err != nil {
 			util.WriteJSONError(w, "db query failed", http.StatusInternalServerError)
 			log.Println("db error:", err)
@@ -57,7 +57,20 @@ func LeaderboardHandler(db *sql.DB) http.HandlerFunc {
 func parseLeaderboardParams(r *http.Request) (*LeaderboardParams, error) {
 	mode := r.URL.Query().Get("mode")
 	period := r.URL.Query().Get("period")
-	cursor := r.URL.Query().Get("cursor")
+	cursorStr := r.URL.Query().Get("cursor")
+	var cursorVal sql.NullInt64
+
+	if cursorStr != "" {
+		if c, err := strconv.ParseInt(cursorStr, 10, 64); err == nil {
+			cursorVal = sql.NullInt64{Int64: c, Valid: true}
+		} else {
+			return nil, fmt.Errorf("invalid cursor")
+		}
+	} else {
+		// no cursor provided, treat as NULL
+		cursorVal = sql.NullInt64{Valid: false}
+	}
+
 	limit := 20 // incase limit is not set
 
 	if l := r.URL.Query().Get("limit"); l != "" {
@@ -82,14 +95,10 @@ func parseLeaderboardParams(r *http.Request) (*LeaderboardParams, error) {
 		return nil, fmt.Errorf("invalid period")
 	}
 
-	if cursor == "" {
-		return nil, fmt.Errorf("cursor is required")
-	}
-
 	return &LeaderboardParams{
 		Mode:   mode,
 		Period: table,
-		Cursor: cursor,
+		Cursor: cursorVal,
 		Limit:  limit,
 	}, nil
 }
@@ -97,19 +106,20 @@ func parseLeaderboardParams(r *http.Request) (*LeaderboardParams, error) {
 // BuildLeaderboardQuery: generates SQL query string for the leaderboard
 func buildLeaderboardQuery(periodTable string) string {
 	return fmt.Sprintf(`
-		SELECT u.username, s.value, s.mode
+		SELECT s.username, s.value, s.mode
 		FROM scores s
 		JOIN %s p ON s.id = p.score_id
-		JOIN users u ON u.id = s.user_id
 		WHERE s.mode = $1
+		AND ($2::integer IS NULL OR s.value < $2::integer)
 		ORDER BY s.value DESC
-		LIMIT $2`, periodTable)
+		LIMIT $3;
+	`, periodTable)
 }
 
 // GetLeaderboard retrieves leaderboard entries from the database
-func getLeaderboard(db *sql.DB, periodTable, mode string, limit int) ([]models.LeaderboardEntry, error) {
+func getLeaderboard(db *sql.DB, periodTable, mode string, limit int, cursor sql.NullInt64) ([]models.LeaderboardEntry, error) {
 	query := buildLeaderboardQuery(periodTable)
-	rows, err := db.Query(query, mode, limit)
+	rows, err := db.Query(query, mode, cursor, limit)
 	if err != nil {
 		return nil, fmt.Errorf("query failed: %w", err)
 	}

@@ -11,7 +11,6 @@ import (
 	util "backend-API/Utils"
 )
 
-// TODO implement a system to make the handler work
 func ScoreHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		switch r.Method {
