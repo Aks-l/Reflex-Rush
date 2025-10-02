@@ -78,6 +78,9 @@ func parseLeaderboardParams(r *http.Request) (*LeaderboardParams, error) {
 			limit = v
 		}
 	}
+	if limit > 100 || limit < 0 {
+		limit = 100
+	}
 
 	validModes := map[string]bool{"singleplayer": true, "multiplayer": true}
 	validPeriods := map[string]string{
@@ -110,7 +113,7 @@ func buildLeaderboardQuery(periodTable string) string {
 		FROM scores s
 		JOIN %s p ON s.id = p.score_id
 		WHERE s.mode = $1
-		AND ($2::integer IS NULL OR s.value < $2::integer)
+		AND ($2::integer IS NULL OR s.value > $2::integer)
 		ORDER BY s.value DESC
 		LIMIT $3;
 	`, periodTable)
