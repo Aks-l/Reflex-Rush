@@ -1,0 +1,14 @@
+[gd_scene load_steps=2 format=3 uid="uid://bce10mp2xgx32"]
+
+[ext_resource type="Script" uid="uid://7lrw1am176pi" path="res://multiplayer/connectmm.gd" id="1_c31cy"]
+
+[node name="Multiplayer" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_c31cy")
+
+[node name="Status" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 23.0

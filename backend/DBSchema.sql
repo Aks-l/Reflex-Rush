@@ -55,6 +55,25 @@ INSERT INTO scores (username, mode, value) VALUES
 ('bob', 'multiplayer', 1600),
 ('charlie', 'multiplayer', 1400);
 
+
+-- MATCHMAKING
+CREATE TABLE IF NOT EXISTS matchmaking_queue (
+    id          BIGSERIAL PRIMARY KEY,
+    user_id     BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    queued_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+    --mode      TEXT NOT NULL DEFAULT '1v1',
+);
+
+CREATE INDEX IF NOT EXISTS queued_at_index ON matchmaking_queue(queued_at);
+
+CREATE TABLE IF NOT EXISTS matches (
+    id          BIGSERIAL PRIMARY KEY,
+    player1_id  BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    player2_id  BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    seed        BIGINT NOT NULL,
+    winner_id   BIGINT REFERENCES users(id) ON DELETE SET NULL
+);
+
 INSERT INTO dailyscores (score_id) VALUES
 (1);
 

@@ -30,6 +30,10 @@ func main() {
 	// User routes
 	mux.HandleFunc("/users/count", handlers.CountUsers(db))
 	mux.HandleFunc("/users", handlers.UserHandler(db))
+
+	// Matchmaking routes
+	mux.HandleFunc("/ws/match", handlers.MatchWS(db))
+
 	mux.HandleFunc("/leaderboard", handlers.LeaderboardHandler(db))
 	mux.HandleFunc("/leaderboard/", handlers.LeaderboardHandler(db))
 	mux.HandleFunc("/scores/", handlers.ScoreHandler(db))
