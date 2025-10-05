@@ -22,7 +22,8 @@ func _apply_type() -> void:
 	if type:
 		if sprite:
 			sprite.texture = type.texture
-		if type.lifetime > 0.0:
+		# Only set lifetime from type if not already provided by spawner/game
+		if lifetime <= 0.0 and type.lifetime > 0.0:
 			lifetime = type.lifetime
 
 func _apply_timer():
@@ -40,9 +41,16 @@ func _on_timeout():
 
 func _on_click_mole(_viewport: Node, event: InputEvent, _shape_idx: int) -> void:
 	if (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) or (event is InputEventScreenTouch and event.pressed):
-		pressed.emit(type.points*t.time_left)
-		print(type.points * t.time_left)
-
+		var scoring = type.scoring
+		var score: float
+		if scoring and scoring.has_method("compute_score"):
+			score = scoring.compute_score(type, t.time_left, lifetime)
+		else:
+			# Fallback: linear fraction of time left, clamped, multiplied by points
+			var denom: float = max(lifetime, 0.0001)
+			var frac: float = clampf(t.time_left / denom, 0.0, 1.0)
+			score = float(type.points) * frac
+		pressed.emit(score)
 		queue_free()
 		
 func set_size(pixels: float) -> void:

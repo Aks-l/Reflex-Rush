@@ -1,17 +1,18 @@
 extends Control
 
-const BaseTopBar = preload("res://ui/base_top_bar.gd")
-const NullTopBar = preload("res://ui/null_top_bar.gd")
+## Using global classes via class_name for UI; helpers are preloaded locally.
+const SpawnRateUtil = preload("res://utils/SpawnRate.gd")
+const PerformanceModUtil = preload("res://utils/PerformanceModifier.gd")
+const ScoreManager = preload("res://utils/ScoreManager.gd")
+const LIFETIME_EFFECT_STRENGTH := 0.4 # Lifetime scaling blend for performance/on-fire (0=no effect, 1=full effect).
 
 @export var mole_scene: PackedScene
 @export var spawn_area: Rect2
 @export var possible_moles: Array[MoleType]
-
-var score: float = 0
-var streak: int = 0
+var _score_mgr: ScoreManager
 @export var timer_path: NodePath = ^"GlobalTimer"
 @export var topbar_path: NodePath = NodePath("")  # Assign to the TopBar node in the scene (instanced from res://ui/top_bar.tscn)
-
+@export var base_spawn_wait_time: float = 1.2
 @onready var timer: Timer = get_node_or_null(timer_path) as Timer
 @onready var topbar: BaseTopBar = (
 	get_node_or_null(topbar_path) as BaseTopBar
@@ -28,8 +29,9 @@ func _ready():
 	randomize() # Ensure RNG is seeded once
 	print(ProjectSettings.globalize_path("user://"))
 	# Initialize TopBar via interface (NullTopBar absorbs calls if missing)
-	topbar.set_score(score)
-	topbar.set_streak(streak)
+	_score_mgr = ScoreManager.new()
+	topbar.set_score(_score_mgr.score)
+	topbar.set_streak(_score_mgr.streak)
 	topbar.set_time_left(timer.time_left if timer else 0.0)
 
 	spawn_map = build_spawn_map(GRID_X, GRID_Y)
@@ -38,9 +40,10 @@ func _ready():
 	if timer:
 		timer.start()
 	if spawn_timer:
+		spawn_timer.wait_time = base_spawn_wait_time # initial wait time
 		spawn_timer.start()
 	
-func _process(_delta: float) -> void:
+func _process(_delta: float) -> void: 
 	if timer:
 		topbar.set_time_left(timer.time_left)
 	
@@ -50,8 +53,8 @@ func _on_gametimer_timeout() -> void:
 	for m in get_tree().get_nodes_in_group("spawned_moles"):
 		if is_instance_valid(m):
 			m.queue_free()
-	game_over_ui.call("show_game_over", score)
-	local_save_game(score)
+	game_over_ui.call("show_game_over", _score_mgr.score)
+	local_save_game(_score_mgr.score)
 
 func _on_spawntimer_timeout() -> void:
 	var mole = mole_scene.instantiate()
@@ -79,43 +82,54 @@ func assign_random(mole: Node2D) -> bool:
 	)
 
 	# --- Mole type + gameplay signals ---
+	var chosen_mole: MoleType = null
 	if possible_moles.size() > 0:
-		var chosen_mole: MoleType = possible_moles.pick_random()
+		# chosen_mole = possible_moles[1] # only red for testing
+		chosen_mole = possible_moles.pick_random()
 		mole.type = chosen_mole
+		_score_mgr.register_potential(chosen_mole) # update potential max score
 	else:
 		push_warning("possible_moles is empty; spawned mole has no type.")
+
+	# Scale lifetime softly by current performance and on-fire meter (streak does not affect lifetime)
+	# PerformanceModUtil.compute takes ratio in [0,1]; stored in _performance_modifier.
+	if chosen_mole and chosen_mole.lifetime > 0.0:
+		var scaled_mult: float = _score_mgr.lifetime_multiplier(LIFETIME_EFFECT_STRENGTH)
+		mole.lifetime = chosen_mole.lifetime * scaled_mult
 
 	# Connect gameplay signals (assuming mole.gd defines them)
 	if mole.has_signal("pressed"):
 		mole.pressed.connect(_on_mole_pressed)
 	if mole.has_signal("missed"):
 		mole.missed.connect(_on_mole_missed)
-
 	return true
 
-func _on_mole_pressed(points:float) -> void:
-	score += points
-	topbar.set_score(score)
-	# Streak logic: RED gives positive points -> increment; BLUE gives negative -> reset
-	if points > 0.0:
-		streak += 1
-	elif points < 0.0:
-		streak = 0
-	topbar.set_streak(streak)
+func _on_mole_pressed(points:float) -> void: # update score/streak/on-fire and HUD.
+	_score_mgr.on_press(points)
+	_update_score_hud()
+	topbar.set_streak(_score_mgr.streak)
+	_update_spawn_timer()
 
-func _on_mole_missed(mole_type: MoleType) -> void:
-	# If a RED mole (positive points) times out, streak resets
-	if mole_type and mole_type.points > 0:
-		streak = 0
-	topbar.set_streak(streak)
+func _on_mole_missed(mole_type: MoleType) -> void: # reset as needed and update HUD.
+	_score_mgr.on_miss(mole_type)
+	topbar.set_streak(_score_mgr.streak)
+	_update_spawn_timer()
+
+func _update_score_hud() -> void: 	## Push score value to HUD.
+	if topbar:
+		topbar.set_score(_score_mgr.score)
+
+func _update_spawn_timer() -> void:
+	if not is_instance_valid(spawn_timer): # Guard: spawn_timer may be null/freed during teardown or scene switches.
+		return
+	var new_wait: float = base_spawn_wait_time * _score_mgr.spawn_rate_multiplier()
+	spawn_timer.wait_time = new_wait
 	
+################################################## Grid and spawn location management
 func get_spawn_locations(grid_x: int, grid_y: int, area: Rect2 = spawn_area) -> Array[Vector2]:
-
 	var inner := Rect2(area.position, area.size )
-
 	var cell_w: float = inner.size.x / grid_x
 	var cell_h: float = inner.size.y / grid_y
-
 	var points: Array[Vector2] = []
 	points.resize(grid_x * grid_y)
 
@@ -132,7 +146,6 @@ func get_mole_size(x, y):
 	var cell_w: float = spawn_area.size.x / x
 	var cell_h: float = spawn_area.size.y / y
 	return min(cell_w, cell_h) * 0.8
-
 
 func pick_free_location() -> Variant:
 	var free_locations: Array[Vector2] = []

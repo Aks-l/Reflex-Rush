@@ -47,3 +47,4 @@ func _refresh() -> void:
 		time_label.text = "Time left: %.1f" % _time_left
 	if streak_label:
 		streak_label.text = "Streak: %d" % _streak
+	

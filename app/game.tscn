@@ -26,11 +26,10 @@ topbar_path = NodePath("TopBar")
 layout_mode = 1
 
 [node name="SpawnTimer" type="Timer" parent="."]
-wait_time = 1.045
-autostart = true
+wait_time = 1.2
 
 [node name="GlobalTimer" type="Timer" parent="."]
-wait_time = 15.941
+wait_time = 120.0
 one_shot = true
 autostart = true
 
