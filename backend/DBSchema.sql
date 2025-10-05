@@ -58,6 +58,7 @@ CREATE TABLE IF NOT EXISTS matches (
     id          BIGSERIAL PRIMARY KEY,
     player1_id  BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     player2_id  BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    seed        BIGINT NOT NULL,
     winner_id   BIGINT REFERENCES users(id) ON DELETE SET NULL
 );
 

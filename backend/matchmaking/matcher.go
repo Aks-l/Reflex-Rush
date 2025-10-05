@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+    "math/rand"
 )
 
 // Adds a user to the matchmaking queue
@@ -59,8 +60,8 @@ func GetMatch(ctx context.Context, db *sql.DB) (*Game, error) {
 
     g := &Game{Player1ID: users[0], Player2ID: users[1]}
     if err := tx.QueryRowContext(ctx,
-        `INSERT INTO matches (player1_id, player2_id) VALUES ($1,$2) RETURNING id`,
-        users[0], users[1]).Scan(&g.ID); err != nil {
+        `INSERT INTO matches (player1_id, player2_id, seed) VALUES ($1,$2,$3) RETURNING id`,
+        users[0], users[1], rand.Int63()).Scan(&g.ID); err != nil {
         return nil, err
     }
 
