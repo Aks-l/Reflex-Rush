@@ -21,6 +21,7 @@ var _score_mgr: ScoreManager
 @onready var game_over_ui: Control = $GameOver
 
 var rng := RandomNumberGenerator.new()
+var ws: WebSocketPeer
 
 var GRID_X = 4
 var GRID_Y = 5
@@ -29,6 +30,9 @@ var mole_size
 
 func set_seed(_seed:int):
 	rng.seed = _seed
+
+func set_ws(_ws:WebSocketPeer):
+	ws = _ws
 
 func _ready():
 	# Initialize TopBar via interface (NullTopBar absorbs calls if missing)
@@ -60,6 +64,9 @@ func _on_gametimer_timeout() -> void:
 	local_save_game(_score_mgr.score)
 
 func _on_spawntimer_timeout() -> void:
+	if ws:
+		WSHandlers.send_score(ws, MatchContext.player_id, _score_mgr.score)
+	
 	var mole = mole_scene.instantiate()
 	if not assign_random(mole):
 		mole.queue_free()

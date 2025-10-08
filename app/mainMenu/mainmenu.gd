@@ -27,7 +27,7 @@ func _on_single_player_button_pressed() -> void:
 	var p := load("res://game.tscn") as PackedScene
 	var game := p.instantiate()
 	if game.has_method("set_seed"):
-		game.set_seed(0)  # <- your run seed (can come from UI/cmdline)
+		game.set_seed(0)
 	get_tree().root.add_child(game)
 	if get_tree().current_scene:
 		get_tree().current_scene.queue_free()
