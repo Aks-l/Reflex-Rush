@@ -20,14 +20,17 @@ var _score_mgr: ScoreManager
 @onready var spawn_timer: Timer = $SpawnTimer
 @onready var game_over_ui: Control = $GameOver
 
+var rng := RandomNumberGenerator.new()
+
 var GRID_X = 4
 var GRID_Y = 5
 var spawn_map: Dictionary
 var mole_size
 
+func set_seed(_seed:int):
+	rng.seed = _seed
+
 func _ready():
-	randomize() # Ensure RNG is seeded once
-	print(ProjectSettings.globalize_path("user://"))
 	# Initialize TopBar via interface (NullTopBar absorbs calls if missing)
 	_score_mgr = ScoreManager.new()
 	topbar.set_score(_score_mgr.score)
@@ -85,7 +88,8 @@ func assign_random(mole: Node2D) -> bool:
 	var chosen_mole: MoleType = null
 	if possible_moles.size() > 0:
 		# chosen_mole = possible_moles[1] # only red for testing
-		chosen_mole = possible_moles.pick_random()
+		var i := rng.randi_range(0, possible_moles.size() - 1)
+		chosen_mole = possible_moles[i]
 		mole.type = chosen_mole
 		_score_mgr.register_potential(chosen_mole) # update potential max score
 	else:
@@ -154,7 +158,8 @@ func pick_free_location() -> Variant:
 			free_locations.append(loc)
 	if free_locations.is_empty():
 		return null
-	var chosen: Vector2 = free_locations.pick_random()
+	var idx := rng.randi_range(0, free_locations.size() - 1)
+	var chosen: Vector2 = free_locations[idx]
 	spawn_map[chosen] = true # mark occupied
 	return chosen
 
