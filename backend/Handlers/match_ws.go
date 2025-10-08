@@ -186,7 +186,7 @@ func WSMux(db *sql.DB) http.HandlerFunc {
 				}
 				if game != nil {
 					// notify both, promote to in-game maps
-					notifyBoth(db, game)
+					notifyBoth(game)
 				} else {
 					// ack and keep the socket open
 					_ = c.sendJSON(wsOut{Type: "queued"})
@@ -238,7 +238,7 @@ func WSMux(db *sql.DB) http.HandlerFunc {
 }
 
 // notifyBoth now also moves both connections into in-game maps.
-func notifyBoth(db *sql.DB, g *mm.Game) {
+func notifyBoth(g *mm.Game) {
 	waiting.Lock()
 	c1 := waiting.m[g.Player1ID]
 	c2 := waiting.m[g.Player2ID]
