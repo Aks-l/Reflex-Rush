@@ -14,14 +14,16 @@ import (
 
 	util "backend-API/Utils"
 
-	"github.com/lib/pq"
 	"github.com/go-playground/validator/v10"
+	"github.com/lib/pq"
 	"golang.org/x/crypto/bcrypt"
 )
+
 //TODO: move errors to separate package/file
 
 // ErrAlreadyExists indicates an insert failed due to trying to create a record that already exists
 var ErrAlreadyExists = errors.New("record already exists")
+
 // ErrValidation indicates a request failed input validation
 var ErrValidation = errors.New("validation error")
 
@@ -126,11 +128,14 @@ func getUserByID(ctx context.Context, db *sql.DB, id int64) (models.User, error)
 	return row.ToModel(), nil
 }
 
-// CountUsers returns the number of rows in the users table
-// Expects: GET /users/count
-// Returns: JSON with {"count": n: int} or appropriate error
-// Possible errors:
-//   - database errors during query
+// @Summary Get total user count
+// @Description Returns the total number of registered users in the system
+// @Tags users
+// @Produce json
+// @Success 200 {object} map[string]int "count: total number of users"
+// @Failure 405 {object} map[string]string "Method not allowed"
+// @Failure 500 {object} map[string]string "Internal server error"
+// @Router /users/count [get]
 func CountUsers(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet {
@@ -172,7 +177,7 @@ func UpdateUser(ctx context.Context, db *sql.DB, id int64, updates map[string]in
 	if err != nil {
 		return models.User{}, fmt.Errorf("failed to marshal updates: %v", err)
 	}
-	
+
 	err = json.Unmarshal(updateBytes, &temp)
 	if err != nil {
 		return models.User{}, fmt.Errorf("invalid update data: %v", err)
@@ -202,20 +207,36 @@ func UpdateUser(ctx context.Context, db *sql.DB, id int64, updates map[string]in
 	if temp.DisplayName != nil {
 		user.DisplayName = temp.DisplayName //TODO: maybe deny multiple users with same display name
 	}
-	
+
 	if temp.CountryCode != nil {
 		user.CountryCode = temp.CountryCode
 	}
-	
+
 	// Convert pointer fields to driver-compatible values (string or NULL)
 	var emailVal interface{}
-	if user.Email != nil { emailVal = *user.Email } else { emailVal = nil }
+	if user.Email != nil {
+		emailVal = *user.Email
+	} else {
+		emailVal = nil
+	}
 	var usernameVal interface{}
-	if user.Username != nil { usernameVal = *user.Username } else { usernameVal = nil }
+	if user.Username != nil {
+		usernameVal = *user.Username
+	} else {
+		usernameVal = nil
+	}
 	var displayNameVal interface{}
-	if user.DisplayName != nil { displayNameVal = *user.DisplayName } else { displayNameVal = nil }
+	if user.DisplayName != nil {
+		displayNameVal = *user.DisplayName
+	} else {
+		displayNameVal = nil
+	}
 	var countryCodeVal interface{}
-	if user.CountryCode != nil { countryCodeVal = *user.CountryCode } else { countryCodeVal = nil }
+	if user.CountryCode != nil {
+		countryCodeVal = *user.CountryCode
+	} else {
+		countryCodeVal = nil
+	}
 
 	_, err = db.ExecContext(ctx, `
 		UPDATE users
@@ -268,20 +289,67 @@ func validateID(id string) (int64, error) {
 	return idInt, nil
 }
 
-// UserHandler handles requests tied to user data
-// Supports:
-//   - GET /users?id={id} to fetch user data by ID
-//   - POST /users to register a new user (Expects JSON body: {"username": string, "display_name": string, "country_code": string, "email": string, "password": string})
+// @Summary Get user by ID
+// @Description Retrieves user information by user ID
+// @Tags users
+// @Produce json
+// @Param id query int true "User ID"
+// @Success 200 {object} models.User "User data"
+// @Failure 400 {object} map[string]string "Invalid or missing user ID"
+// @Failure 404 {object} map[string]string "User not found"
+// @Failure 500 {object} map[string]string "Internal server error"
+// @Router /users [get]
 //
-// Returns: JSON with user data or appropriate error
-// Endpoints:
-//   - GET /users?id={id} to fetch user data by ID
-//   - POST /users to register a new user
-//   - DELETE /users?id={id} to delete a user by ID
-//   - PUT/PATCH /users?id={id} to update user fields (Expects JSON body with fields to update)
+// @Summary Register a new user
+// @Description Creates a new user account with the provided information
+// @Tags users
+// @Accept json
+// @Produce json
+// @Param user body models.NewUserStruct true "User registration data"
+// @Success 201 {object} models.User "Created user data"
+// @Failure 400 {object} map[string]string "Invalid request body or validation error"
+// @Failure 409 {object} map[string]string "Email or username already exists"
+// @Failure 500 {object} map[string]string "Internal server error"
+// @Router /users [post]
 //
-// Returns: JSON with user data or appropriate error
-// TODO: require authentication for certain actions
+// @Summary Update user information
+// @Description Updates user fields based on provided data (partial update supported)
+// @Tags users
+// @Accept json
+// @Produce json
+// @Param id query int true "User ID"
+// @Param updates body models.UserDataStruct true "Fields to update"
+// @Success 200 {object} models.User "Updated user data"
+// @Failure 400 {object} map[string]string "Invalid request body, missing ID, or validation error"
+// @Failure 404 {object} map[string]string "User not found"
+// @Failure 409 {object} map[string]string "Email or username already exists"
+// @Failure 500 {object} map[string]string "Internal server error"
+// @Router /users [put]
+//
+// @Summary Update user information (partial)
+// @Description Updates user fields based on provided data (partial update supported)
+// @Tags users
+// @Accept json
+// @Produce json
+// @Param id query int true "User ID"
+// @Param updates body models.UserDataStruct true "Fields to update"
+// @Success 200 {object} models.User "Updated user data"
+// @Failure 400 {object} map[string]string "Invalid request body, missing ID, or validation error"
+// @Failure 404 {object} map[string]string "User not found"
+// @Failure 409 {object} map[string]string "Email or username already exists"
+// @Failure 500 {object} map[string]string "Internal server error"
+// @Router /users [patch]
+//
+// @Summary Delete a user
+// @Description Removes a user from the system by user ID
+// @Tags users
+// @Produce json
+// @Param id query int true "User ID"
+// @Success 200 {object} map[string]string "User deleted successfully"
+// @Failure 400 {object} map[string]string "Invalid or missing user ID"
+// @Failure 404 {object} map[string]string "User not found"
+// @Failure 500 {object} map[string]string "Internal server error"
+// @Router /users [delete]
 func UserHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		switch r.Method {
@@ -299,7 +367,7 @@ func UserHandler(db *sql.DB) http.HandlerFunc {
 				util.WriteJSONError(w, fmt.Sprintf("invalid user ID: %v", err), http.StatusBadRequest)
 				return
 			}
-			
+
 			user, err := getUserByID(r.Context(), db, userID)
 			if err != nil {
 				if errors.Is(err, sql.ErrNoRows) {
@@ -342,12 +410,12 @@ func UserHandler(db *sql.DB) http.HandlerFunc {
 					util.WriteJSONError(w, "email or username already exists", http.StatusConflict)
 					return
 				}
-			
+
 				util.LogError(err, "UserHandler: CreateUserWithPassword")
 				util.WriteJSONError(w, "failed to create user", http.StatusInternalServerError)
 				return
 			}
-			
+
 			util.WriteJSONResponse(w, created, http.StatusCreated)
 
 		case http.MethodDelete:
