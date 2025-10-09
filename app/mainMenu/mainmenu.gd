@@ -32,3 +32,6 @@ func _on_single_player_button_pressed() -> void:
 	if get_tree().current_scene:
 		get_tree().current_scene.queue_free()
 	get_tree().current_scene = game
+
+func _on_multiplayer_pressed() -> void:
+	get_tree().change_scene_to_file("res://server/multiplayer.tscn")
