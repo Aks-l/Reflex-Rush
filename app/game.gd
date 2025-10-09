@@ -31,11 +31,9 @@ var mole_size
 func set_seed(_seed:int):
 	rng.seed = _seed
 
-func set_ws(_ws:WebSocketPeer):
-	ws = _ws
-
 func _ready():
 	# Initialize TopBar via interface (NullTopBar absorbs calls if missing)
+	ws = MatchContext.ws
 	_score_mgr = ScoreManager.new()
 	topbar.set_score(_score_mgr.score)
 	topbar.set_streak(_score_mgr.streak)
@@ -54,6 +52,12 @@ func _process(_delta: float) -> void:
 	if timer:
 		topbar.set_time_left(timer.time_left)
 	
+	if ws:
+		ws.poll()
+		var st := ws.get_ready_state()
+		if st == WebSocketPeer.STATE_OPEN or st == WebSocketPeer.STATE_CLOSING:
+			var resp = WSHandlers.recieve_messages(ws)
+
 func _on_gametimer_timeout() -> void:
 	if is_instance_valid(spawn_timer):
 		spawn_timer.stop()
@@ -64,8 +68,6 @@ func _on_gametimer_timeout() -> void:
 	local_save_game(_score_mgr.score)
 
 func _on_spawntimer_timeout() -> void:
-	if ws:
-		WSHandlers.send_score(ws, MatchContext.player_id, _score_mgr.score)
 	
 	var mole = mole_scene.instantiate()
 	if not assign_random(mole):
