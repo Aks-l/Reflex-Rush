@@ -1,6 +1,8 @@
 # res://autoload/MatchContext.gd
 extends Node
 
+var ws: WebSocketPeer
+
 var player_id:int = 1
 var elo:int = 1200
 
