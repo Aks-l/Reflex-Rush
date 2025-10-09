@@ -145,6 +145,8 @@ func _on_gametimer_timeout() -> void:
 			m.queue_free()
 	game_over_ui.call("show_game_over", _score_mgr.score)
 	local_save_game(_score_mgr.score)
+	
+	MatchContext.ws = WSHandlers.close_connection(MatchContext.ws)
 
 
 ##Called when spawn timer times out
@@ -212,7 +214,7 @@ func local_save_game(score: float, name: String = "guest") -> void:
 		"ruleset": ruleset.resource_path if ruleset else "unknown",
 		"ruleset_name": ruleset.ruleset_name if (ruleset and not ruleset.ruleset_name.is_empty()) else "Unnamed",
 		"timestamp": Time.get_unix_time_from_system()
-	}
+	}	
 
 	var f: FileAccess
 
@@ -237,6 +239,3 @@ func local_save_game(score: float, name: String = "guest") -> void:
 	f.store_line(JSON.stringify(entry))
 	f.flush()
 	f.close()
-
-func _exit_tree() -> void:
-	MatchContext.ws = WSHandlers.close_connection(MatchContext.ws)
