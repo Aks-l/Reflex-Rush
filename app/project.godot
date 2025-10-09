@@ -18,6 +18,8 @@ config/icon="res://images/icon.svg"
 [autoload]
 
 MatchContext="*res://autoload/MatchContext.gd"
+Settings="*res://autoload/settings.gd"
+UIManager="*res://ui/ui_manager/ui_manager.tscn"
 
 [display]
 
@@ -38,4 +40,5 @@ version_control/autoload_on_startup=true
 [rendering]
 
 renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true
 viewport/hdr_2d=true
