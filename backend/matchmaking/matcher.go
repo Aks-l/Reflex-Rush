@@ -23,6 +23,7 @@ type Game struct {
 	ID        int64
 	Player1ID int64
 	Player2ID int64
+    Seed      int64
 }
 // matchmaking/matchmaking.go
 var ErrNotEnoughPlayers = errors.New("not enough players")
@@ -57,11 +58,11 @@ func GetMatch(ctx context.Context, db *sql.DB) (*Game, error) {
         `DELETE FROM matchmaking_queue WHERE id IN ($1,$2)`, ids[0], ids[1]); err != nil {
         return nil, err
     }
-
-    g := &Game{Player1ID: users[0], Player2ID: users[1]}
+    var seed int64 = rand.Int63()
+    g := &Game{Player1ID: users[0], Player2ID: users[1], Seed: seed}
     if err := tx.QueryRowContext(ctx,
         `INSERT INTO matches (player1_id, player2_id, seed) VALUES ($1,$2,$3) RETURNING id`,
-        users[0], users[1], rand.Int63()).Scan(&g.ID); err != nil {
+        users[0], users[1], seed).Scan(&g.ID); err != nil {
         return nil, err
     }
 

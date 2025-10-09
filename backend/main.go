@@ -32,7 +32,7 @@ func main() {
 	mux.HandleFunc("/users", handlers.UserHandler(db))
 
 	// Matchmaking routes
-	mux.HandleFunc("/ws/match", handlers.MatchWS(db))
+	mux.HandleFunc("/ws/match", handlers.WSMux(db))
 
 	mux.HandleFunc("/leaderboard", handlers.LeaderboardHandler(db))
 	mux.HandleFunc("/leaderboard/", handlers.LeaderboardHandler(db))

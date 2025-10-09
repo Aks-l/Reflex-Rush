@@ -1,17 +1,17 @@
 [gd_scene load_steps=13 format=3 uid="uid://dqttimpcemr2j"]
 
-[ext_resource type="Script" uid="uid://dhe2f6lvpebtr" path="res://game/game.gd" id="1_80nbo"]
+[ext_resource type="Script" uid="uid://dhe2f6lvpebtr" path="res://game.gd" id="1_80nbo"]
 [ext_resource type="PackedScene" uid="uid://e0r17bb43gto" path="res://mole.tscn" id="2_e2o6t"]
 [ext_resource type="Script" uid="uid://eu8f2f08lxm" path="res://moles/MoleType.gd" id="3_7jktm"]
 [ext_resource type="Resource" uid="uid://c7h1w82albipf" path="res://moles/moleBLUE.tres" id="4_ryrav"]
 [ext_resource type="Resource" uid="uid://dtc1oijkw5td8" path="res://moles/moleRED.tres" id="5_eow3j"]
 [ext_resource type="PackedScene" uid="uid://n7dhtbyb6yd4" path="res://ui/top_bar.tscn" id="6_topbar_scene"]
-[ext_resource type="Resource" path="res://game/gameplay/rulesets/calm_ruleset.tres" id="7_iotsf"]
+[ext_resource type="Resource" uid="uid://cjhpuslfso3nw" path="res://game/gameplay/rulesets/calm_ruleset.tres" id="7_iotsf"]
 [ext_resource type="Resource" path="res://game/gameplay/rulesets/intense_ruleset.tres" id="8_j5wjh"]
 [ext_resource type="PackedScene" uid="uid://cgxv3nd508sfq" path="res://gameOver/gameOver.tscn" id="9_ryrav"]
-[ext_resource type="Script" uid="uid://dxlod3sywwxcd" path="res://game/managers/grid_manager.gd" id="10_xn2wq"]
-[ext_resource type="Script" uid="uid://ctljjm0brs4yi" path="res://game/managers/spawn_controller.gd" id="11_h7bvm"]
-[ext_resource type="Script" uid="uid://c71hxw06too1m" path="res://game/managers/mole_spawner.gd" id="12_uc4js"]
+[ext_resource type="Script" uid="uid://dxlod3sywwxcd" path="res://game/gameplay/managers/grid_manager.gd" id="10_xn2wq"]
+[ext_resource type="Script" uid="uid://ctljjm0brs4yi" path="res://game/gameplay/managers/spawn_controller.gd" id="11_h7bvm"]
+[ext_resource type="Script" uid="uid://c71hxw06too1m" path="res://game/gameplay/managers/mole_spawner.gd" id="12_uc4js"]
 
 [node name="Game" type="Control"]
 layout_mode = 3
@@ -25,7 +25,11 @@ script = ExtResource("1_80nbo")
 mole_scene = ExtResource("2_e2o6t")
 spawn_area = Rect2(0, 110, 412, 630)
 possible_moles = Array[ExtResource("3_7jktm")]([ExtResource("4_ryrav"), ExtResource("5_eow3j")])
+timer_path = null
 topbar_path = NodePath("TopBar")
+base_spawn_wait_time = null
+enable_seeded_gameplay = null
+game_seed = null
 ruleset = ExtResource("7_iotsf")
 
 [node name="TopBar" parent="." instance=ExtResource("6_topbar_scene")]

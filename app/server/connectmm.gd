@@ -5,18 +5,32 @@ const MM_URL = "ws://localhost:8080/ws/match"
 
 @onready var status = %Status
 
-var ws = WebSocketPeer.new()
-var mp = ENetMultiplayerPeer.new()
+var ws = MatchContext.ws
 
 var _queued_sent = false
 var _connecting = false
-var _expected_close = false   # <— added
+var _expected_close = false 
 
+## Connect to websocket on queue
 func _ready():
 	status.text = "Ready"
-	_on_Play_pressed()
+	ws = WSHandlers.connect_mm(MM_URL)
+	if ws == null:
+		status.text = "Failed to connect to matchmaking server"
+		print("WebSocket connection returned null")
+	else:
+		print("WebSocket connection established successfully")
+		_connecting = true
 
+## Performs the following every frame:
+## Synchronises client with websocket
+## Joins te matchmaking queue once
+## Recieves incoming ws messages
+## Adds to game is messge is of type "queue_me"
 func _process(_dt):
+	if ws == null:
+		return
+		
 	var st = ws.get_ready_state()
 
 	# Always poll while CONNECTING/OPEN/CLOSING so last frames are flushed.
@@ -25,37 +39,21 @@ func _process(_dt):
 
 	# When socket first becomes OPEN, send queue request once.
 	if st == WebSocketPeer.STATE_OPEN and not _queued_sent:
-		var MC = MatchContext
-		var req = {
-			"type": "queue_me",
-			"player_id": MC.player_id,
-		}
-		var payload = JSON.stringify(req)
-		print("WS -> ", payload)
-		ws.send_text(payload)
+		WSHandlers.join_mm(ws, MatchContext.player_id)
 		_queued_sent = true
 		status.text = "Queued. Waiting for opponent…"
 
 	# Drain packets while OPEN or CLOSING (don't miss last message)
 	if st == WebSocketPeer.STATE_OPEN or st == WebSocketPeer.STATE_CLOSING:
-		while ws.get_available_packet_count() > 0:
-			var bytes = ws.get_packet()
-			var raw = bytes.get_string_from_utf8()
-			print("WS <- ", raw)
-			var jp = JSON.new()
-			var perr = jp.parse(raw)
-			if perr != OK:
-				push_warning("JSON parse error: %s" % jp.get_error_message())
-				continue
-			var v = jp.data
-			var msg = v if typeof(v) == TYPE_DICTIONARY else {}
-			_on_ws_msg(msg)
+		var resp = WSHandlers.recieve_messages(ws)
+		var msg = resp if typeof(resp) == TYPE_DICTIONARY else {}
+		if msg: _on_ws_msg(msg)
 
 	# Handle close/error states (after draining packets)
 	if st == WebSocketPeer.STATE_CLOSING:
-		# Optional: only show while we’re actually waiting
 		if not _expected_close:
 			status.text = "Closing matchmaking…"
+			
 	elif st == WebSocketPeer.STATE_CLOSED and _connecting:
 		var code = ws.get_close_code()
 		var reason = ws.get_close_reason()
@@ -64,19 +62,6 @@ func _process(_dt):
 			status.text = "Matchmaking closed (%s) %s" % [str(code), reason]
 		_connecting = false
 		_expected_close = false
-
-func _on_Play_pressed():
-	status.text = "Connecting to matchmaking…"
-	_queued_sent = false
-	_connecting = true
-	_expected_close = false
-
-	var err = ws.connect_to_url(MM_URL)
-	if err != OK:
-		status.text = "Matchmaking connect failed: %s" % str(err)
-		_connecting = false
-		return
-	# Wait for STATE_OPEN in _process before sending
 
 func _on_ws_msg(msg):
 	match str(msg.get("type", "")):
@@ -88,7 +73,8 @@ func _on_ws_msg(msg):
 			var p1 = int(msg.get("player1_id", 0))
 			var p2 = int(msg.get("player2_id", 0))
 			MC.opponent_id = (p2 if MC.player_id == p1 else p1)
-			MC.server_ip = str(msg.get("server_ip", "127.0.0.1"))
+			MC.seed = int(msg.get("seed", 0))
+			MC.server_ip = str(msg.get("server_ip", "localhost"))
 			MC.server_port = int(msg.get("server_port", 3456))
 
 			status.text = "Match found! Joining server…"
@@ -97,24 +83,18 @@ func _on_ws_msg(msg):
 			# Tell the state machine the close is intentional/expected.
 			_expected_close = true
 			# Let the client close AFTER processing the message.
-			ws.close(1000, "matched")
 		"error":
 			status.text = "Matchmaking error: %s" % str(msg.get("info", ""))
 
 func _connect_to_game_server():
-	var MC = MatchContext
-	var err = mp.create_client(MC.server_ip, MC.server_port)
-	if err != OK:
-		status.text = "Game server connect failed"
-		return
-
-	var mpapi = get_tree().get_multiplayer()
-	mpapi.multiplayer_peer = mp
-
-	mpapi.connected_to_server.connect(func ():
-		status.text = "Connected. Loading match…"
-		get_tree().change_scene_to_file("res://scenes/Game.tscn")
-	)
-	mpapi.connection_failed.connect(func ():
-		status.text = "Failed to reach server."
-	)
+	print("Successfully connected to game server!")
+	status.text = "Connected. Loading match…"
+	var p := load("res://game.tscn") as PackedScene
+	var game := p.instantiate()
+	if game.has_method("_set_seed"):
+		game._set_seed(MatchContext.seed)
+	MatchContext.ws = ws
+	get_tree().root.add_child(game)
+	if get_tree().current_scene:
+		get_tree().current_scene.queue_free()
+		get_tree().current_scene = game
