@@ -237,3 +237,6 @@ func local_save_game(score: float, name: String = "guest") -> void:
 	f.store_line(JSON.stringify(entry))
 	f.flush()
 	f.close()
+
+func _exit_tree() -> void:
+	MatchContext.ws = WSHandlers.close_connection(MatchContext.ws)

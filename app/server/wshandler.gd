@@ -57,3 +57,10 @@ static func recieve_messages(ws:WebSocketPeer) -> Dictionary:
 		var v = jp.data
 		return v
 	return {}
+
+static func close_connection(ws:WebSocketPeer) -> WebSocketPeer:
+	if ws and  ws.get_ready_state() != WebSocketPeer.STATE_CLOSED:
+		ws.close()
+		while ws.get_ready_state() != WebSocketPeer.STATE_CLOSED:
+			ws.poll()
+	return null
