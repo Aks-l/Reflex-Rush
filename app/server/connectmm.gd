@@ -91,8 +91,9 @@ func _connect_to_game_server():
 	status.text = "Connected. Loading match…"
 	var p := load("res://game.tscn") as PackedScene
 	var game := p.instantiate()
-	if game.has_method("set_seed"):
-		game.set_seed(MatchContext.seed)
+	if game.has_method("_set_seed"):
+		game._set_seed(MatchContext.seed)
+	MatchContext.ws = ws
 	get_tree().root.add_child(game)
 	if get_tree().current_scene:
 		get_tree().current_scene.queue_free()

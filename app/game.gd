@@ -32,18 +32,17 @@ const LIFETIME_EFFECT_STRENGTH := 0.4 # Lifetime scaling blend for performance/o
 @onready var spawn_controller: SpawnController = $SpawnController
 @onready var mole_spawner: MoleSpawner = $MoleSpawner
 
+
 var _score_mgr: ScoreManager
-var _rng: RandomNumberGenerator
+var _rng := RandomNumberGenerator.new()
 var _actual_seed: int = 0
 var mole_size: float
 
-func set_seed(_seed:int):
-	rng.seed = _seed
+func _set_seed(_seed:int):
+	_rng.seed = _seed
 
 func _ready():
 	# Initialize TopBar via interface (NullTopBar absorbs calls if missing)
-	ws = MatchContext.ws
-	_rng = RandomNumberGenerator.new()
 	if enable_seeded_gameplay:
 		if game_seed == 0:
 			_actual_seed = Time.get_ticks_msec()
@@ -124,7 +123,7 @@ func _load_ruleset_from_settings() -> GameplayRuleset:
 func _process(_delta: float) -> void: 
 	if timer:
 		topbar.set_time_left(timer.time_left)
-	
+	var ws = MatchContext.ws
 	if ws:
 		ws.poll()
 		var st := ws.get_ready_state()
@@ -167,7 +166,10 @@ func _on_mole_pressed(points:float) -> void:
 
 	topbar.set_streak(_score_mgr.streak)
 	_update_spawn_timer()
-
+	print("mole pressed")
+	if MatchContext.ws:
+		print("sending msg")
+		WSHandlers.send_score(MatchContext.ws, MatchContext.player_id, _score_mgr.score)
 
 ##Called when a mole is missed (times out)
 func _on_mole_missed(mole_type: MoleType) -> void:
