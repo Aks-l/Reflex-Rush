@@ -16,6 +16,15 @@ import (
 // Possible errors:
 //   - method not allowed for non-GET requests
 //   - database not reachable within 2 seconds
+//
+// @Summary Check database health
+// @Description Pings the database to verify connectivity (2-second timeout)
+// @Tags health
+// @Produce json
+// @Success 200 {object} map[string]string "Database is reachable"
+// @Failure 405 {object} map[string]string "Method not allowed"
+// @Failure 503 {object} map[string]string "Database not reachable"
+// @Router /db/health [get]
 func DBPing(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet {
