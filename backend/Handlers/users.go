@@ -289,6 +289,11 @@ func validateID(id string) (int64, error) {
 	return idInt, nil
 }
 
+
+// Gets a single user by ID
+// Expects: GET request with "id" path parameter
+// Returns: 200 OK with user details, or appropriate error
+//
 // @Summary Get user by ID
 // @Description Retrieves user information by user ID
 // @Tags users
@@ -299,6 +304,44 @@ func validateID(id string) (int64, error) {
 // @Failure 404 {object} map[string]string "User not found"
 // @Failure 500 {object} map[string]string "Internal server error"
 // @Router /users [get]
+func getUserHandler(db *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		// Get userdata by ID
+		id := r.URL.Query().Get("id")
+		if id == "" {
+			util.LogInfo("UserHandler: missing user ID in query")
+			util.WriteJSONError(w, "missing user ID", http.StatusBadRequest)
+			return
+		}
+
+		userID, err := validateID(id)
+		if err != nil {
+			util.LogError(err, "UserHandler: validateID")
+			util.WriteJSONError(w, fmt.Sprintf("invalid user ID: %v", err), http.StatusBadRequest)
+			return
+		}
+
+		user, err := getUserByID(r.Context(), db, userID)
+		if err != nil {
+			if errors.Is(err, sql.ErrNoRows) {
+				util.LogError(err, fmt.Sprintf("UserHandler: user not found: %d", userID))
+				util.WriteJSONError(w, "user not found", http.StatusNotFound)
+				return
+			}
+			util.LogError(err, "UserHandler: GetUserByID")
+			util.WriteJSONError(w, "failed to get user", http.StatusInternalServerError)
+			return
+		}
+
+		util.WriteJSONResponse(w, user, http.StatusOK)
+	}
+}
+
+
+
+// Creates a new user account with the provided information
+// Expects: POST request with user data in JSON format
+// Returns: 201 Created with user details, or appropriate error
 //
 // @Summary Register a new user
 // @Description Creates a new user account with the provided information
@@ -311,9 +354,102 @@ func validateID(id string) (int64, error) {
 // @Failure 409 {object} map[string]string "Email or username already exists"
 // @Failure 500 {object} map[string]string "Internal server error"
 // @Router /users [post]
+func postUserHandler(db *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		// Register a new user
+		var user models.NewUserStruct
+		var requestBody, err = io.ReadAll(r.Body)
+		defer util.SafeClose(r.Body, "UserHandler: close request body")
+
+		if err != nil {
+			util.LogError(err, "UserHandler: read request body")
+			util.WriteJSONError(w, fmt.Sprintf("failed to read request body: %v", err), http.StatusBadRequest)
+			return
+		}
+
+		if err := json.Unmarshal(requestBody, &user); err != nil {
+			util.LogError(err, "UserHandler: parse json")
+			util.WriteJSONError(w, fmt.Sprintf("invalid request body: %v", err), http.StatusBadRequest)
+			return
+		}
+
+		created, err := RegisterUser(r.Context(), db, user)
+		if err != nil {
+			if errors.Is(err, ErrValidation) {
+				util.LogError(err, "UserHandler: validation error")
+				util.WriteJSONError(w, err.Error(), http.StatusBadRequest)
+				return
+			}
+			if errors.Is(err, ErrAlreadyExists) {
+				util.LogError(err, "UserHandler: user already exists")
+				util.WriteJSONError(w, "email or username already exists", http.StatusConflict)
+				return
+			}
+
+			util.LogError(err, "UserHandler: CreateUserWithPassword")
+			util.WriteJSONError(w, fmt.Sprintf("failed to create user: %v", user.Username), http.StatusInternalServerError)
+			return
+		}
+
+		util.WriteJSONResponse(w, created, http.StatusCreated)
+	}
+}
+
+
+// Deletes a user by ID
+// Expects: DELETE request with "id" query parameter
+// Returns: 200 OK on success, or appropriate error
+//
+// @Summary Delete a user
+// @Description Removes a user from the system by user ID
+// @Tags users
+// @Produce json
+// @Param id query int true "User ID"
+// @Success 200 {object} map[string]string "User deleted successfully"
+// @Failure 400 {object} map[string]string "Invalid or missing user ID"
+// @Failure 404 {object} map[string]string "User not found"
+// @Failure 500 {object} map[string]string "Internal server error"
+// @Router /users [delete]
+func deleteUserHandler(db *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		// Delete user
+		idStr := r.URL.Query().Get("id")
+		if idStr == "" {
+			util.LogInfo("UserHandler: missing user ID in query for delete")
+			util.WriteJSONError(w, "missing user ID", http.StatusBadRequest)
+			return
+		}
+
+		id, err := validateID(idStr)
+		if err != nil {
+			util.LogError(err, "UserHandler: validateID")
+			util.WriteJSONError(w, fmt.Sprintf("invalid user ID: %v", idStr), http.StatusBadRequest)
+			return
+		}
+
+		if err := DeleteUser(r.Context(), db, id); err != nil {
+			if errors.Is(err, sql.ErrNoRows) {
+				util.LogError(err, fmt.Sprintf("UserHandler: user not found: %d", id))
+				util.WriteJSONError(w, "user not found", http.StatusNotFound)
+				return
+			}
+
+			util.LogError(err, "UserHandler: DeleteUser")
+			util.WriteJSONError(w, fmt.Sprintf("failed to delete user: %v", idStr), http.StatusInternalServerError) //TODO: maybe not expose internal error
+			return
+		}
+
+		util.WriteJSONResponse(w, map[string]string{"status": "user deleted"}, http.StatusOK)
+	}
+}
+
+
+// Updates user fields based on provided data
+// Expects: PUT request with "id" query parameter and update data in JSON body
+// Returns: 200 OK with updated user details, or appropriate error
 //
 // @Summary Update user information
-// @Description Updates user fields based on provided data (partial update supported)
+// @Description Updates user fields based on provided data
 // @Tags users
 // @Accept json
 // @Produce json
@@ -325,6 +461,70 @@ func validateID(id string) (int64, error) {
 // @Failure 409 {object} map[string]string "Email or username already exists"
 // @Failure 500 {object} map[string]string "Internal server error"
 // @Router /users [put]
+func putUserHandler(db *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		// Update user
+		idStr := r.URL.Query().Get("id")
+		if idStr == "" {
+			util.LogInfo("UserHandler: missing user ID in query for update")
+			util.WriteJSONError(w, "missing user ID", http.StatusBadRequest)
+			return
+		}
+
+		id, err := validateID(idStr)
+		if err != nil {
+			util.LogError(err, "UserHandler: validateID")
+			util.WriteJSONError(w, fmt.Sprintf("invalid user ID: %v", idStr), http.StatusBadRequest)
+			return
+		}
+
+		var updates map[string]interface{}
+		body, err := io.ReadAll(r.Body)
+		defer util.SafeClose(r.Body, "UserHandler: close request body (update)")
+		if err != nil {
+			util.LogError(err, "UserHandler: read request body (update)")
+			util.WriteJSONError(w, "failed to read request body", http.StatusBadRequest)
+			return
+		}
+
+		if err := json.Unmarshal(body, &updates); err != nil {
+			util.LogError(err, "UserHandler: parse json (update)")
+			util.WriteJSONError(w, "invalid request body", http.StatusBadRequest)
+			return
+		}
+
+		user, err := UpdateUser(r.Context(), db, id, updates)
+		if err != nil {
+			util.LogError(err, "UserHandler: UpdateUser")
+			if errors.Is(err, sql.ErrNoRows) {
+				util.WriteJSONError(w, "user not found", http.StatusNotFound)
+				return
+			}
+			if errors.Is(err, ErrValidation) {
+				util.WriteJSONError(w, "invalid request body", http.StatusBadRequest)
+				return
+			}
+			// Check for unique violation
+			var pgErr *pq.Error
+
+			if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+				util.WriteJSONError(w, "email or username already exists", http.StatusConflict)
+				return
+			}
+
+			util.WriteJSONError(w, "failed to update user", http.StatusInternalServerError)
+			return
+		}
+
+		util.WriteJSONResponse(w, user, http.StatusOK)
+	}
+}
+
+
+
+// Updates user fields based on provided data
+// Expects: PATCH request with "id" query parameter and update data in JSON body
+// Returns: 200 OK with updated user details, or appropriate error
 //
 // @Summary Update user information (partial)
 // @Description Updates user fields based on provided data (partial update supported)
@@ -339,172 +539,33 @@ func validateID(id string) (int64, error) {
 // @Failure 409 {object} map[string]string "Email or username already exists"
 // @Failure 500 {object} map[string]string "Internal server error"
 // @Router /users [patch]
-//
-// @Summary Delete a user
-// @Description Removes a user from the system by user ID
-// @Tags users
-// @Produce json
-// @Param id query int true "User ID"
-// @Success 200 {object} map[string]string "User deleted successfully"
-// @Failure 400 {object} map[string]string "Invalid or missing user ID"
-// @Failure 404 {object} map[string]string "User not found"
-// @Failure 500 {object} map[string]string "Internal server error"
-// @Router /users [delete]
+func patchUserHandler(db *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		// Update user (same as PUT)
+		putUserHandler(db)(w, r)
+	}
+}
+
+// UserHandler routes HTTP requests for user-related operations based on the request method.
+// All responses are returned as JSON with appropriate status codes.
 func UserHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		util.LogInfo(fmt.Sprintf("Request received by UserHandler: %s %s", r.Method, r.URL.Path))
 		switch r.Method {
 		case http.MethodGet:
-			// Get userdata by ID
-			id := r.URL.Query().Get("id")
-			if id == "" {
-				util.LogInfo("UserHandler: missing user ID in query")
-				util.WriteJSONError(w, "missing user ID", http.StatusBadRequest)
-				return
-			}
-
-			userID, err := validateID(id)
-			if err != nil {
-				util.WriteJSONError(w, fmt.Sprintf("invalid user ID: %v", err), http.StatusBadRequest)
-				return
-			}
-
-			user, err := getUserByID(r.Context(), db, userID)
-			if err != nil {
-				if errors.Is(err, sql.ErrNoRows) {
-					util.WriteJSONError(w, "user not found", http.StatusNotFound)
-					return
-				}
-				util.LogError(err, "UserHandler: GetUserByID")
-				util.WriteJSONError(w, "failed to get user", http.StatusInternalServerError)
-				return
-			}
-
-			util.WriteJSONResponse(w, user, http.StatusOK)
-
+			getUserHandler(db)(w, r)
 		case http.MethodPost:
-			// Register a new user
-			var user models.NewUserStruct
-			var requestBody, err = io.ReadAll(r.Body)
-			defer util.SafeClose(r.Body, "UserHandler: close request body")
-
-			if err != nil {
-				util.LogError(err, "UserHandler: read request body")
-				util.WriteJSONError(w, fmt.Sprintf("failed to read request body: %v", err), http.StatusBadRequest)
-				return
-			}
-
-			if err := json.Unmarshal(requestBody, &user); err != nil {
-				util.LogError(err, "UserHandler: parse json")
-				util.WriteJSONError(w, fmt.Sprintf("invalid request body: %v", err), http.StatusBadRequest)
-				return
-			}
-
-			created, err := RegisterUser(r.Context(), db, user)
-			if err != nil {
-				if errors.Is(err, ErrValidation) {
-					util.WriteJSONError(w, err.Error(), http.StatusBadRequest)
-					return
-				}
-				if errors.Is(err, ErrAlreadyExists) {
-					util.LogError(err, "UserHandler: user already exists")
-					util.WriteJSONError(w, "email or username already exists", http.StatusConflict)
-					return
-				}
-
-				util.LogError(err, "UserHandler: CreateUserWithPassword")
-				util.WriteJSONError(w, "failed to create user", http.StatusInternalServerError)
-				return
-			}
-
-			util.WriteJSONResponse(w, created, http.StatusCreated)
-
+			postUserHandler(db)(w, r)
 		case http.MethodDelete:
-			// Delete user
-			idStr := r.URL.Query().Get("id")
-			if idStr == "" {
-				util.LogInfo("UserHandler: missing user ID in query for delete")
-				util.WriteJSONError(w, "missing user ID", http.StatusBadRequest)
-				return
-			}
-
-			id, err := validateID(idStr)
-			if err != nil {
-				util.LogError(err, "UserHandler: validateID")
-				util.WriteJSONError(w, fmt.Sprintf("invalid user ID: %v", err), http.StatusBadRequest)
-				return
-			}
-
-			if err := DeleteUser(r.Context(), db, id); err != nil {
-				if errors.Is(err, sql.ErrNoRows) {
-					util.WriteJSONError(w, "user not found", http.StatusNotFound)
-					return
-				}
-				util.LogError(err, "UserHandler: DeleteUser")
-				util.WriteJSONError(w, fmt.Sprintf("failed to delete user: %v", err), http.StatusInternalServerError) //TODO: maybe not expose internal error
-				return
-			}
-
-			util.WriteJSONResponse(w, map[string]string{"status": "user deleted"}, http.StatusOK)
-
-		case http.MethodPut, http.MethodPatch:
-			// Update user
-			idStr := r.URL.Query().Get("id")
-			if idStr == "" {
-				util.LogInfo("UserHandler: missing user ID in query for update")
-				util.WriteJSONError(w, "missing user ID", http.StatusBadRequest)
-				return
-			}
-
-			id, err := validateID(idStr)
-			if err != nil {
-				util.LogError(err, "UserHandler: validateID")
-				util.WriteJSONError(w, fmt.Sprintf("invalid user ID: %v", err), http.StatusBadRequest)
-				return
-			}
-
-			var updates map[string]interface{}
-			body, err := io.ReadAll(r.Body)
-			defer util.SafeClose(r.Body, "UserHandler: close request body (update)")
-			if err != nil {
-				util.LogError(err, "UserHandler: read request body (update)")
-				util.WriteJSONError(w, fmt.Sprintf("failed to read request body: %v", err), http.StatusBadRequest)
-				return
-			}
-
-			if err := json.Unmarshal(body, &updates); err != nil {
-				util.LogError(err, "UserHandler: parse json (update)")
-				util.WriteJSONError(w, fmt.Sprintf("invalid request body: %v", err), http.StatusBadRequest)
-				return
-			}
-
-			user, err := UpdateUser(r.Context(), db, id, updates)
-			if err != nil {
-				if errors.Is(err, sql.ErrNoRows) {
-					util.WriteJSONError(w, "user not found", http.StatusNotFound)
-					return
-				}
-				if errors.Is(err, ErrValidation) {
-					util.WriteJSONError(w, err.Error(), http.StatusBadRequest)
-					return
-				}
-				// Check for unique violation
-				var pgErr *pq.Error
-
-				if errors.As(err, &pgErr) && pgErr.Code == "23505" {
-					util.WriteJSONError(w, "email or username already exists", http.StatusConflict)
-					return
-				}
-
-				util.LogError(err, "UserHandler: UpdateUser")
-				util.WriteJSONError(w, "failed to update user", http.StatusInternalServerError)
-				return
-			}
-
-			util.WriteJSONResponse(w, user, http.StatusOK)
-
+			deleteUserHandler(db)(w, r)
+		case http.MethodPut:
+			putUserHandler(db)(w, r)
+		case http.MethodPatch:
+			patchUserHandler(db)(w, r)
 		default:
 			util.LogInfo(fmt.Sprintf("UserHandler: method not allowed: %s", r.Method))
 			util.WriteJSONError(w, "method not allowed", http.StatusMethodNotAllowed)
 		}
 	}
 }
+
