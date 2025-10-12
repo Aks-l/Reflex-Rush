@@ -7,6 +7,14 @@ import (
 	"net/http"
 )
 
+// ErrorResponse represents a standard JSON error response
+type ErrorResponse struct {
+	Error string `json:"error"`
+	Status int   `json:"status"`
+}
+
+
+
 // logError logs detailed error information
 // Params:
 // - err: the error to log
@@ -30,8 +38,9 @@ func LogInfo(message string) {
 func WriteJSONError(w http.ResponseWriter, message string, statusCode int) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(statusCode)
-	_ = json.NewEncoder(w).Encode(map[string]string{
-		"error": message,
+	_ = json.NewEncoder(w).Encode(ErrorResponse{
+		Error: message,
+		Status: statusCode,
 	})
 }
 
@@ -45,7 +54,7 @@ func WriteJSONResponse(w http.ResponseWriter, data interface{}, statusCode int) 
 	w.WriteHeader(statusCode)
 	if err := json.NewEncoder(w).Encode(data); err != nil {
 		LogError(err, "encode JSON response")
-		http.Error(w, "Error generating response", http.StatusInternalServerError)
+		WriteJSONError(w, "Error generating response", http.StatusInternalServerError)
 	}
 }
 
