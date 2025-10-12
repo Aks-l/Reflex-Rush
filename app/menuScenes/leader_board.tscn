@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3 uid="uid://bl67lxilfu1t8"]
+[gd_scene load_steps=4 format=3 uid="uid://bl67lxilfu1t8"]
 
 [ext_resource type="Script" uid="uid://cc30cfi1kw632" path="res://menuScenes/leader_board.gd" id="1_4rx8u"]
 [ext_resource type="PackedScene" uid="uid://dn7b3d4uuhsug" path="res://mainMenu/generic_button.tscn" id="1_cxxxr"]
+[ext_resource type="PackedScene" uid="uid://dp4m77vvomr81" path="res://api/externalRequest.tscn" id="3_4rx8u"]
 
 [node name="leaderBoard" type="Control"]
 layout_mode = 3
@@ -62,15 +63,41 @@ layout_mode = 2
 text = "Main menu
 "
 
-[node name="ScrollContainer" type="ScrollContainer" parent="."]
+[node name="TabContainer" type="TabContainer" parent="."]
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.02
-anchor_top = 0.15
-anchor_right = 0.98
-anchor_bottom = 0.8
+anchor_left = 0.016990291
+anchor_top = 0.15878378
+anchor_right = 0.9830097
+anchor_bottom = 0.8412162
+grow_horizontal = 2
+grow_vertical = 2
+current_tab = 1
 
-[node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer"]
+[node name="Global" type="ScrollContainer" parent="TabContainer"]
+visible = false
+layout_mode = 2
+metadata/_tab_index = 0
+
+[node name="GlobalContainer" type="VBoxContainer" parent="TabContainer/Global"]
 layout_mode = 2
 
+[node name="Local" type="ScrollContainer" parent="TabContainer"]
+layout_mode = 2
+metadata/_tab_index = 1
+
+[node name="LocalContainer" type="VBoxContainer" parent="TabContainer/Local"]
+layout_mode = 2
+
+[node name="Friends" type="ScrollContainer" parent="TabContainer"]
+visible = false
+layout_mode = 2
+metadata/_tab_index = 2
+
+[node name="FriendsContainer" type="VBoxContainer" parent="TabContainer/Friends"]
+layout_mode = 2
+
+[node name="externalrequest" parent="." instance=ExtResource("3_4rx8u")]
+
 [connection signal="pressed" from="BottomMargin/Return" to="." method="_on_return_pressed"]
+[connection signal="request_done" from="externalrequest" to="." method="_on_externalrequest_request_done"]

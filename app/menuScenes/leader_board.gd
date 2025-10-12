@@ -7,11 +7,16 @@ class PlayerEntry:
 
 	static func from_dict(d: Dictionary) -> PlayerEntry:
 		var p: PlayerEntry = PlayerEntry.new()
-		p.name = String(d.get("name", "guest"))
+		p.name = String(d.get("username", "guest"))
 		p.score = int(d.get("score", 0))
 		return p
 
-@onready var container: VBoxContainer = $ScrollContainer/VBoxContainer
+@onready var global: VBoxContainer = $TabContainer/Global/GlobalContainer
+@onready var local: VBoxContainer = $TabContainer/Local/LocalContainer
+@onready var friends: VBoxContainer = $TabContainer/Friends/FriendsContainer
+
+@onready var http_node := $externalrequest
+
 var entry_scene: PackedScene = preload("res://menuScenes/leader_board_entry.tscn")
 
 const LEADBOARDFILEPATH: String = "user://leaderboard.ndjson"
@@ -29,10 +34,11 @@ func _ready() -> void:
 		return_button.pressed.connect(_on_return_pressed)
 
 	var data: Array[PlayerEntry] = load_from_file()
-	populate_leaderboard(data)
+	http_node.get_request("http://localhost:8080/leaderboard/monthlyscores/?mode=multiplayer")
+	populate_leaderboard(data,local)
 
 ## Populate the leaderboard UI with player data
-func populate_leaderboard(players_data: Array[PlayerEntry]) -> void:
+func populate_leaderboard(players_data: Array[PlayerEntry],board: VBoxContainer) -> void:
 	var i: int = 0
 	while i < players_data.size():
 		var player: PlayerEntry = players_data[i]
@@ -49,7 +55,7 @@ func populate_leaderboard(players_data: Array[PlayerEntry]) -> void:
 		country_lbl.text = "Norway"	# hardcoded for now
 		country_icon.texture = load("res://moles/moleBLUE.png") as Texture2D	# hardcoded for now
 
-		container.add_child(entry)
+		board.add_child(entry)
 		i += 1
 
 ## Load player data from file, return empty array if file missing or error
@@ -77,3 +83,13 @@ func load_from_file() -> Array[PlayerEntry]:
 ## Handle return to main menu
 func _on_return_pressed() -> void:
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
+
+func _on_externalrequest_request_done(data: Variant) -> void:
+	if typeof(data) != TYPE_ARRAY:
+		push_error("Unexpected data format: $s" % typeof(data))
+		return
+	var entries: Array[PlayerEntry] = []
+	for x in data:
+		var entry = PlayerEntry.from_dict(x)
+		entries.append(entry)
+	populate_leaderboard(entries,global)

@@ -1,0 +1,29 @@
+extends Node
+
+@onready var http := $HTTPRequest
+
+signal request_done(data)
+
+func get_request(url: String) -> void:
+	var err = http.request(url)
+	if err != OK:
+		push_error("Failed to send request: %s" % err)
+		
+func payload_request (url: String,data: Dictionary, method: HTTPClient.Method) -> void:
+	var headers = ["Content-Type: application/json"]
+	var body = JSON.stringify(data)
+	var err = http.request(url, headers, method, body)
+	if err != OK:
+		push_error("Request with payload failed: %s" % err)
+		
+func _on_http_request_request_completed(result: int, response_code: int, headers: PackedStringArray, body: PackedByteArray) -> void:
+	if result != HTTPRequest.RESULT_SUCCESS:
+		push_error("Request failed with result: %s" % result)
+		return
+	var body_text = body.get_string_from_utf8()
+	var json = JSON.parse_string(body_text)
+	
+	if json == null:
+		push_error("Failed to parse JSON: %s" % body_text)
+	else:
+		emit_signal("request_done", json)
