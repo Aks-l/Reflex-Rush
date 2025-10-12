@@ -9,8 +9,8 @@ import (
 
 // ErrorResponse represents a standard JSON error response
 type ErrorResponse struct {
-	Error string `json:"error"`
-	Status int   `json:"status"`
+	Error string `json:"error"`		// Error message
+	Status int   `json:"status"`	// HTTP status code
 }
 
 
