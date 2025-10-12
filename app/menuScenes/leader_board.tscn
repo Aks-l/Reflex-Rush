@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cc30cfi1kw632" path="res://menuScenes/leader_board.gd" id="1_4rx8u"]
 [ext_resource type="PackedScene" uid="uid://dn7b3d4uuhsug" path="res://mainMenu/generic_button.tscn" id="1_cxxxr"]
-[ext_resource type="PackedScene" uid="uid://dp4m77vvomr81" path="res://api/externalRequest.tscn" id="3_4rx8u"]
+[ext_resource type="PackedScene" uid="uid://bbg04veltw3qx" path="res://api/restapi.tscn" id="3_4rx8u"]
 
 [node name="leaderBoard" type="Control"]
 layout_mode = 3
@@ -97,7 +97,7 @@ metadata/_tab_index = 2
 [node name="FriendsContainer" type="VBoxContainer" parent="TabContainer/Friends"]
 layout_mode = 2
 
-[node name="externalrequest" parent="." instance=ExtResource("3_4rx8u")]
+[node name="restapi" parent="." instance=ExtResource("3_4rx8u")]
 
 [connection signal="pressed" from="BottomMargin/Return" to="." method="_on_return_pressed"]
-[connection signal="request_done" from="externalrequest" to="." method="_on_externalrequest_request_done"]
+[connection signal="request_done" from="restapi" to="." method="_on_restapi_request_done"]

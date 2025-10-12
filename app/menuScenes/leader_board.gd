@@ -15,7 +15,7 @@ class PlayerEntry:
 @onready var local: VBoxContainer = $TabContainer/Local/LocalContainer
 @onready var friends: VBoxContainer = $TabContainer/Friends/FriendsContainer
 
-@onready var http_node := $externalrequest
+@onready var http_node := $restapi
 
 var entry_scene: PackedScene = preload("res://menuScenes/leader_board_entry.tscn")
 
@@ -84,7 +84,7 @@ func load_from_file() -> Array[PlayerEntry]:
 func _on_return_pressed() -> void:
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
 
-func _on_externalrequest_request_done(data: Variant) -> void:
+func _on_restapi_request_done(data: Variant) -> void:
 	if typeof(data) != TYPE_ARRAY:
 		push_error("Unexpected data format: $s" % typeof(data))
 		return
