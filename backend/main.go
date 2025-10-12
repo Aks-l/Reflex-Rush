@@ -4,11 +4,8 @@ import (
 	"log"
 	"net/http"
 
-	httpSwagger "github.com/swaggo/http-swagger"
-
 	database "backend-API/Database"
 	handlers "backend-API/Handlers"
-	_ "backend-API/docs"
 )
 
 // @title Backend API
@@ -44,8 +41,8 @@ func main() {
 	mux.HandleFunc("/health", handlers.Health())
 	mux.HandleFunc("/db/health", handlers.DBPing(db))
 
-	// Swagger documentation
-	mux.HandleFunc("/swagger/", httpSwagger.WrapHandler)
+	// API Documentation
+	mux.HandleFunc("/docs", handlers.ScalarHandler())
 
 	// User routes
 	mux.HandleFunc("/users/count", handlers.CountUsers(db))
