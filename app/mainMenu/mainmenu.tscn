@@ -106,6 +106,7 @@ expand_mode = 2
 stretch_mode = 5
 
 [connection signal="pressed" from="VBoxContainer/SinglePlayer/SinglePlayerButton" to="." method="_on_single_player_button_pressed"]
+[connection signal="pressed" from="VBoxContainer/Multiplayer/GenericButton" to="." method="_on_multiplayer_pressed"]
 [connection signal="pressed" from="VBoxContainer/Settings/SettingsButton" to="." method="_on_settings_pressed"]
 [connection signal="pressed" from="VBoxContainer/Leaderboard/leaderBoardButton" to="." method="_on_leader_board_pressed"]
 [connection signal="pressed" from="VBoxContainer/Quit/QuitButton" to="." method="_on_quit_pressed"]

@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="GameplayRuleset" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/gameplay/rulesets/gameplay_ruleset.gd" id="1_n8kxm"]
+
+[resource]
+script = ExtResource("1_n8kxm")
+ruleset_name = String                       #Name of the ruleset
+base_spawn_interval = float                 #Seconds between spawns initially
+use_burst_pattern = bool                    #Should burst be used
+burst_mole_count_min = int                  #Min moles in a burst
+burst_mole_count_max = int                  #Max moles in a burst
+burst_spawn_delay = float                   #Delay between moles in a burst
+burst_probability = float                   #Chance to enter burst mode (0-1)
+lull_duration_min = float                   #Min lull duration
+lull_duration_max = float                   #Max lull duration
+lull_probability = float                    #Chance to enter lull mode (0-1)
+normal_spawn_variance = float               #Variance in normal spawn timing
+use_difficulty_progression = bool           #Should difficulty increase over time
+difficulty_increase_interval = float        #Time between difficulty increases
+spawn_interval_reduction_per_step = float   #How much to reduce spawn interval per difficulty step
+min_spawn_interval = float                  #Minimum spawn interval
+max_simultaneous_moles = int                #Maximum number of moles that can be on screen at once
+use_grid_scaling = bool                     #Should grid scaling be used
+initial_grid_x = int                        #Initial grid width
+initial_grid_y = int                        #Initial grid height
+grid_expansion_stages = Array[Dictionary]   #Stages for grid expansion, each stage is a dictionary 
+                                            #with keys: "grid_x", "grid_y", "time"
+                                            #Example: 
+                                            #Array[Dictionary]([
+                                            #    {"grid_x": 5, "grid_y": 6, "time": 30.0}, First expansion at 30 seconds
+                                            #    {"grid_x": 6, "grid_y": 7, "time": 60.0}  Second expansion at 60 seconds
+                                            #])
+                                            #Note: the grid can also shrink, but this has not been tested much

@@ -1,4 +1,3 @@
-// handlers/match_ws.go
 package handlers
 
 import (
@@ -7,8 +6,6 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
-	"os"
-	"strconv"
 	"sync"
 	"time"
 
@@ -17,52 +14,37 @@ import (
 	mm "backend-API/matchmaking"
 )
 
+// --------- wire protocol ---------
+
 type wsIn struct {
-	Type     string `json:"type"`
-	PlayerID int64  `json:"player_id,omitempty"` 
+	Type      string  `json:"type"`
+	PlayerID  int64   `json:"player_id,omitempty"`
+	NewScore  float32 `json:"new_score,omitempty"`
 }
 
 type wsOut struct {
-	Type       string `json:"type"`
-	Info       string `json:"info,omitempty"`
-	GameID     int64  `json:"game_id,omitempty"`
-	Player1ID  int64  `json:"player1_id,omitempty"`
-	Player2ID  int64  `json:"player2_id,omitempty"`
-    Seed       int64  `json:"seed,omitempty"`
-	ServerIP   string `json:"server_ip,omitempty"`
-	ServerPort int    `json:"server_port,omitempty"`
+	Type       string  `json:"type"`
+	Info       string  `json:"info,omitempty"`
+
+	// match_found
+	GameID     int64   `json:"game_id,omitempty"`
+	Player1ID  int64   `json:"player1_id,omitempty"`
+	Player2ID  int64   `json:"player2_id,omitempty"`
+	Seed       int64   `json:"seed,omitempty"`
+
+	// score_update fanout
+	FromID     int64   `json:"from_id,omitempty"`
+	Score      float32 `json:"score,omitempty"`
 }
 
-// in-process waiting room (player_id -> connection) ---
+// --------- connection + registries ---------
 
 type client struct {
 	ws *websocket.Conn
-	mu sync.Mutex 
+	mu sync.Mutex // serialize writes
 }
 
-var waiting = struct {
-	sync.Mutex
-	m map[int64]*client
-}{m: make(map[int64]*client)}
-
-func registerWaiting(id int64, c *client) {
-	waiting.Lock()
-	waiting.m[id] = c
-	waiting.Unlock()
-	log.Printf("matchmaking: registered player %d", id)
-}
-
-func unregisterWaiting(id int64, c *client) {
-	waiting.Lock()
-	if waiting.m[id] == c {
-		delete(waiting.m, id)
-	}
-	waiting.Unlock()
-	log.Printf("matchmaking: unregistered player %d", id)
-}
-
-// pushJSON writes with its own short-lived background context to avoid cancellation races.
-func pushJSON(c *client, v any) error {
+func (c *client) sendJSON(v any) error {
 	data, _ := json.Marshal(v)
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
@@ -71,40 +53,73 @@ func pushJSON(c *client, v any) error {
 	return c.ws.Write(ctx, websocket.MessageText, data)
 }
 
-// notifyBoth looks up both players and pushes `match_found`.
-// Important: we do NOT close the sockets here; we let clients close after handling.
-func notifyBoth(g *mm.Game, ip string, port int) {
+// players waiting to be matched (player_id -> conn)
+var waiting = struct {
+	sync.Mutex
+	m map[int64]*client
+}{m: make(map[int64]*client)}
+
+// active in-game connections (player_id -> conn)
+var ingame = struct {
+	sync.Mutex
+	m map[int64]*client
+}{m: make(map[int64]*client)}
+
+// opponent lookup once in game (player_id -> opponent_id)
+var opponent = struct {
+	sync.Mutex
+	m map[int64]int64
+}{m: make(map[int64]int64)}
+
+func registerWaiting(id int64, c *client) {
 	waiting.Lock()
-	c1 := waiting.m[g.Player1ID]
-	c2 := waiting.m[g.Player2ID]
+	// replace any old socket for same player
+	if prev := waiting.m[id]; prev != nil && prev != c {
+		_ = prev.ws.Close(websocket.StatusNormalClosure, "replaced")
+	}
+	waiting.m[id] = c
 	waiting.Unlock()
-
-	msg := wsOut{
-		Type:       "match_found",
-		GameID:     g.ID,
-		Player1ID:  g.Player1ID,
-		Player2ID:  g.Player2ID,
-		ServerIP:   ip,
-		ServerPort: port,
+	log.Printf("wait: +%d", id)
+}
+func unregisterWaiting(id int64, c *client) {
+	waiting.Lock()
+	if waiting.m[id] == c {
+		delete(waiting.m, id)
 	}
-
-	log.Printf("matchmaking: notifying players p1=%d p2=%d game=%d", g.Player1ID, g.Player2ID, g.ID)
-
-	if c1 != nil {
-		_ = pushJSON(c1, msg)
-	}
-	if c2 != nil && c2 != c1 {
-		_ = pushJSON(c2, msg)
-	}
+	waiting.Unlock()
+	log.Printf("wait: -%d", id)
 }
 
-// MatchWS handles: accept → expect {"type":"queue_me","player_id":...} → enqueue → try match → either:
-// - push `match_found` to both (if matched now), or
-// - send `queued` and keep the socket open (another request will match later and notify this one)
-func MatchWS(db *sql.DB) http.HandlerFunc {
-	gameIP := getenv("GAME_SERVER_IP", "127.0.0.1")
-	gamePort := atoi(getenv("GAME_SERVER_PORT", "3456"))
+func registerInGame(p1, p2 int64, c1, c2 *client) {
+	ingame.Lock()
+	if c1 != nil { ingame.m[p1] = c1 }
+	if c2 != nil { ingame.m[p2] = c2 }
+	ingame.Unlock()
 
+	opponent.Lock()
+	opponent.m[p1] = p2
+	opponent.m[p2] = p1
+	opponent.Unlock()
+}
+func unregisterInGame(id int64, c *client) {
+	ingame.Lock()
+	if ingame.m[id] == c {
+		delete(ingame.m, id)
+	}
+	ingame.Unlock()
+
+	opponent.Lock()
+	delete(opponent.m, id)
+	opponent.Unlock()
+}
+
+// --------- dispatcher endpoint ---------
+
+// WSMux upgrades to WS, then routes per-message by "type".
+// Supported types:
+//  - "queue_me": enqueue player and try to match; pushes "queued" or "match_found"
+//  - "update_score": relays to the opponent if in a match (and can update DB if you want)
+func WSMux(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ws, err := websocket.Accept(w, r, &websocket.AcceptOptions{
 			OriginPatterns: []string{"*"}, // tighten in prod
@@ -112,71 +127,148 @@ func MatchWS(db *sql.DB) http.HandlerFunc {
 		if err != nil {
 			return
 		}
+		defer ws.Close(websocket.StatusNormalClosure, "")
 
 		ctx := r.Context()
 		c := &client{ws: ws}
 
-		// Expect first message
-		_, data, err := ws.Read(ctx)
-		if err != nil {
-			_ = ws.Close(websocket.StatusAbnormalClosure, "read failed")
-			return
-		}
-		var in wsIn
-		_ = json.Unmarshal(data, &in)
-		if in.Type != "queue_me" || in.PlayerID == 0 {
-			_ = pushJSON(c, wsOut{Type: "error", Info: `send {"type":"queue_me","player_id":<id>}`})
-			_ = ws.Close(websocket.StatusPolicyViolation, "bad_request")
-			return
-		}
+		// Track this connection's player (once known) for cleanup
+		var thisPlayer int64
+		var isWaiting bool
+		var isInGame bool
 
-		// Register this connection as "waiting" (so another request can notify it)
-		registerWaiting(in.PlayerID, c)
-		defer unregisterWaiting(in.PlayerID, c)
+		defer func() {
+			if isWaiting {
+				unregisterWaiting(thisPlayer, c)
+				// also remove from DB queue
+				_ = mm.Dequeue(context.Background(), db, thisPlayer)
+			}
+			if isInGame {
+				unregisterInGame(thisPlayer, c)
+			}
+		}()
 
-		// Enqueue in DB
-		if err := mm.Enqueue(ctx, db, in.PlayerID); err != nil {
-			_ = pushJSON(c, wsOut{Type: "error", Info: "enqueue_failed"})
-			_ = ws.Close(websocket.StatusInternalError, "enqueue_failed")
-			return
-		}
-
-		// Try immediate match
-		game, err := mm.GetMatch(ctx, db)
-		if err != nil {
-			_ = pushJSON(c, wsOut{Type: "error", Info: "match_failed"})
-			_ = ws.Close(websocket.StatusInternalError, "match_failed")
-			return
-		}
-
-		if game != nil {
-			// We formed a match right now → notify both players.
-			notifyBoth(game, gameIP, gamePort)
-			// Return; defer will close this socket unless the client already closed after receiving.
-			return
-		}
-
-		// Not enough players yet → ACK and keep open. Another request will later call notifyBoth.
-		_ = pushJSON(c, wsOut{Type: "queued"})
-
-		// Keep-alive/read loop. If client disconnects, we exit, defer unregister + close will run.
 		for {
-			if _, _, err := ws.Read(ctx); err != nil {
-				_ = ws.Close(websocket.StatusNormalClosure, "client_left")
+			_, data, err := ws.Read(ctx)
+			if err != nil {
+				// client left
 				return
+			}
+			var in wsIn
+			if json.Unmarshal(data, &in) != nil {
+				_ = c.sendJSON(wsOut{Type: "error", Info: "bad_json"})
+				continue
+			}
+
+			switch in.Type {
+
+			case "queue_me":
+				// require id once
+				if in.PlayerID == 0 {
+					_ = c.sendJSON(wsOut{Type: "error", Info: "missing_player_id"})
+					continue
+				}
+				thisPlayer = in.PlayerID
+
+				// register as waiting and enqueue in DB
+				registerWaiting(in.PlayerID, c)
+				isWaiting = true
+				if err := mm.Enqueue(ctx, db, in.PlayerID); err != nil {
+					_ = c.sendJSON(wsOut{Type: "error", Info: "enqueue_failed"})
+					return
+				}
+
+				// try immediate match
+				game, err := mm.GetMatch(ctx, db)
+				if err != nil {
+					_ = c.sendJSON(wsOut{Type: "error", Info: "match_failed"})
+					return
+				}
+				if game != nil {
+					// notify both, promote to in-game maps
+					notifyBoth(game)
+				} else {
+					// ack and keep the socket open
+					_ = c.sendJSON(wsOut{Type: "queued"})
+				}
+
+			case "update_score":
+				// must already be in-game to relay
+				if thisPlayer == 0 {
+					_ = c.sendJSON(wsOut{Type: "error", Info: "not_identified"})
+					continue
+				}
+				// lookup opponent
+				opponent.Lock()
+				oppID, ok := opponent.m[thisPlayer]
+				opponent.Unlock()
+				if !ok || oppID == 0 {
+					_ = c.sendJSON(wsOut{Type: "error", Info: "not_in_match"})
+					continue
+				}
+				// send to opponent if connected
+				ingame.Lock()
+				oppConn := ingame.m[oppID]
+				ingame.Unlock()
+				if oppConn != nil {
+					_ = oppConn.sendJSON(wsOut{
+						Type:   "score_update",
+						FromID: thisPlayer,
+						Score:  in.NewScore,
+					})
+				}
+				// (optional) persist score in DB here if you have a table:
+				// _ = mm.UpdateScore(ctx, db, thisPlayer, in.NewScore)
+
+			default:
+				_ = c.sendJSON(wsOut{Type: "error", Info: "unknown_type"})
+			}
+
+			// mark state change to in-game for this connection once matched
+			if !isInGame && isPlayerInGame(thisPlayer) {
+				isInGame = true
+				// if they were waiting, clear waiting state
+				if isWaiting {
+					unregisterWaiting(thisPlayer, c)
+					isWaiting = false
+				}
 			}
 		}
 	}
 }
 
-// helpers
-func getenv(k, def string) string {
-	if v := os.Getenv(k); v != "" {
-		return v
+// notifyBoth now also moves both connections into in-game maps.
+func notifyBoth(g *mm.Game) {
+	waiting.Lock()
+	c1 := waiting.m[g.Player1ID]
+	c2 := waiting.m[g.Player2ID]
+	waiting.Unlock()
+
+	msg := wsOut{
+		Type:      "match_found",
+		GameID:    g.ID,
+		Player1ID: g.Player1ID,
+		Player2ID: g.Player2ID,
+		Seed:      g.Seed,
 	}
-	return def
+
+	log.Printf("match: p1=%d p2=%d game=%d", g.Player1ID, g.Player2ID, g.ID)
+
+	if c1 != nil {
+		_ = c1.sendJSON(msg)
+	}
+	if c2 != nil && c2 != c1 {
+		_ = c2.sendJSON(msg)
+	}
+	// move both to in-game registry for relays (score updates, etc.)
+	registerInGame(g.Player1ID, g.Player2ID, c1, c2)
 }
-func atoi(s string) int {
-	n, _ := strconv.Atoi(s)
-	return n
+
+// helper: is a player currently in ingame map?
+func isPlayerInGame(pid int64) bool {
+	if pid == 0 { return false }
+	ingame.Lock()
+	_, ok := ingame.m[pid]
+	ingame.Unlock()
+	return ok
 }

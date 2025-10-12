@@ -24,4 +24,14 @@ func _on_quit_pressed() -> void:
 
 
 func _on_single_player_button_pressed() -> void:
-	get_tree().change_scene_to_file("res://game.tscn")
+	var p := load("res://game.tscn") as PackedScene
+	var game := p.instantiate()
+	if game.has_method("set_seed"):
+		game.set_seed(0)
+	get_tree().root.add_child(game)
+	if get_tree().current_scene:
+		get_tree().current_scene.queue_free()
+	get_tree().current_scene = game
+
+func _on_multiplayer_pressed() -> void:
+	get_tree().change_scene_to_file("res://server/multiplayer.tscn")
