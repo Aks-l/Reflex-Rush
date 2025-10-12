@@ -33,9 +33,9 @@ type LeaderboardParams struct {
 // @Param cursor query int false "Pagination cursor (score value to start after)"
 // @Param limit query int false "Maximum number of entries to return (default: 20, max: 100)"
 // @Success 200 {array} models.LeaderboardEntry "List of leaderboard entries"
-// @Failure 400 {object} map[string]string "Invalid parameters"
-// @Failure 405 {object} map[string]string "Method not allowed"
-// @Failure 500 {object} map[string]string "Database query failed"
+// @Failure 400 {object} utilities.ErrorResponse "Invalid parameters"
+// @Failure 405 {object} utilities.ErrorResponse "Method not allowed"
+// @Failure 500 {object} utilities.ErrorResponse "Database query failed"
 // @Router /leaderboard [get]
 func LeaderboardHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {

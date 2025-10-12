@@ -53,8 +53,8 @@ func ScoreHandler(db *sql.DB) http.HandlerFunc {
 // @Produce json
 // @Param score body object{username=string,mode=string,value=int} true "Score data"
 // @Success 201 {object} map[string]string "Score created successfully"
-// @Failure 400 {object} map[string]string "Invalid JSON body"
-// @Failure 500 {object} map[string]string "Failed to insert score"
+// @Failure 400 {object} utilities.ErrorResponse "Invalid JSON body"
+// @Failure 500 {object} utilities.ErrorResponse "Failed to insert score"
 // @Router /scores/ [post]
 func createScore(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -122,7 +122,7 @@ func createScore(db *sql.DB) http.HandlerFunc {
 // @Tags scores
 // @Produce json
 // @Success 200 {array} models.LeaderboardEntry "List of all scores"
-// @Failure 500 {object} map[string]string "Internal server error"
+// @Failure 500 {object} utilities.ErrorResponse "Internal server error"
 // @Router /scores/ [get]
 func readAllScores(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -170,9 +170,9 @@ func readAllScores(db *sql.DB) http.HandlerFunc {
 // @Produce json
 // @Param id path int true "Score ID"
 // @Success 200 {object} models.LeaderboardEntry "Score details"
-// @Failure 400 {object} map[string]string "Invalid ID parameter"
-// @Failure 404 {object} map[string]string "Score not found"
-// @Failure 500 {object} map[string]string "Internal server error"
+// @Failure 400 {object} utilities.ErrorResponse "Invalid ID parameter"
+// @Failure 404 {object} utilities.ErrorResponse "Score not found"
+// @Failure 500 {object} utilities.ErrorResponse "Internal server error"
 // @Router /scores/{id}/ [get]
 func readScore(db *sql.DB, idStr string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -216,9 +216,9 @@ func readScore(db *sql.DB, idStr string) http.HandlerFunc {
 // @Produce json
 // @Param score body object{id=int,username=string,mode=string,value=int} true "Score update data"
 // @Success 200 {object} map[string]string "Score updated successfully"
-// @Failure 400 {object} map[string]string "Invalid JSON body"
-// @Failure 404 {object} map[string]string "Score not found"
-// @Failure 500 {object} map[string]string "Failed to update score"
+// @Failure 400 {object} utilities.ErrorResponse "Invalid JSON body"
+// @Failure 404 {object} utilities.ErrorResponse "Score not found"
+// @Failure 500 {object} utilities.ErrorResponse "Failed to update score"
 // @Router /scores/ [put]
 func updateScore(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -272,9 +272,9 @@ func updateScore(db *sql.DB) http.HandlerFunc {
 // @Produce json
 // @Param id path int true "Score ID"
 // @Success 200 {object} map[string]string "Score deleted successfully"
-// @Failure 400 {object} map[string]string "Invalid or missing ID parameter"
-// @Failure 404 {object} map[string]string "Score not found"
-// @Failure 500 {object} map[string]string "Internal server error"
+// @Failure 400 {object} utilities.ErrorResponse "Invalid or missing ID parameter"
+// @Failure 404 {object} utilities.ErrorResponse "Score not found"
+// @Failure 500 {object} utilities.ErrorResponse "Internal server error"
 // @Router /scores/{id}/ [delete]
 func deleteScore(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {

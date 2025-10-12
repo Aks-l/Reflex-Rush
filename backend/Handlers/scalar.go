@@ -13,7 +13,7 @@ import (
 // @Tags documentation
 // @Produce html
 // @Success 200 {string} string "HTML page with Scalar API reference"
-// @Failure 500 {object} map[string]string "Failed to generate API reference"
+// @Failure 500 {object} utilities.ErrorResponse "Failed to generate API reference"
 // @Router /docs [get]
 func ScalarHandler() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {

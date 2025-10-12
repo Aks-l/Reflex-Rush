@@ -133,8 +133,8 @@ func getUserByID(ctx context.Context, db *sql.DB, id int64) (models.User, error)
 // @Tags users
 // @Produce json
 // @Success 200 {object} map[string]int "count: total number of users"
-// @Failure 405 {object} map[string]string "Method not allowed"
-// @Failure 500 {object} map[string]string "Internal server error"
+// @Failure 405 {object} utilities.ErrorResponse "Method not allowed"
+// @Failure 500 {object} utilities.ErrorResponse "Internal server error"
 // @Router /users/count [get]
 func CountUsers(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -300,9 +300,9 @@ func validateID(id string) (int64, error) {
 // @Produce json
 // @Param id query int true "User ID"
 // @Success 200 {object} models.User "User data"
-// @Failure 400 {object} map[string]string "Invalid or missing user ID"
-// @Failure 404 {object} map[string]string "User not found"
-// @Failure 500 {object} map[string]string "Internal server error"
+// @Failure 400 {object} utilities.ErrorResponse "Invalid or missing user ID"
+// @Failure 404 {object} utilities.ErrorResponse "User not found"
+// @Failure 500 {object} utilities.ErrorResponse "Internal server error"
 // @Router /users [get]
 func getUserHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -350,9 +350,9 @@ func getUserHandler(db *sql.DB) http.HandlerFunc {
 // @Produce json
 // @Param user body models.NewUserStruct true "User registration data"
 // @Success 201 {object} models.User "Created user data"
-// @Failure 400 {object} map[string]string "Invalid request body or validation error"
-// @Failure 409 {object} map[string]string "Email or username already exists"
-// @Failure 500 {object} map[string]string "Internal server error"
+// @Failure 400 {object} utilities.ErrorResponse "Invalid request body or validation error"
+// @Failure 409 {object} utilities.ErrorResponse "Email or username already exists"
+// @Failure 500 {object} utilities.ErrorResponse "Internal server error"
 // @Router /users [post]
 func postUserHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -406,9 +406,9 @@ func postUserHandler(db *sql.DB) http.HandlerFunc {
 // @Produce json
 // @Param id query int true "User ID"
 // @Success 200 {object} map[string]string "User deleted successfully"
-// @Failure 400 {object} map[string]string "Invalid or missing user ID"
-// @Failure 404 {object} map[string]string "User not found"
-// @Failure 500 {object} map[string]string "Internal server error"
+// @Failure 400 {object} utilities.ErrorResponse "Invalid or missing user ID"
+// @Failure 404 {object} utilities.ErrorResponse "User not found"
+// @Failure 500 {object} utilities.ErrorResponse "Internal server error"
 // @Router /users [delete]
 func deleteUserHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -456,10 +456,10 @@ func deleteUserHandler(db *sql.DB) http.HandlerFunc {
 // @Param id query int true "User ID"
 // @Param updates body models.UserDataStruct true "Fields to update"
 // @Success 200 {object} models.User "Updated user data"
-// @Failure 400 {object} map[string]string "Invalid request body, missing ID, or validation error"
-// @Failure 404 {object} map[string]string "User not found"
-// @Failure 409 {object} map[string]string "Email or username already exists"
-// @Failure 500 {object} map[string]string "Internal server error"
+// @Failure 400 {object} utilities.ErrorResponse "Invalid request body, missing ID, or validation error"
+// @Failure 404 {object} utilities.ErrorResponse "User not found"
+// @Failure 409 {object} utilities.ErrorResponse "Email or username already exists"
+// @Failure 500 {object} utilities.ErrorResponse "Internal server error"
 // @Router /users [put]
 func putUserHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -534,10 +534,10 @@ func putUserHandler(db *sql.DB) http.HandlerFunc {
 // @Param id query int true "User ID"
 // @Param updates body models.UserDataStruct true "Fields to update"
 // @Success 200 {object} models.User "Updated user data"
-// @Failure 400 {object} map[string]string "Invalid request body, missing ID, or validation error"
-// @Failure 404 {object} map[string]string "User not found"
-// @Failure 409 {object} map[string]string "Email or username already exists"
-// @Failure 500 {object} map[string]string "Internal server error"
+// @Failure 400 {object} utilities.ErrorResponse "Invalid request body, missing ID, or validation error"
+// @Failure 404 {object} utilities.ErrorResponse "User not found"
+// @Failure 409 {object} utilities.ErrorResponse "Email or username already exists"
+// @Failure 500 {object} utilities.ErrorResponse "Internal server error"
 // @Router /users [patch]
 func patchUserHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
