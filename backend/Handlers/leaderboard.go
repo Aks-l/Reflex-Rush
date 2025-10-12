@@ -55,8 +55,8 @@ func LeaderboardHandler(db *sql.DB) http.HandlerFunc {
 // It reads "mode", "period", "cursor", and optional "limit" from the request URL query.
 // Returns a LeaderboardParams struct if valid, or an error if any required parameter is missing or invalid.
 func parseLeaderboardParams(r *http.Request) (*LeaderboardParams, error) {
+	period := r.PathValue("period")
 	mode := r.URL.Query().Get("mode")
-	period := r.URL.Query().Get("period")
 	cursorStr := r.URL.Query().Get("cursor")
 	var cursorVal sql.NullInt64
 
