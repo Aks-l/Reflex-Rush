@@ -15,7 +15,7 @@ import (
 type LeaderboardParams struct {
 	Mode   string
 	Period string
-	Cursor sql.NullInt64
+	Cursor sql.NullFloat64
 	Limit  int
 }
 
@@ -58,17 +58,17 @@ func parseLeaderboardParams(r *http.Request) (*LeaderboardParams, error) {
 	period := r.PathValue("period")
 	mode := r.URL.Query().Get("mode")
 	cursorStr := r.URL.Query().Get("cursor")
-	var cursorVal sql.NullInt64
+	var cursorVal sql.NullFloat64
 
 	if cursorStr != "" {
-		if c, err := strconv.ParseInt(cursorStr, 10, 64); err == nil {
-			cursorVal = sql.NullInt64{Int64: c, Valid: true}
+		if c, err := strconv.ParseFloat(cursorStr, 64); err == nil {
+			cursorVal = sql.NullFloat64{Float64: c, Valid: true}
 		} else {
 			return nil, fmt.Errorf("invalid cursor")
 		}
 	} else {
 		// no cursor provided, treat as NULL
-		cursorVal = sql.NullInt64{Valid: false}
+		cursorVal = sql.NullFloat64{Valid: false}
 	}
 
 	limit := 20 // incase limit is not set
@@ -140,7 +140,7 @@ func buildLeaderboardQuery(periodTable string) string {
 //   - A slice of models.LeaderboardEntry representing the leaderboard entries.
 //   - An error if the query or row scanning fails.
 
-func getLeaderboard(db *sql.DB, periodTable, mode string, limit int, cursor sql.NullInt64) ([]models.LeaderboardEntry, error) {
+func getLeaderboard(db *sql.DB, periodTable, mode string, limit int, cursor sql.NullFloat64) ([]models.LeaderboardEntry, error) {
 	query := buildLeaderboardQuery(periodTable)
 	rows, err := db.Query(query, mode, cursor, limit)
 	if err != nil {

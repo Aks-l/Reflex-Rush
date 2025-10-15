@@ -3,12 +3,12 @@ extends Control
 class PlayerEntry:
 	extends RefCounted
 	var name: String
-	var score: int
+	var score: float
 
 	static func from_dict(d: Dictionary) -> PlayerEntry:
 		var p: PlayerEntry = PlayerEntry.new()
 		p.name = String(d.get("username", "guest"))
-		p.score = int(d.get("score", 0))
+		p.score = float(d.get("score", 0.0))
 		return p
 
 @onready var global: VBoxContainer = $TabContainer/Global/GlobalContainer
@@ -51,7 +51,7 @@ func populate_leaderboard(players_data: Array[PlayerEntry],board: VBoxContainer)
 
 		rank_lbl.text = str(i + 1)
 		name_lbl.text = player.name
-		score_lbl.text = str(player.score)
+		score_lbl.text = "%.2f" % player.score
 		country_lbl.text = "Norway"	# hardcoded for now
 		country_icon.texture = load("res://moles/moleBLUE.png") as Texture2D	# hardcoded for now
 
@@ -84,7 +84,7 @@ func load_from_file() -> Array[PlayerEntry]:
 func _on_return_pressed() -> void:
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
 
-func _on_restapi_request_done(data: Variant) -> void:
+func _on_restapi_request_done(data: Variant) -> void:	
 	if typeof(data) != TYPE_ARRAY:
 		push_error("Unexpected data format: $s" % typeof(data))
 		return
@@ -92,4 +92,5 @@ func _on_restapi_request_done(data: Variant) -> void:
 	for x in data:
 		var entry = PlayerEntry.from_dict(x)
 		entries.append(entry)
+	print(data)
 	populate_leaderboard(entries,global)

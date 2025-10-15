@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="NinjaReflex"
+config/name="Reflex Rush"
 run/main_scene="uid://drpo5j6y0i36p"
 config/features=PackedStringArray("4.5", "Mobile")
 config/icon="res://images/icon.svg"

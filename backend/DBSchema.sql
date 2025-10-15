@@ -22,7 +22,7 @@ CREATE TABLE IF NOT EXISTS scores (
     id          BIGSERIAL PRIMARY KEY,
     username    TEXT NOT NULL REFERENCES users(username) ON DELETE CASCADE,
     mode        TEXT NOT NULL DEFAULT 'singleplayer',
-    value       INTEGER NOT NULL CHECK (value >= 0),
+    value       REAL NOT NULL CHECK (value >= 0),
     recorded_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -49,11 +49,11 @@ INSERT INTO users (email, username, display_name, country_code) VALUES
 ('charlie@example.com', 'charlie', 'Charlie_123', 'US');
 
 INSERT INTO scores (username, mode, value) VALUES
-('alice', 'singleplayer', 1500),
-('alice', 'multiplayer', 1200),
-('bob', 'singleplayer', 1800),
-('bob', 'multiplayer', 1600),
-('charlie', 'multiplayer', 1400);
+('alice', 'singleplayer', 1500.60),
+('alice', 'multiplayer', 1200.50),
+('bob', 'singleplayer', 1800.60),
+('bob', 'multiplayer', 1600.50),
+('charlie', 'multiplayer', 1400.50);
 
 
 -- MATCHMAKING

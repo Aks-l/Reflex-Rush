@@ -1,6 +1,7 @@
 extends Control
 
 const ScoreManager = preload("res://utils/ScoreManager.gd")
+const APIPATH = "http://localhost:8080/scores/"
 const LIFETIME_EFFECT_STRENGTH := 0.4 # Lifetime scaling blend for performance/on-fire (0=no effect, 1=full effect).
 
 @export var mole_scene: PackedScene
@@ -16,6 +17,8 @@ const LIFETIME_EFFECT_STRENGTH := 0.4 # Lifetime scaling blend for performance/o
 @export var enable_seeded_gameplay: bool = false
 ##Seed value, 0 to use timestamp
 @export var game_seed: int = 0
+
+@onready var http_node := $restapi
 
 ##Ruleset configuration
 @export_group("Gameplay Ruleset")
@@ -145,6 +148,15 @@ func _on_gametimer_timeout() -> void:
 			m.queue_free()
 	game_over_ui.call("show_game_over", _score_mgr.score)
 	local_save_game(_score_mgr.score)
+	# TODO: hardcoded
+	
+	var body = {
+		"username" : "alice",	 
+		"mode": "multiplayer",
+		"value": _score_mgr.score
+	}
+	print(body)
+	http_node.payload_request(APIPATH,body,HTTPClient.METHOD_POST)
 	
 	MatchContext.ws = WSHandlers.close_connection(MatchContext.ws)
 
@@ -239,3 +251,8 @@ func local_save_game(score: float, name: String = "guest") -> void:
 	f.store_line(JSON.stringify(entry))
 	f.flush()
 	f.close()
+
+
+func _on_restapi_request_done(data: Variant) -> void:
+	print(data)
+	#TODO: handle one of the 

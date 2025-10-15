@@ -4,6 +4,8 @@ extends Node
 
 signal request_done(data)
 
+
+
 func get_request(url: String) -> void:
 	var err = http.request(url)
 	if err != OK:
