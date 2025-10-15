@@ -8,10 +8,10 @@ class_name BaseTopBar
 # The TopBar scene remains external and instanced under Game as before, so existing scene wiring works.
 
 func set_score(_value: float) -> void:
-    pass
+	pass
 
 func set_time_left(_seconds: float) -> void:
-    pass
+	pass
 
 func set_streak(_value: int) -> void:
-    pass
+	pass

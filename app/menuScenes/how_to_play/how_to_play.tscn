@@ -1,0 +1,119 @@
+[gd_scene load_steps=7 format=3 uid="uid://g7t0w3c1h2k9"]
+
+[ext_resource type="Script" uid="uid://b4y3n8s0qpfk" path="res://menuScenes/how_to_play/how_to_play.gd" id="1_j9k2m"]
+[ext_resource type="PackedScene" uid="uid://dn7b3d4uuhsug" path="res://mainMenu/generic_button.tscn" id="2_bq1fz"]
+[ext_resource type="Texture2D" uid="uid://e1r9a7h3c2pm" path="res://moles/moleRED.png" id="3_h4r9m"]
+[ext_resource type="Texture2D" uid="uid://u6p3q8n1z5tw" path="res://moles/moleORANGE.png" id="4_k2t7n"]
+[ext_resource type="Texture2D" uid="uid://x9v1b6m3c7qp" path="res://moles/moleYELLOW.png" id="5_y8l0s"]
+[ext_resource type="Texture2D" uid="uid://p0n7f4d2a6bx" path="res://moles/moleBLUE.png" id="6_b1u5c"]
+
+[node name="HowToPlay" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_j9k2m")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="QuickStart" type="RichTextLabel" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+text = "[font_size=26]Quick start: Hit red, orange and yellow buttons fast.[/font_size]"
+
+[node name="QuickRow" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Red" type="TextureRect" parent="MarginContainer/VBoxContainer/QuickRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(96, 96)
+texture = ExtResource("3_h4r9m")
+expand_mode = 2
+stretch_mode = 5
+
+[node name="Orange" type="TextureRect" parent="MarginContainer/VBoxContainer/QuickRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(96, 96)
+texture = ExtResource("4_k2t7n")
+expand_mode = 2
+stretch_mode = 5
+
+[node name="Yellow" type="TextureRect" parent="MarginContainer/VBoxContainer/QuickRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(96, 96)
+texture = ExtResource("5_y8l0s")
+expand_mode = 2
+stretch_mode = 5
+
+[node name="AvoidLabel" type="RichTextLabel" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+text = "[font_size=26]Avoid blue buttons![/font_size]"
+
+[node name="Blue" type="TextureRect" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(96, 96)
+texture = ExtResource("6_b1u5c")
+expand_mode = 2
+stretch_mode = 5
+
+[node name="HSeparator" type="HSeparator" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="Details" type="RichTextLabel" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+bbcode_enabled = false
+fit_content = true
+scroll_active = false
+text = "Details: Red, orange, yellow and blue buttons give 10,7, 4 and -30 points respectively.
+\nPoints decay over time, so fast reflexes really count. Buttons with high score decay faster, so they should be taken asap. 
+\nGet as many points as possible before time runs out!" 
+
+[node name="Buttons" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HSpacer" type="Control" parent="MarginContainer/VBoxContainer/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="BackButton" parent="MarginContainer/VBoxContainer/Buttons" instance=ExtResource("2_bq1fz")]
+layout_mode = 2
+text = "Back"
