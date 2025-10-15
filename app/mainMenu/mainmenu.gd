@@ -28,6 +28,7 @@ func _on_single_player_button_pressed() -> void:
 	var game := p.instantiate()
 	if game.has_method("set_seed"):
 		game.set_seed(0)
+	game.is_multiplayer = false
 	get_tree().root.add_child(game)
 	if get_tree().current_scene:
 		get_tree().current_scene.queue_free()

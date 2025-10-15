@@ -22,7 +22,6 @@ corner_radius_bottom_left = 6
 layout_mode = 3
 anchor_right = 1.0
 anchor_bottom = 0.15
-mouse_filter = 2
 script = ExtResource("1_topbar")
 
 [node name="TopBarBG" type="ColorRect" parent="."]
@@ -40,9 +39,15 @@ offset_left = 12.0
 offset_top = 8.0
 offset_right = -12.0
 offset_bottom = -8.0
-mouse_filter = 2
-theme_override_constants/separation = 24
+mouse_filter = 0
+theme_override_constants/separation = 12
 alignment = 1
+
+[node name="PauseButton" type="Button" parent="HBoxContainer"]
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+text = "||"
+flat = true
 
 [node name="ScoreBox" type="PanelContainer" parent="HBoxContainer"]
 layout_mode = 2

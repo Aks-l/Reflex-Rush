@@ -93,6 +93,7 @@ func _connect_to_game_server():
 	var game := p.instantiate()
 	if game.has_method("_set_seed"):
 		game._set_seed(MatchContext.seed)
+	game.is_multiplayer = true
 	MatchContext.ws = ws
 	get_tree().root.add_child(game)
 	if get_tree().current_scene:
