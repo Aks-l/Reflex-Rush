@@ -1,14 +1,17 @@
 extends Control
 
 const ScoreManager = preload("res://utils/ScoreManager.gd")
+const SingleplayerPauseMenu = preload("res://ui/pause_menu/singleplayer_pause_menu.tscn")
+const MultiplayerPauseMenu = preload("res://ui/pause_menu/multiplayer_pause_menu.tscn")
 const LIFETIME_EFFECT_STRENGTH := 0.4 # Lifetime scaling blend for performance/on-fire (0=no effect, 1=full effect).
 
-@export var mole_scene: PackedScene
-@export var spawn_area: Rect2
-@export var possible_moles: Array[MoleType]
-@export var timer_path: NodePath = ^"GlobalTimer"
+@export var mole_scene: PackedScene ##Scene for the mole to spawn
+@export var spawn_area: Rect2		##Area in which moles can spawn, determines grid dimensions
+@export var possible_moles: Array[MoleType] ##Possible moles, used by mole spawner
+@export var timer_path: NodePath = ^"GlobalTimer" ##Path to game timer node
 @export var topbar_path: NodePath = NodePath("")  # Assign to the TopBar node in the scene (instanced from res://ui/top_bar.tscn)
 @export var base_spawn_wait_time: float = 1.2
+@export var is_multiplayer: bool = false  ##If multiplayeer mode, affects pause menu behaviour
 
 ##Seeded gameplay configuration
 @export_group("Seeded Gameplay")
@@ -37,6 +40,7 @@ var _score_mgr: ScoreManager
 var _rng := RandomNumberGenerator.new()
 var _actual_seed: int = 0
 var mole_size: float
+var _pause_menu: BasePauseMenu = null
 
 func _set_seed(_seed:int):
 	_rng.seed = _seed
@@ -81,6 +85,10 @@ func _ready():
 	topbar.set_score(_score_mgr.score)
 	topbar.set_streak(_score_mgr.streak)
 	topbar.set_time_left(timer.time_left if timer else 0.0)
+
+	#Connecting pause menu
+	if topbar is TopBar:
+		(topbar as TopBar).pause_button_pressed.connect(_on_pause_button_pressed)
 
 	mole_size = grid_manager.get_mole_size()
 
@@ -239,3 +247,27 @@ func local_save_game(score: float, name: String = "guest") -> void:
 	f.store_line(JSON.stringify(entry))
 	f.flush()
 	f.close()
+
+
+##Creates pause menu if none exists, then shows it
+func _on_pause_button_pressed() -> void:
+	if _pause_menu == null:
+		_create_pause_menu()
+	_pause_menu.pause()
+
+
+##Create and setup pause menu dynamically
+func _create_pause_menu() -> void:
+	var menu_scene = MultiplayerPauseMenu if is_multiplayer else SingleplayerPauseMenu
+
+	_pause_menu = menu_scene.instantiate()
+	add_child(_pause_menu)
+
+	_pause_menu.resume_requested.connect(_on_pause_menu_closed)
+	_pause_menu.quit_requested.connect(_on_pause_menu_closed)
+
+
+##Frees pause menu when closed
+func _on_pause_menu_closed() -> void:
+	_pause_menu.queue_free()
+	_pause_menu = null
