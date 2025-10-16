@@ -1,3 +1,4 @@
+## Same as default top bar, with an added field for the opponent's score
 extends TopBar
 
 @onready var opp_score_label_path: NodePath = ^"HBoxContainer/ScoreBox/VBoxContainer/OppScoreCounter"
@@ -5,14 +6,11 @@ extends TopBar
 
 var _opp_score: float = 0.0
 
+## Rewire original score label based on multiplayer setup
 func _init() -> void:
-	## Rewire original score label based on multiplayer setup
 	score_label_path = ^"HBoxContainer/ScoreBox/VBoxContainer/ScoreCounter"
-	
-	
-func set_opp_score(value: float) -> void:
-	_opp_score = value
-	print("almost works")
+
+## Update label with correct score
+func set_opp_score(_opp_score: float) -> void:
 	if opp_score_label:
-		print("it works")
-		opp_score_label.text = "Score: %d" % int(_opp_score)
+		opp_score_label.text = "Opponent: %d" % int(_opp_score)
