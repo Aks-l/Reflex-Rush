@@ -158,13 +158,7 @@ func _on_gametimer_timeout() -> void:
 	local_save_game(_score_mgr.score)
 	# TODO: hardcoded
 	
-	var body = {
-		"username" : "alice",	 
-		"mode": "multiplayer",
-		"value": _score_mgr.score
-	}
-	print(body)
-	http_node.payload_request(APIPATH,body,HTTPClient.METHOD_POST)
+	send_to_leaderboard()
 	
 	MatchContext.ws = WSHandlers.close_connection(MatchContext.ws)
 
@@ -260,10 +254,19 @@ func local_save_game(score: float, name: String = "guest") -> void:
 	f.flush()
 	f.close()
 
+func send_to_leaderboard():
+	#TODO: fix username and mode
+	var body = {
+		"username" : "alice",	 
+		"mode": "multiplayer",
+		"value": _score_mgr.score
+	}
+	http_node.payload_request(APIPATH,body,HTTPClient.METHOD_POST)
+
 
 func _on_restapi_request_done(data: Variant) -> void:
 	print(data)
-	#TODO: handle one of the 
+	#TODO: handle putting something more here ?
 ##Creates pause menu if none exists, then shows it
 func _on_pause_button_pressed() -> void:
 	if _pause_menu == null:

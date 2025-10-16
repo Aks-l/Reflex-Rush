@@ -159,6 +159,7 @@ func readAllScores(db *sql.DB) http.HandlerFunc {
 		util.WriteJSONResponse(w, scores, http.StatusOK)
 	}
 }
+
 // fetches a single Score based on received id
 // if not found returns an empty leaderboardEntry and the error
 // otherwise returns score as JSON
