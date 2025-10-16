@@ -47,7 +47,7 @@ func _set_seed(_seed:int):
 	_rng.seed = _seed
 
 func _ready():
-	if not is_multiplayer:
+	if is_multiplayer:
 		EmoteButton.connect("pressed", EmoteSelector.toggle_visible)
 		EmoteButton.visible = true
 	# Initialize TopBar via interface (NullTopBar absorbs calls if missing)
