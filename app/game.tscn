@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3 uid="uid://dqttimpcemr2j"]
+[gd_scene load_steps=16 format=3 uid="uid://dqttimpcemr2j"]
 
 [ext_resource type="Script" uid="uid://dhe2f6lvpebtr" path="res://game.gd" id="1_80nbo"]
 [ext_resource type="PackedScene" uid="uid://e0r17bb43gto" path="res://mole.tscn" id="2_e2o6t"]
@@ -6,7 +6,7 @@
 [ext_resource type="Resource" uid="uid://c7h1w82albipf" path="res://moles/moleBLUE.tres" id="4_ryrav"]
 [ext_resource type="Resource" uid="uid://dtc1oijkw5td8" path="res://moles/moleRED.tres" id="5_eow3j"]
 [ext_resource type="PackedScene" uid="uid://n7dhtbyb6yd4" path="res://ui/top_bar.tscn" id="6_q7h3p"]
-[ext_resource type="Resource" path="res://game/gameplay/rulesets/calm_ruleset.tres" id="7_iotsf"]
+[ext_resource type="Resource" uid="uid://dkh3sktoimsg4" path="res://game/gameplay/rulesets/calm_ruleset.tres" id="7_iotsf"]
 [ext_resource type="Resource" path="res://game/gameplay/rulesets/intense_ruleset.tres" id="8_j5wjh"]
 [ext_resource type="PackedScene" uid="uid://cgxv3nd508sfq" path="res://gameOver/gameOver.tscn" id="9_ryrav"]
 [ext_resource type="Script" uid="uid://dxlod3sywwxcd" path="res://game/gameplay/managers/grid_manager.gd" id="10_xn2wq"]
@@ -14,6 +14,7 @@
 [ext_resource type="Script" uid="uid://c71hxw06too1m" path="res://game/gameplay/managers/mole_spawner.gd" id="12_uc4js"]
 [ext_resource type="Resource" uid="uid://c5tfj3qlav21h" path="res://moles/moleYELLOW.tres" id="13_nw1b8"]
 [ext_resource type="Resource" uid="uid://dav2m1nq7s0e3" path="res://moles/moleORANGE.tres" id="14_4v2tq"]
+[ext_resource type="PackedScene" uid="uid://buqc1n1dk4s8y" path="res://ui/emote_manager/emote_selector.tscn" id="15_7sc4i"]
 
 [node name="Game" type="Control"]
 layout_mode = 3
@@ -27,7 +28,6 @@ script = ExtResource("1_80nbo")
 mole_scene = ExtResource("2_e2o6t")
 spawn_area = Rect2(0, 110, 412, 630)
 possible_moles = Array[ExtResource("3_7jktm")]([ExtResource("4_ryrav"), ExtResource("5_eow3j"), ExtResource("13_nw1b8"), ExtResource("14_4v2tq")])
-timer_path = null
 topbar_path = NodePath("TopBar")
 ruleset = ExtResource("7_iotsf")
 
@@ -65,6 +65,21 @@ one_shot = true
 autostart = true
 
 [node name="GameOver" parent="." instance=ExtResource("9_ryrav")]
+layout_mode = 1
+
+[node name="EmoteButton" type="Button" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -31.0
+offset_right = 58.0
+grow_vertical = 0
+text = "Emote"
+
+[node name="EmoteSelector" parent="." instance=ExtResource("15_7sc4i")]
+visible = false
 layout_mode = 1
 
 [connection signal="timeout" from="SpawnTimer" to="." method="_on_spawntimer_timeout"]

@@ -21,7 +21,7 @@ const LIFETIME_EFFECT_STRENGTH := 0.4 # Lifetime scaling blend for performance/o
 @export var game_seed: int = 0
 
 ##Ruleset configuration
-@export_group("Gameplay Ruleset")
+@export_group("Gameplay Ruleset")	
 ##Selected ruleset
 @export var ruleset: GameplayRuleset
 
@@ -34,7 +34,8 @@ const LIFETIME_EFFECT_STRENGTH := 0.4 # Lifetime scaling blend for performance/o
 @onready var grid_manager: GridManager = $GridManager
 @onready var spawn_controller: SpawnController = $SpawnController
 @onready var mole_spawner: MoleSpawner = $MoleSpawner
-
+@onready var EmoteButton: Button = $EmoteButton
+@onready var EmoteSelector = $EmoteSelector
 
 var _score_mgr: ScoreManager
 var _rng := RandomNumberGenerator.new()
@@ -46,6 +47,9 @@ func _set_seed(_seed:int):
 	_rng.seed = _seed
 
 func _ready():
+	if not is_multiplayer:
+		EmoteButton.connect("pressed", EmoteSelector.toggle_visible)
+		EmoteButton.visible = true
 	# Initialize TopBar via interface (NullTopBar absorbs calls if missing)
 	if enable_seeded_gameplay:
 		if game_seed == 0:

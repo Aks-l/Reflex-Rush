@@ -1,0 +1,30 @@
+[gd_scene load_steps=6 format=3 uid="uid://buqc1n1dk4s8y"]
+
+[ext_resource type="Script" uid="uid://deicudnbuk1p8" path="res://ui/emote_manager/emote_selector.gd" id="1_p0v8v"]
+[ext_resource type="Script" uid="uid://da332nel4ioyn" path="res://ui/emote_manager/emotes/emote.gd" id="2_lxblo"]
+[ext_resource type="Resource" uid="uid://1gcja75hhg0h" path="res://ui/emote_manager/emotes/angry.tres" id="3_ujvqa"]
+[ext_resource type="Resource" uid="uid://brjtrg428jj2" path="res://ui/emote_manager/emotes/sad.tres" id="4_gsv3j"]
+[ext_resource type="Resource" uid="uid://cea0jyb7qwn5d" path="res://ui/emote_manager/emotes/smile.tres" id="5_asw8s"]
+
+[node name="EmoteSelector" type="Control"]
+custom_minimum_size = Vector2(0, 111)
+layout_mode = 3
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -111.0
+grow_horizontal = 2
+grow_vertical = 0
+script = ExtResource("1_p0v8v")
+emotes = Array[ExtResource("2_lxblo")]([ExtResource("3_ujvqa"), ExtResource("4_gsv3j"), ExtResource("5_asw8s")])
+
+[node name="EmoteContainer" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1

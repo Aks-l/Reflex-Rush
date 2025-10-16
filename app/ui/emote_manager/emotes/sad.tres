@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Emote" load_steps=3 format=3 uid="uid://brjtrg428jj2"]
+
+[ext_resource type="Script" uid="uid://da332nel4ioyn" path="res://ui/emote_manager/emotes/emote.gd" id="1_c5s75"]
+[ext_resource type="Texture2D" uid="uid://cm6ri3xsosy8d" path="res://ui/emote_manager/emotes/sad.png" id="1_gbsuu"]
+
+[resource]
+script = ExtResource("1_c5s75")
+id = 1
+image = ExtResource("1_gbsuu")
+metadata/_custom_type_script = "uid://da332nel4ioyn"
