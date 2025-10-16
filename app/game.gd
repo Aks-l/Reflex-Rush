@@ -36,6 +36,7 @@ const LIFETIME_EFFECT_STRENGTH := 0.4 # Lifetime scaling blend for performance/o
 @onready var mole_spawner: MoleSpawner = $MoleSpawner
 @onready var EmoteButton: Button = $EmoteButton
 @onready var EmoteSelector = $EmoteSelector
+@onready var ResvEmote = $ResvEmote
 
 var _score_mgr: ScoreManager
 var _rng := RandomNumberGenerator.new()
@@ -141,6 +142,11 @@ func _process(_delta: float) -> void:
 		var st := ws.get_ready_state()
 		if st == WebSocketPeer.STATE_OPEN or st == WebSocketPeer.STATE_CLOSING:
 			var resp = WSHandlers.recieve_messages(ws)
+			if resp:
+				if resp.get("type", null) == "emote" and resp.get("emote_id", null) != null:
+					ResvEmote.texture = EmoteHandler.recieve_emote(resp.emote_id)
+					await get_tree().create_timer(1.5).timeout
+					ResvEmote.texture = null
 
 
 	var new_grid = spawn_controller.check_grid_expansion(grid_manager.get_grid_dimensions())

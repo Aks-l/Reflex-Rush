@@ -5,6 +5,6 @@
 
 [resource]
 script = ExtResource("1_jnbbp")
-id = 0
+id = 3
 image = ExtResource("1_x3wmw")
 metadata/_custom_type_script = "uid://da332nel4ioyn"
