@@ -23,6 +23,20 @@ type LeaderboardParams struct {
 // It handles GET requests, parses query parameters using ParseLeaderboardParams,
 // queries the database for leaderboard entries using GetLeaderboard,
 // and writes a JSON response with the results or an appropriate error.
+//
+// @Summary Get leaderboard entries
+// @Description Retrieves leaderboard entries for a specific game mode and time period with pagination support
+// @Tags leaderboard
+// @Produce json
+// @Param mode query string true "Game mode" Enums(singleplayer, multiplayer)
+// @Param period query string true "Time period" Enums(dailyscores, monthlyscores, yearlyscores)
+// @Param cursor query int false "Pagination cursor (score value to start after)"
+// @Param limit query int false "Maximum number of entries to return (default: 20, max: 100)"
+// @Success 200 {array} models.LeaderboardEntry "List of leaderboard entries"
+// @Failure 400 {object} utilities.ErrorResponse "Invalid parameters"
+// @Failure 405 {object} utilities.ErrorResponse "Method not allowed"
+// @Failure 500 {object} utilities.ErrorResponse "Database query failed"
+// @Router /leaderboard [get]
 func LeaderboardHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet {
@@ -51,6 +65,7 @@ func LeaderboardHandler(db *sql.DB) http.HandlerFunc {
 	}
 }
 
+// TODO: Make cursor select leaderboard rank rather than score or both?
 // ParseLeaderboardParams: parses and validates the query parameters for the leaderboard endpoint.
 // It reads "mode", "period", "cursor", and optional "limit" from the request URL query.
 // Returns a LeaderboardParams struct if valid, or an error if any required parameter is missing or invalid.

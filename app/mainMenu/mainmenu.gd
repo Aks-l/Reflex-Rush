@@ -28,6 +28,7 @@ func _on_single_player_button_pressed() -> void:
 	var game := p.instantiate()
 	if game.has_method("set_seed"):
 		game.set_seed(0)
+	game.is_multiplayer = false
 	get_tree().root.add_child(game)
 	if get_tree().current_scene:
 		get_tree().current_scene.queue_free()
@@ -35,3 +36,7 @@ func _on_single_player_button_pressed() -> void:
 
 func _on_multiplayer_pressed() -> void:
 	get_tree().change_scene_to_file("res://server/multiplayer.tscn")
+
+
+func _on_how_to_play_pressed() -> void:
+	get_tree().change_scene_to_file("res://menuScenes/how_to_play/how_to_play.tscn")

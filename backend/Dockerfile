@@ -10,7 +10,13 @@ ENV GOTOOLCHAIN=auto
 COPY go.mod ./
 RUN go mod download
 
+#Install swag for doc generation
+RUN go install github.com/swaggo/swag/cmd/swag@latest
+
 COPY . .
+
+#Generate swagger docs
+RUN swag init
 
 #Build binary
 ENV CGO_ENABLED=0
@@ -30,6 +36,7 @@ RUN apk add --no-cache ca-certificates
 #Copy over files
 COPY --from=builder /app/server ./server
 COPY --from=builder /app/config ./config
+COPY --from=builder /app/docs ./docs
 
 #Expose service port
 EXPOSE 8080

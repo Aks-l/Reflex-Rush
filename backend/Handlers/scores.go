@@ -46,6 +46,17 @@ func ScoreHandler(db *sql.DB) http.HandlerFunc {
 // CreateScore inserts a new score for a user into the scores table.
 // Expects: JSON body: {"user_id": int, "value": int}
 // Returns: 201 Created on success, or appropriate error
+//
+// @Summary Create a new score
+// @Description Adds a new score for a user and creates entries in daily, monthly, and yearly score tables
+// @Tags scores
+// @Accept json
+// @Produce json
+// @Param score body object{username=string,mode=string,value=int} true "Score data"
+// @Success 201 {object} map[string]string "Score created successfully"
+// @Failure 400 {object} utilities.ErrorResponse "Invalid JSON body"
+// @Failure 500 {object} utilities.ErrorResponse "Failed to insert score"
+// @Router /scores/ [post]
 func createScore(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		switch r.Method {
@@ -103,9 +114,17 @@ func createScore(db *sql.DB) http.HandlerFunc {
 	}
 }
 
-// fetches all scores from the database
-// if any error occurs that error is returneed
-// otherwise the scores are returned as a struct with a statatusok
+// Fetches all scores from the database, returning them as JSON
+// Expects: GET request
+// Returns: 200 OK with list of scores, or appropriate error
+//
+// @Summary Get all scores
+// @Description Retrieves all scores from the database
+// @Tags scores
+// @Produce json
+// @Success 200 {array} models.LeaderboardEntry "List of all scores"
+// @Failure 500 {object} utilities.ErrorResponse "Internal server error"
+// @Router /scores/ [get]
 func readAllScores(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		rows, err := db.QueryContext(r.Context(),
@@ -140,10 +159,22 @@ func readAllScores(db *sql.DB) http.HandlerFunc {
 		util.WriteJSONResponse(w, scores, http.StatusOK)
 	}
 }
-
-// fetches a Score based on received id
+// fetches a single Score based on received id
 // if not found returns an empty leaderboardEntry and the error
-// otherwise returns an leaderboardEntry
+// otherwise returns score as JSON
+// Expects: GET request with "id" path parameter
+// Returns: 200 OK with score details, or appropriate error
+//
+// @Summary Get score by ID
+// @Description Retrieves a single score by its ID
+// @Tags scores
+// @Produce json
+// @Param id path int true "Score ID"
+// @Success 200 {object} models.LeaderboardEntry "Score details"
+// @Failure 400 {object} utilities.ErrorResponse "Invalid ID parameter"
+// @Failure 404 {object} utilities.ErrorResponse "Score not found"
+// @Failure 500 {object} utilities.ErrorResponse "Internal server error"
+// @Router /scores/{id}/ [get]
 func readScore(db *sql.DB, idStr string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Expecting ?id=123
@@ -178,6 +209,18 @@ func readScore(db *sql.DB, idStr string) http.HandlerFunc {
 // If the score with the given ID is not found, it responds with a 404 error.
 // If the update succeeds, it responds with a success message.
 // Any JSON decoding errors or database errors are returned with appropriate HTTP status codes.
+//
+// @Summary Update a score
+// @Description Updates an existing score by ID
+// @Tags scores
+// @Accept json
+// @Produce json
+// @Param score body object{id=int,username=string,mode=string,value=int} true "Score update data"
+// @Success 200 {object} map[string]string "Score updated successfully"
+// @Failure 400 {object} utilities.ErrorResponse "Invalid JSON body"
+// @Failure 404 {object} utilities.ErrorResponse "Score not found"
+// @Failure 500 {object} utilities.ErrorResponse "Failed to update score"
+// @Router /scores/ [put]
 func updateScore(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
@@ -223,6 +266,17 @@ func updateScore(db *sql.DB) http.HandlerFunc {
 // If the score with the given ID is not found, it responds with a 404 error.
 // On successful deletion, it responds with a success message.
 // Any errors in parsing the ID or executing the database query are returned with appropriate HTTP status codes.
+//
+// @Summary Delete a score
+// @Description Deletes a score by ID
+// @Tags scores
+// @Produce json
+// @Param id path int true "Score ID"
+// @Success 200 {object} map[string]string "Score deleted successfully"
+// @Failure 400 {object} utilities.ErrorResponse "Invalid or missing ID parameter"
+// @Failure 404 {object} utilities.ErrorResponse "Score not found"
+// @Failure 500 {object} utilities.ErrorResponse "Internal server error"
+// @Router /scores/{id}/ [delete]
 func deleteScore(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Expecting ?id=123

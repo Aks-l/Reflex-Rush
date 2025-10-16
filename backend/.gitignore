@@ -1,6 +1,8 @@
 
 *.json
 *.secret
+docs/
+
 
 # Binaries
 *.exe

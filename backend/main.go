@@ -8,6 +8,20 @@ import (
 	handlers "backend-API/Handlers"
 )
 
+// @title Backend API
+// @version 1.0
+// @description API for backend service for the game "Reflex Rush"
+// @termsOfService http://swagger.io/terms/
+
+// @contact.name Gruppe 6 - Ninjareflex
+// @contact.email nikolos@stud.ntnu.no
+
+// @license.name MIT
+// @license.url https://opensource.org/licenses/MIT
+
+// @host localhost:8080
+// @BasePath /
+// @schemes http https
 func main() {
 
 	mux := http.NewServeMux()
@@ -26,6 +40,9 @@ func main() {
 	// Health routes
 	mux.HandleFunc("/health", handlers.Health())
 	mux.HandleFunc("/db/health", handlers.DBPing(db))
+
+	// API Documentation
+	mux.HandleFunc("/docs", handlers.ScalarHandler())
 
 	// User routes
 	mux.HandleFunc("/users/count", handlers.CountUsers(db))

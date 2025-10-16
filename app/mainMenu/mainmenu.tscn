@@ -91,6 +91,20 @@ stretch_mode = 5
 flip_h = true
 flip_v = true
 
+[node name="HowToPlay" type="HBoxContainer" parent="VBoxContainer"]
+layout_mode = 2
+
+[node name="HowToPlayButton" parent="VBoxContainer/HowToPlay" instance=ExtResource("2_d2nv2")]
+layout_mode = 2
+text = "How To Play
+"
+
+[node name="JohnGodot" type="TextureRect" parent="VBoxContainer/HowToPlay"]
+layout_mode = 2
+texture = ExtResource("1_cmhrf")
+expand_mode = 2
+stretch_mode = 5
+
 [node name="Quit" type="HBoxContainer" parent="VBoxContainer"]
 layout_mode = 2
 
@@ -109,4 +123,5 @@ stretch_mode = 5
 [connection signal="pressed" from="VBoxContainer/Multiplayer/GenericButton" to="." method="_on_multiplayer_pressed"]
 [connection signal="pressed" from="VBoxContainer/Settings/SettingsButton" to="." method="_on_settings_pressed"]
 [connection signal="pressed" from="VBoxContainer/Leaderboard/leaderBoardButton" to="." method="_on_leader_board_pressed"]
+[connection signal="pressed" from="VBoxContainer/HowToPlay/HowToPlayButton" to="." method="_on_how_to_play_pressed"]
 [connection signal="pressed" from="VBoxContainer/Quit/QuitButton" to="." method="_on_quit_pressed"]

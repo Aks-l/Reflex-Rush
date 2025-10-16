@@ -21,7 +21,7 @@ spawn_interval_reduction_per_step = 0.85
 min_spawn_interval = 0.3
 max_simultaneous_moles = 0
 use_grid_scaling = true
-initial_grid_x = 4
+initial_grid_x = 3
 initial_grid_y = 5
 grid_expansion_stages = Array[Dictionary]([{
 "grid_x": 5,
