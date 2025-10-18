@@ -3,13 +3,15 @@ extends Control
 const ScoreManager = preload("res://utils/ScoreManager.gd")
 const SingleplayerPauseMenu = preload("res://ui/pause_menu/singleplayer_pause_menu.tscn")
 const MultiplayerPauseMenu = preload("res://ui/pause_menu/multiplayer_pause_menu.tscn")
+const SinglePlayerTopBar = preload("res://ui/top_bar.tscn")
+const MultiplayerPlayerTopBar = preload("res://ui/top_bar_mp.tscn")
 const LIFETIME_EFFECT_STRENGTH := 0.4 # Lifetime scaling blend for performance/on-fire (0=no effect, 1=full effect).
 
 @export var mole_scene: PackedScene ##Scene for the mole to spawn
 @export var spawn_area: Rect2		##Area in which moles can spawn, determines grid dimensions
 @export var possible_moles: Array[MoleType] ##Possible moles, used by mole spawner
 @export var timer_path: NodePath = ^"GlobalTimer" ##Path to game timer node
-@export var topbar_path: NodePath = NodePath("")  # Assign to the TopBar node in the scene (instanced from res://ui/top_bar.tscn)
+ # Assign to the TopBar node in the scene (instanced from res://ui/top_bar.tscn)
 @export var base_spawn_wait_time: float = 1.2
 @export var is_multiplayer: bool = false  ##If multiplayeer mode, affects pause menu behaviour
 
@@ -26,9 +28,7 @@ const LIFETIME_EFFECT_STRENGTH := 0.4 # Lifetime scaling blend for performance/o
 @export var ruleset: GameplayRuleset
 
 @onready var timer: Timer = get_node_or_null(timer_path) as Timer
-@onready var topbar: BaseTopBar = (
-	get_node_or_null(topbar_path) as BaseTopBar
-) if has_node(topbar_path) else NullTopBar.new()
+
 @onready var spawn_timer: Timer = $SpawnTimer
 @onready var game_over_ui: Control = $GameOver
 @onready var grid_manager: GridManager = $GridManager
@@ -41,12 +41,19 @@ var _rng := RandomNumberGenerator.new()
 var _actual_seed: int = 0
 var mole_size: float
 var _pause_menu: BasePauseMenu = null
+var topbar
 
 func _set_seed(_seed:int):
 	_rng.seed = _seed
 
 func _ready():
-	# Initialize TopBar via interface (NullTopBar absorbs calls if missing)
+	if is_multiplayer:
+		topbar = MultiplayerPlayerTopBar
+	else:
+		topbar = SinglePlayerTopBar
+	topbar = topbar.instantiate() as BaseTopBar
+	add_child(topbar)
+
 	if enable_seeded_gameplay:
 		if game_seed == 0:
 			_actual_seed = Time.get_ticks_msec()
@@ -81,7 +88,7 @@ func _ready():
 	mole_spawner.mole_scene = mole_scene
 	mole_spawner.possible_moles = possible_moles
 	mole_spawner.initialize(_rng, _score_mgr, grid_manager, self)
-	
+
 	topbar.set_score(_score_mgr.score)
 	topbar.set_streak(_score_mgr.streak)
 	topbar.set_time_left(timer.time_left if timer else 0.0)
@@ -137,6 +144,9 @@ func _process(_delta: float) -> void:
 		var st := ws.get_ready_state()
 		if st == WebSocketPeer.STATE_OPEN or st == WebSocketPeer.STATE_CLOSING:
 			var resp = WSHandlers.recieve_messages(ws)
+			if resp:
+				if resp.type == "score_update":
+					topbar.set_opp_score(resp.score)
 
 
 	var new_grid = spawn_controller.check_grid_expansion(grid_manager.get_grid_dimensions())
