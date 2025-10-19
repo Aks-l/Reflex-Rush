@@ -8,6 +8,14 @@ CREATE TABLE IF NOT EXISTS users (
     created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+CREATE TABLE IF NOT EXISTS friends (
+    username     TEXT NOT NULL REFERENCES users(username) ON DELETE CASCADE,
+    friendname   TEXT NOT NULL REFERENCES users(username) ON DELETE CASCADE,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (username, friendname)
+);
+
+
 CREATE TABLE IF NOT EXISTS login_details (
     username        TEXT PRIMARY KEY REFERENCES users(username) ON DELETE CASCADE,
     password_hash   TEXT NOT NULL, -- store Argon2id/BCrypt hash, never plaintext
@@ -47,6 +55,14 @@ INSERT INTO users (email, username, display_name, country_code) VALUES
 ('alice@example.com', 'alice', 'Alice', 'US'),
 ('bob@example.com', 'bob', 'Bob555', 'NO'),
 ('charlie@example.com', 'charlie', 'Charlie_123', 'US');
+
+INSERT INTO friends (username, friendname)
+VALUES
+    ((SELECT username FROM users WHERE username = 'alice'),
+     (SELECT username FROM users WHERE username = 'charlie')
+     ),((SELECT username FROM users WHERE username = 'alice'),
+     (SELECT username FROM users WHERE username = 'charlie')
+     ),;
 
 INSERT INTO scores (username, mode, value) VALUES
 ('alice', 'singleplayer', 1500.60),
