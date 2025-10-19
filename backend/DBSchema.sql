@@ -57,19 +57,21 @@ INSERT INTO users (email, username, display_name, country_code) VALUES
 ('charlie@example.com', 'charlie', 'Charlie_123', 'US');
 
 INSERT INTO friends (username, friendname)
-VALUES
-    ((SELECT username FROM users WHERE username = 'alice'),
-     (SELECT username FROM users WHERE username = 'charlie')
-     ),((SELECT username FROM users WHERE username = 'alice'),
-     (SELECT username FROM users WHERE username = 'charlie')
-     ),;
+SELECT u1.username, u2.username
+FROM users u1
+CROSS JOIN users u2
+WHERE (u1.username = 'alice' AND u2.username = 'charlie')
+   OR (u1.username = 'charlie' AND u2.username = 'alice')
+ON CONFLICT DO NOTHING;
+
 
 INSERT INTO scores (username, mode, value) VALUES
 ('alice', 'singleplayer', 1500.60),
 ('alice', 'multiplayer', 1200.50),
 ('bob', 'singleplayer', 1800.60),
 ('bob', 'multiplayer', 1600.50),
-('charlie', 'multiplayer', 1400.50);
+('charlie', 'multiplayer', 1400.50),
+('charlie', 'singleplayer', 1500.60);
 
 
 -- MATCHMAKING
