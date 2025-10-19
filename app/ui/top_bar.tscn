@@ -25,20 +25,25 @@ anchor_bottom = 0.15
 script = ExtResource("1_topbar")
 
 [node name="TopBarBG" type="ColorRect" parent="."]
-layout_mode = 0
+layout_mode = 1
+anchors_preset = 10
 anchor_right = 1.0
-anchor_bottom = 1.0
+offset_bottom = 111.0
+grow_horizontal = 2
 mouse_filter = 2
 color = Color(0.05, 0.05, 0.05, 0.75)
 
 [node name="HBoxContainer" type="HBoxContainer" parent="."]
-layout_mode = 0
+layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 12.0
 offset_top = 8.0
 offset_right = -12.0
 offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 0
 theme_override_constants/separation = 12
 alignment = 1

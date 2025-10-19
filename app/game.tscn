@@ -1,11 +1,11 @@
-[gd_scene load_steps=15 format=3 uid="uid://dqttimpcemr2j"]
+[gd_scene load_steps=14 format=3 uid="uid://dqttimpcemr2j"]
 
 [ext_resource type="Script" uid="uid://dhe2f6lvpebtr" path="res://game.gd" id="1_80nbo"]
 [ext_resource type="PackedScene" uid="uid://e0r17bb43gto" path="res://mole.tscn" id="2_e2o6t"]
 [ext_resource type="Script" uid="uid://eu8f2f08lxm" path="res://moles/MoleType.gd" id="3_7jktm"]
 [ext_resource type="Resource" uid="uid://c7h1w82albipf" path="res://moles/moleBLUE.tres" id="4_ryrav"]
 [ext_resource type="Resource" uid="uid://dtc1oijkw5td8" path="res://moles/moleRED.tres" id="5_eow3j"]
-[ext_resource type="PackedScene" uid="uid://n7dhtbyb6yd4" path="res://ui/top_bar.tscn" id="6_q7h3p"]
+[ext_resource type="Resource" uid="uid://7rexuaas4ij" path="res://game/gameplay/rulesets/calm_ruleset.tres" id="7_iotsf"]
 [ext_resource type="Resource" path="res://game/gameplay/rulesets/intense_ruleset.tres" id="8_j5wjh"]
 [ext_resource type="PackedScene" uid="uid://cgxv3nd508sfq" path="res://gameOver/gameOver.tscn" id="9_ryrav"]
 [ext_resource type="Script" uid="uid://dxlod3sywwxcd" path="res://game/gameplay/managers/grid_manager.gd" id="10_xn2wq"]
@@ -27,8 +27,7 @@ script = ExtResource("1_80nbo")
 mole_scene = ExtResource("2_e2o6t")
 spawn_area = Rect2(0, 110, 412, 630)
 possible_moles = Array[ExtResource("3_7jktm")]([ExtResource("4_ryrav"), ExtResource("5_eow3j"), ExtResource("13_nw1b8"), ExtResource("14_4v2tq")])
-topbar_path = NodePath("TopBar")
-ruleset = ExtResource("8_j5wjh")
+ruleset = ExtResource("7_iotsf")
 
 [node name="Background" type="ColorRect" parent="."]
 layout_mode = 1
@@ -39,9 +38,6 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 1)
-
-[node name="TopBar" parent="." instance=ExtResource("6_q7h3p")]
-layout_mode = 1
 
 [node name="GridManager" type="Node" parent="."]
 script = ExtResource("10_xn2wq")
