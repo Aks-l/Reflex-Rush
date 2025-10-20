@@ -124,6 +124,8 @@ layout_mode = 2
 texture = ExtResource("1_cmhrf")
 expand_mode = 2
 stretch_mode = 5
+flip_h = true
+flip_v = true
 
 [node name="TextureRect" type="TextureRect" parent="."]
 layout_mode = 1
