@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3 uid="uid://buw7oq2s1sgme"]
 
 [ext_resource type="Script" uid="uid://m752fsfvxeft" path="res://menuScenes/settings_menu/settingsmenu.gd" id="1_636u6"]
-[ext_resource type="PackedScene" uid="uid://dn7b3d4uuhsug" path="res://mainMenu/generic_button.tscn" id="1_cgyj3"]
+[ext_resource type="PackedScene" uid="uid://dn7b3d4uuhsug" path="res://menuScenes/components/generic_button/generic_button.tscn" id="1_cgyj3"]
 [ext_resource type="PackedScene" uid="uid://c8yq7vl2jqw3m" path="res://menuScenes/components/dropdown_menu/dropdown_menu.tscn" id="3_r8k4m"]
 
 [node name="PanelContainer" type="PanelContainer"]

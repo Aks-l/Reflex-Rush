@@ -24,4 +24,4 @@ func _on_retry_pressed() -> void:
 	
 func _on_exit_pressed() -> void:
 	get_tree().paused = false
-	get_tree().change_scene_to_file("res://mainMenu/mainmenu.tscn")
+	get_tree().change_scene_to_file("res://menuScenes/main_menu/mainmenu.tscn")
