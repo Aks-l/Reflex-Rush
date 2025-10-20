@@ -2,6 +2,7 @@ extends Node2D
 
 @export var type: MoleType
 @export var lifetime: float
+@export var min_brightness: float = 0.55 # Lowest brightness so moles remain visible and looks good - yet visual feedback of points.
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var hit: CollisionShape2D = $CollisionShape2D
@@ -17,6 +18,19 @@ var t: Timer
 func _ready():
 	_apply_type()
 	_apply_timer()
+	set_process(true)
+
+func _process(_delta: float) -> void:
+	# Visualize remaining points/time by fading towards black at a speed
+	# determined by the effective lifetime (after modifiers).
+	if not sprite:
+		return
+	# Keep negative-point moles (e.g., blue) static in color
+	if type and type.points < 0:
+		sprite.modulate = Color(1, 1, 1, 1)
+		return
+	if t and lifetime > 0.0:
+		sprite.modulate = _compute_fade_modulate(t.time_left, lifetime, min_brightness)
 
 func _apply_type() -> void:
 	if type:
@@ -52,6 +66,14 @@ func _on_click_mole(_viewport: Node, event: InputEvent, _shape_idx: int) -> void
 			score = float(type.points) * frac
 		pressed.emit(score)
 		queue_free()
+		
+## Returns a grayscale modulate color that linearly fades towards black
+## based on remaining time. Fades at different speeds for different lifetimes.
+static func _compute_fade_modulate(time_left: float, effective_lifetime: float, min_brightness: float = 0.4) -> Color:
+	var denom: float = max(effective_lifetime, 0.0001)
+	var frac: float = clampf(time_left / denom, 0.0, 1.0)
+	var brightness: float = lerp(min_brightness, 1.0, frac)
+	return Color(brightness, brightness, brightness, 1.0)
 		
 func set_size(pixels: float) -> void:
 	if not (sprite and sprite.texture and hit):
