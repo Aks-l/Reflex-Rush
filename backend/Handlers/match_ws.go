@@ -85,7 +85,7 @@ var opponent = struct {
 	m map[int64]int64
 }{m: make(map[int64]int64)}
 
-func registerWaiting(id int64, mode string, c *client) {
+func registerWaiting(id int64,  c *client) {
 	waiting.Lock()
 	// replace any old socket for same player
 	if prev := waiting.m[id]; prev != nil && prev != c {
@@ -192,7 +192,7 @@ func WSMux(db *sql.DB) http.HandlerFunc {
 				}
 
 				// register as waiting and enqueue in DB
-				registerWaiting(in.PlayerID, in.Mode, c)
+				registerWaiting(in.PlayerID, c)
 				isWaiting = true
 				if err := mm.Enqueue(ctx, db, in.PlayerID, in.Mode); err != nil {
 					_ = c.sendJSON(wsOut{Type: "error", Info: "enqueue_failed"})
@@ -201,6 +201,14 @@ func WSMux(db *sql.DB) http.HandlerFunc {
 
 				// try immediate match
 				game, err := mm.GetMatch(ctx, db)
+				switch {
+case err != nil:
+    log.Printf("GetMatch error: %T: %v", err, err)
+case game == nil:
+    log.Print("GetMatch: no match available (nil, nil)")
+default:
+    log.Printf("GetMatch: matched %d vs %d (mode=%s)", game.Player1ID, game.Player2ID, game.Mode)
+}
 				if err != nil {
 					_ = c.sendJSON(wsOut{Type: "error", Info: "match_failed"})
 					return
