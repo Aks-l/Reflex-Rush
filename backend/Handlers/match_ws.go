@@ -17,14 +17,24 @@ import (
 // --------- wire protocol ---------
 
 type wsIn struct {
+	// General fields
 	Type      string  `json:"type"`
 	PlayerID  int64   `json:"player_id,omitempty"`
+	Mode      string  `json:"mode,omitempty"`
+
+	// General multiplayer fields
 	NewScore  float32 `json:"new_score,omitempty"`
+
+	// Versus mode fields
+	Timestamp float64 `json:"timestamp,omitempty"`
+	Coordinate []int   `json:"coordinate,omitempty"`
 }
 
 type wsOut struct {
 	Type       string  `json:"type"`
 	Info       string  `json:"info,omitempty"`
+
+	Mode       string  `json:"mode,omitempty"`
 
 	// match_found
 	GameID     int64   `json:"game_id,omitempty"`
@@ -35,6 +45,10 @@ type wsOut struct {
 	// score_update fanout
 	FromID     int64   `json:"from_id,omitempty"`
 	Score      float32 `json:"score,omitempty"`
+
+	// Versus mode fields
+	Timestamp float64 `json:"timestamp,omitempty"`
+	Coordinate []int   `json:"coordinate,omitempty"`
 }
 
 // --------- connection + registries ---------
