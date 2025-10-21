@@ -1,6 +1,6 @@
-[gd_scene load_steps=3 format=3 uid="uid://bce10mp2xgx32"]
+[gd_scene load_steps=3 format=3 uid="uid://dhp1s1m688jo4"]
 
-[ext_resource type="Script" uid="uid://7lrw1am176pi" path="res://server/connectmm.gd" id="1_c31cy"]
+[ext_resource type="Script" uid="uid://dikby40h1c12l" path="res://server/multiplayer.gd" id="1_svhql"]
 [ext_resource type="PackedScene" uid="uid://bq8vx3h4m5n2p" path="res://menuScenes/components/menu_background/menu_background.tscn" id="2_sxnb7"]
 
 [node name="Multiplayer" type="Control"]
@@ -10,17 +10,37 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_c31cy")
+script = ExtResource("1_svhql")
 
 [node name="MenuBackground" parent="." instance=ExtResource("2_sxnb7")]
+visible = false
+layout_mode = 0
+anchors_preset = 0
+anchor_right = 0.0
+anchor_bottom = 0.0
+grow_horizontal = 1
+grow_vertical = 1
 
-[node name="Status" type="Label" parent="."]
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+
+[node name="Casual" type="Button" parent="VBoxContainer"]
 unique_name_in_owner = true
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 23.0
+layout_mode = 2
+text = "Casual"
 
-[node name="QuickPlay" type="Button" parent="."]
-layout_mode = 0
-offset_right = 8.0
-offset_bottom = 8.0
+[node name="Ranked" type="Button" parent="VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Ranked"
+
+[node name="Back" type="Button" parent="VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Back"
