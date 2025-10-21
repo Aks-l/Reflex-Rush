@@ -1,4 +1,4 @@
-extends Control
+extends CanvasLayer
 
 @onready var container: HBoxContainer = $EmoteContainer
 @export var emotes: Array[Emote]

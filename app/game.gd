@@ -36,7 +36,7 @@ const LIFETIME_EFFECT_STRENGTH := 0.4 # Lifetime scaling blend for performance/o
 @onready var mole_spawner: MoleSpawner = $MoleSpawner
 @onready var EmoteButton: Button = $EmoteButton
 @onready var EmoteSelector = $EmoteSelector
-@onready var ResvEmote = $ResvEmote
+@onready var ResvEmote = $CanvasLayer/ResvEmote
 
 var _score_mgr: ScoreManager
 var _rng := RandomNumberGenerator.new()
