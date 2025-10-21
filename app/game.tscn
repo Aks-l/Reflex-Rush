@@ -41,9 +41,6 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
-[node name="TopBar" parent="." instance=ExtResource("6_q7h3p")]
-layout_mode = 1
-
 [node name="GridManager" type="Node" parent="."]
 script = ExtResource("10_xn2wq")
 

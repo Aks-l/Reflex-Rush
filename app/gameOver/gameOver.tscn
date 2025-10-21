@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3 uid="uid://cgxv3nd508sfq"]
 
 [ext_resource type="Script" uid="uid://daquba6cne2nk" path="res://gameOver/game_over.gd" id="1_in1ra"]
-[ext_resource type="PackedScene" uid="uid://dn7b3d4uuhsug" path="res://mainMenu/generic_button.tscn" id="2_2ihr8"]
+[ext_resource type="PackedScene" uid="uid://dn7b3d4uuhsug" path="res://menuScenes/components/generic_button/generic_button.tscn" id="2_2ihr8"]
 
 [node name="GameOver" type="Control"]
 layout_mode = 3

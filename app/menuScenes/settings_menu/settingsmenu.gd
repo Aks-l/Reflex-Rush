@@ -168,4 +168,4 @@ func _on_close_pressed() -> void:
 ##Return to mainmenu
 func _change_to_main_menu() -> void:
 	s.save_settings()
-	get_tree().change_scene_to_file("res://mainMenu/mainmenu.tscn")
+	get_tree().change_scene_to_file("res://menuScenes/main_menu/mainmenu.tscn")

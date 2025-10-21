@@ -1,10 +1,23 @@
-[gd_scene load_steps=4 format=3 uid="uid://buw7oq2s1sgme"]
+[gd_scene load_steps=5 format=3 uid="uid://buw7oq2s1sgme"]
 
 [ext_resource type="Script" uid="uid://m752fsfvxeft" path="res://menuScenes/settings_menu/settingsmenu.gd" id="1_636u6"]
-[ext_resource type="PackedScene" uid="uid://dn7b3d4uuhsug" path="res://mainMenu/generic_button.tscn" id="1_cgyj3"]
+[ext_resource type="PackedScene" uid="uid://dn7b3d4uuhsug" path="res://menuScenes/components/generic_button/generic_button.tscn" id="1_cgyj3"]
 [ext_resource type="PackedScene" uid="uid://c8yq7vl2jqw3m" path="res://menuScenes/components/dropdown_menu/dropdown_menu.tscn" id="3_r8k4m"]
+[ext_resource type="PackedScene" uid="uid://bq8vx3h4m5n2p" path="res://menuScenes/components/menu_background/menu_background.tscn" id="4_flbjb"]
 
-[node name="PanelContainer" type="PanelContainer"]
+[node name="Control" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MenuBackground" parent="." instance=ExtResource("4_flbjb")]
+layout_mode = 1
+
+[node name="PanelContainer" type="PanelContainer" parent="."]
+layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -18,7 +31,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_636u6")
 
-[node name="SettingsMenu" type="MarginContainer" parent="."]
+[node name="SettingsMenu" type="MarginContainer" parent="PanelContainer"]
 custom_minimum_size = Vector2(290, 0)
 layout_mode = 2
 focus_mode = 2
@@ -27,75 +40,75 @@ theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 10
 
-[node name="VBoxContainer" type="VBoxContainer" parent="SettingsMenu"]
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer/SettingsMenu"]
 layout_mode = 2
 theme_override_constants/separation = 29
 
-[node name="Label" type="Label" parent="SettingsMenu/VBoxContainer"]
+[node name="Label" type="Label" parent="PanelContainer/SettingsMenu/VBoxContainer"]
 layout_mode = 2
 text = "Audio"
 horizontal_alignment = 1
 
-[node name="MasterRow" type="HBoxContainer" parent="SettingsMenu/VBoxContainer"]
+[node name="MasterRow" type="HBoxContainer" parent="PanelContainer/SettingsMenu/VBoxContainer"]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="SettingsMenu/VBoxContainer/MasterRow"]
+[node name="Label" type="Label" parent="PanelContainer/SettingsMenu/VBoxContainer/MasterRow"]
 custom_minimum_size = Vector2(60, 0)
 layout_mode = 2
 text = "Master"
 
-[node name="MasterSlider" type="HSlider" parent="SettingsMenu/VBoxContainer/MasterRow"]
+[node name="MasterSlider" type="HSlider" parent="PanelContainer/SettingsMenu/VBoxContainer/MasterRow"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 
-[node name="MusicRow" type="HBoxContainer" parent="SettingsMenu/VBoxContainer"]
+[node name="MusicRow" type="HBoxContainer" parent="PanelContainer/SettingsMenu/VBoxContainer"]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="SettingsMenu/VBoxContainer/MusicRow"]
+[node name="Label" type="Label" parent="PanelContainer/SettingsMenu/VBoxContainer/MusicRow"]
 custom_minimum_size = Vector2(60, 0)
 layout_mode = 2
 text = "Music"
 
-[node name="MusicSlider" type="HSlider" parent="SettingsMenu/VBoxContainer/MusicRow"]
+[node name="MusicSlider" type="HSlider" parent="PanelContainer/SettingsMenu/VBoxContainer/MusicRow"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="SFXRow" type="HBoxContainer" parent="SettingsMenu/VBoxContainer"]
+[node name="SFXRow" type="HBoxContainer" parent="PanelContainer/SettingsMenu/VBoxContainer"]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="SettingsMenu/VBoxContainer/SFXRow"]
+[node name="Label" type="Label" parent="PanelContainer/SettingsMenu/VBoxContainer/SFXRow"]
 custom_minimum_size = Vector2(60, 0)
 layout_mode = 2
 text = "SFX"
 
-[node name="SFXSlider" type="HSlider" parent="SettingsMenu/VBoxContainer/SFXRow"]
+[node name="SFXSlider" type="HSlider" parent="PanelContainer/SettingsMenu/VBoxContainer/SFXRow"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="HSeparator" type="HSeparator" parent="SettingsMenu/VBoxContainer"]
+[node name="HSeparator" type="HSeparator" parent="PanelContainer/SettingsMenu/VBoxContainer"]
 layout_mode = 2
 
-[node name="Interface" type="Label" parent="SettingsMenu/VBoxContainer"]
+[node name="Interface" type="Label" parent="PanelContainer/SettingsMenu/VBoxContainer"]
 layout_mode = 2
 text = "Interface"
 horizontal_alignment = 1
 
-[node name="StyleRow" type="HBoxContainer" parent="SettingsMenu/VBoxContainer"]
+[node name="StyleRow" type="HBoxContainer" parent="PanelContainer/SettingsMenu/VBoxContainer"]
 layout_mode = 2
 
-[node name="StyleButton" parent="SettingsMenu/VBoxContainer/StyleRow" instance=ExtResource("1_cgyj3")]
+[node name="StyleButton" parent="PanelContainer/SettingsMenu/VBoxContainer/StyleRow" instance=ExtResource("1_cgyj3")]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Style"
 
-[node name="CBRow" type="HBoxContainer" parent="SettingsMenu/VBoxContainer"]
+[node name="CBRow" type="HBoxContainer" parent="PanelContainer/SettingsMenu/VBoxContainer"]
 layout_mode = 2
 
-[node name="CBDropdown" parent="SettingsMenu/VBoxContainer/CBRow" instance=ExtResource("3_r8k4m")]
+[node name="CBDropdown" parent="PanelContainer/SettingsMenu/VBoxContainer/CBRow" instance=ExtResource("3_r8k4m")]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -104,33 +117,33 @@ options = Array[String](["None", "Protanopia (Red-Green)", "Deuteranopia (Red-Gr
 dropdown_button_path = NodePath("CBButton")
 dropdown_font_size = 20
 
-[node name="CBButton" parent="SettingsMenu/VBoxContainer/CBRow/CBDropdown" instance=ExtResource("1_cgyj3")]
+[node name="CBButton" parent="PanelContainer/SettingsMenu/VBoxContainer/CBRow/CBDropdown" instance=ExtResource("1_cgyj3")]
 unique_name_in_owner = true
 layout_mode = 2
 anchors_preset = 0
 text = "Color Correction ▼"
 
-[node name="HapticsCheck" type="CheckBox" parent="SettingsMenu/VBoxContainer"]
+[node name="HapticsCheck" type="CheckBox" parent="PanelContainer/SettingsMenu/VBoxContainer"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Haptic feedback"
 
-[node name="HSeparator2" type="HSeparator" parent="SettingsMenu/VBoxContainer"]
+[node name="HSeparator2" type="HSeparator" parent="PanelContainer/SettingsMenu/VBoxContainer"]
 layout_mode = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="SettingsMenu/VBoxContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/SettingsMenu/VBoxContainer"]
 layout_mode = 2
 
-[node name="ResetButton" parent="SettingsMenu/VBoxContainer/HBoxContainer" instance=ExtResource("1_cgyj3")]
+[node name="ResetButton" parent="PanelContainer/SettingsMenu/VBoxContainer/HBoxContainer" instance=ExtResource("1_cgyj3")]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Reset
 "
 
-[node name="HBoxContainer2" type="HBoxContainer" parent="SettingsMenu/VBoxContainer"]
+[node name="HBoxContainer2" type="HBoxContainer" parent="PanelContainer/SettingsMenu/VBoxContainer"]
 layout_mode = 2
 
-[node name="CloseButton" parent="SettingsMenu/VBoxContainer/HBoxContainer2" instance=ExtResource("1_cgyj3")]
+[node name="CloseButton" parent="PanelContainer/SettingsMenu/VBoxContainer/HBoxContainer2" instance=ExtResource("1_cgyj3")]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Back"
