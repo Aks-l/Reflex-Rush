@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3 uid="uid://dn7b3d4uuhsug"]
 
-[ext_resource type="Script" uid="uid://d0uru12qvo2ga" path="res://mainMenu/generic_button.gd" id="1_63ny5"]
+[ext_resource type="Script" uid="uid://d0uru12qvo2ga" path="res://menuScenes/components/generic_button/generic_button.gd" id="1_63ny5"]
 [ext_resource type="Theme" uid="uid://b8llt17ymeiar" path="res://themes/menuTheme.tres" id="1_kna63"]
 
 [node name="GenericButton" type="Button"]
