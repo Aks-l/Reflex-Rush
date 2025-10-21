@@ -85,7 +85,7 @@ var opponent = struct {
 	m map[int64]int64
 }{m: make(map[int64]int64)}
 
-func registerWaiting(id int64, c *client) {
+func registerWaiting(id int64, mode string, c *client) {
 	waiting.Lock()
 	// replace any old socket for same player
 	if prev := waiting.m[id]; prev != nil && prev != c {
@@ -95,6 +95,7 @@ func registerWaiting(id int64, c *client) {
 	waiting.Unlock()
 	log.Printf("wait: +%d", id)
 }
+
 func unregisterWaiting(id int64, c *client) {
 	waiting.Lock()
 	if waiting.m[id] == c {
@@ -184,10 +185,16 @@ func WSMux(db *sql.DB) http.HandlerFunc {
 				}
 				thisPlayer = in.PlayerID
 
+				// require existing game mode
+				if in.Mode != "versus" && in.Mode != "casual" {
+					_ = c.sendJSON(wsOut{Type: "error", Info: "invalid_mode"})
+					continue
+				}
+
 				// register as waiting and enqueue in DB
-				registerWaiting(in.PlayerID, c)
+				registerWaiting(in.PlayerID, in.Mode, c)
 				isWaiting = true
-				if err := mm.Enqueue(ctx, db, in.PlayerID); err != nil {
+				if err := mm.Enqueue(ctx, db, in.PlayerID, in.Mode); err != nil {
 					_ = c.sendJSON(wsOut{Type: "error", Info: "enqueue_failed"})
 					return
 				}
