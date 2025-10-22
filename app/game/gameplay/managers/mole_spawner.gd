@@ -67,3 +67,24 @@ func _assign_mole(mole: Node2D) -> bool:
 		mole.lifetime = mole_type.lifetime*mult
 
 	return true
+
+## Spawn mole with non-random values
+func spawn_mole_at(pos: Vector2, size: float, mole_type: MoleType, on_pressed: Callable, on_missed: Callable) -> Node2D:
+	var mole := mole_scene.instantiate()
+
+	mole.position = pos
+	mole.occupying = pos
+	mole.type = mole_type
+
+	_game_node.add_child(mole)
+	mole.set_size(size)
+	mole.add_to_group("spawned_moles")
+
+	mole.pressed.connect(on_pressed)
+	mole.missed.connect(on_missed)
+
+	mole.connect("tree_exited", func():
+		_grid_mgr.free_location(pos)
+	)
+
+	return mole

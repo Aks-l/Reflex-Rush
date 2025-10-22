@@ -81,6 +81,7 @@ func _on_ws_msg(msg):
 			MC.seed = int(msg.get("seed", 0))
 			MC.server_ip = str(msg.get("server_ip", "localhost"))
 			MC.server_port = int(msg.get("server_port", 3456))
+			MC.mode = msg.get("mode", null)
 
 			status.text = "Match found! Joining server…"
 			_connect_to_game_server()

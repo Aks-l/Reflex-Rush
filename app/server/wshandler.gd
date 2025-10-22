@@ -62,6 +62,9 @@ static func send_click(ws:WebSocketPeer, player_id: int, timestamp: float, coord
 		"timestamp": timestamp,
 		"coordinate": coordinate
 	}
+	var payload = JSON.stringify(req)
+	ws.send_text(payload)
+	print("WS -> ", payload)
 
 static func recieve_messages(ws:WebSocketPeer) -> Dictionary:
 	while ws.get_available_packet_count() > 0:

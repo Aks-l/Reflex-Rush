@@ -14,6 +14,9 @@ const LIFETIME_EFFECT_STRENGTH := 0.4 # Lifetime scaling blend for performance/o
  # Assign to the TopBar node in the scene (instanced from res://ui/top_bar.tscn)
 @export var base_spawn_wait_time: float = 1.2
 @export var is_multiplayer: bool = false  ##If multiplayeer mode, affects pause menu behaviour
+@export var game_mode: String = MatchContext.mode
+@export var _is_versus = false
+var _game_total_time: int
 
 ##Seeded gameplay configuration
 @export_group("Seeded Gameplay")
@@ -42,6 +45,7 @@ var _actual_seed: int = 0
 var mole_size: float
 var _pause_menu: BasePauseMenu = null
 var topbar
+var _vs: VersusHandler
 
 func _set_seed(_seed:int):
 	_rng.seed = _seed
@@ -49,6 +53,9 @@ func _set_seed(_seed:int):
 func _ready():
 	if is_multiplayer:
 		topbar = MultiplayerPlayerTopBar
+		if MatchContext.mode == "versus":
+			versus_game(MatchContext.seed)
+			return
 	else:
 		topbar = SinglePlayerTopBar
 	topbar = topbar.instantiate() as BaseTopBar
@@ -88,10 +95,6 @@ func _ready():
 	mole_spawner.mole_scene = mole_scene
 	mole_spawner.possible_moles = possible_moles
 	mole_spawner.initialize(_rng, _score_mgr, grid_manager, self)
-
-	topbar.set_score(_score_mgr.score)
-	topbar.set_streak(_score_mgr.streak)
-	topbar.set_time_left(timer.time_left if timer else 0.0)
 
 	#Connecting pause menu
 	if topbar is TopBar:
@@ -147,6 +150,9 @@ func _process(_delta: float) -> void:
 			if resp:
 				if resp.type == "score_update":
 					topbar.set_opp_score(resp.score)
+	if _vs and _vs.is_active() and timer:
+		var elapsed := (_game_total_time - timer.time_left)
+		_vs.play_until(elapsed)
 
 
 	var new_grid = spawn_controller.check_grid_expansion(grid_manager.get_grid_dimensions())
@@ -281,3 +287,74 @@ func _create_pause_menu() -> void:
 func _on_pause_menu_closed() -> void:
 	_pause_menu.queue_free()
 	_pause_menu = null
+
+func versus_game(seed: int) -> void:
+	
+	topbar = MultiplayerPlayerTopBar.instantiate() as BaseTopBar
+	add_child(topbar)
+	if topbar is TopBar:
+		(topbar as TopBar).pause_button_pressed.connect(_on_pause_button_pressed)
+		
+		
+	_actual_seed = seed
+	_rng.seed = seed
+
+
+	_score_mgr = ScoreManager.new()
+	grid_manager.spawn_area = spawn_area
+	grid_manager.initialize(ruleset.initial_grid_x if ruleset else 3, ruleset.initial_grid_y if ruleset else 3, _rng)
+	grid_manager.grid_expanded.connect(_on_grid_expanded)
+
+	mole_spawner.mole_scene = mole_scene
+	mole_spawner.possible_moles = possible_moles
+	mole_spawner.initialize(_rng, _score_mgr, grid_manager, self)
+
+	mole_size = grid_manager.get_mole_size()
+
+	if timer:
+		timer.start()
+		_game_total_time = timer.wait_time
+	else:
+		_game_total_time = 60.0
+
+	## Stop automatic spawning from regular game
+	if is_instance_valid(spawn_timer):
+		spawn_timer.stop()
+	
+	## Disconnect from regular spawner script
+	if spawn_controller and spawn_controller.is_connected("should_spawn_mole", Callable(self, "_on_should_spawn_mole")):
+		spawn_controller.should_spawn_mole.disconnect(_on_should_spawn_mole)
+
+	# create and configure the handler
+	_vs = VersusHandler.new()
+	# optional: tweak config from the scene inspector if you add the handler as a child node instead
+	_vs.spawn_interval = base_spawn_wait_time  # or any value you like
+	_vs.spawn_jitter = 0.0
+	add_child(_vs)
+
+	# forward press/miss to your existing score logic
+	var press_cb := Callable(self, "_vs_on_press")
+	var miss_cb := Callable(self, "_vs_on_miss")
+
+	_vs.initialize(
+		100,
+		_game_total_time,
+		grid_manager,
+		mole_spawner,
+		mole_size,
+		possible_moles,
+		press_cb,
+		miss_cb
+	)
+
+func _vs_on_press(points: float, pos: Vector2) -> void:
+	_score_mgr.on_press(points)
+	_update_score_hud()
+	topbar.set_streak(_score_mgr.streak)
+	if MatchContext.ws:
+		WSHandlers.send_click(MatchContext.ws, MatchContext.player_id, Time.get_unix_time_from_system(), pos)
+		WSHandlers.send_score(MatchContext.ws, MatchContext.player_id, _score_mgr.score)
+
+func _vs_on_miss(mt: MoleType) -> void:
+	_score_mgr.on_miss(mt)
+	topbar.set_streak(_score_mgr.streak)

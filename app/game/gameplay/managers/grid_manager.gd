@@ -61,7 +61,7 @@ func _calculate_grid_positions(gx: int, gy: int) -> Array[Vector2]:
 			i += 1
 	
 	return points
-
+	
 
 ##Pick and return a free location from spawn locations
 func pick_free_location() -> Variant:
