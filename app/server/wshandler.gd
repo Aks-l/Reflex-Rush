@@ -60,8 +60,9 @@ static func send_click(ws:WebSocketPeer, player_id: int, timestamp: float, coord
 		"type": "send_click",
 		"player_id": player_id,
 		"timestamp": timestamp,
-		"coordinate": coordinate
-	}
+		"coordx": coordinate.x,
+		"coordy": coordinate.y
+		}
 	var payload = JSON.stringify(req)
 	ws.send_text(payload)
 	print("WS -> ", payload)

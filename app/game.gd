@@ -17,6 +17,7 @@ const LIFETIME_EFFECT_STRENGTH := 0.4 # Lifetime scaling blend for performance/o
 @export var game_mode: String = MatchContext.mode
 @export var _is_versus = false
 var _game_total_time: int
+var _vs: VersusHandler
 
 ##Seeded gameplay configuration
 @export_group("Seeded Gameplay")
@@ -45,7 +46,7 @@ var _actual_seed: int = 0
 var mole_size: float
 var _pause_menu: BasePauseMenu = null
 var topbar
-var _vs: VersusHandler
+
 
 func _set_seed(_seed:int):
 	_rng.seed = _seed
@@ -148,8 +149,12 @@ func _process(_delta: float) -> void:
 		if st == WebSocketPeer.STATE_OPEN or st == WebSocketPeer.STATE_CLOSING:
 			var resp = WSHandlers.recieve_messages(ws)
 			if resp:
+				# Update top bar with opponent's score (multiplayer)
 				if resp.type == "score_update":
 					topbar.set_opp_score(resp.score)
+				# Remove mole opponent clicked (versus mode)
+				if resp.type == "receive_click":
+					_vs.recieve_opponent_click(resp.coordx, resp.coordy, resp.timestamp)
 	if _vs and _vs.is_active() and timer:
 		var elapsed := (_game_total_time - timer.time_left)
 		_vs.play_until(elapsed)
@@ -352,7 +357,7 @@ func _vs_on_press(points: float, pos: Vector2) -> void:
 	_update_score_hud()
 	topbar.set_streak(_score_mgr.streak)
 	if MatchContext.ws:
-		WSHandlers.send_click(MatchContext.ws, MatchContext.player_id, Time.get_unix_time_from_system(), pos)
+		WSHandlers.send_click(MatchContext.ws, MatchContext.player_id, _game_total_time - timer.time_left, pos)
 		WSHandlers.send_score(MatchContext.ws, MatchContext.player_id, _score_mgr.score)
 
 func _vs_on_miss(mt: MoleType) -> void:

@@ -3,7 +3,7 @@ class_name VersusHandler
 
 # Config (ruleset-agnostic)
 @export var spawn_interval: float = 1.2
-@export var spawn_jitter: float = 0.0   # deterministic ± seconds
+@export var spawn_jitter: float = 0.0  
 
 # External references (set in initialize)
 var _grid: GridManager
@@ -199,3 +199,25 @@ func _mark_miss(idx: int, mt: MoleType) -> void:
 func _advance_head() -> void:
 	while _head < _events.size() and _events[_head].resolved:
 		_head += 1
+
+# Public: resolve an opponent click at a grid position.
+# elapsed = round elapsed seconds (use your game timer to compute)
+func recieve_opponent_click(posx: int, posy:int, elapsed: float) -> void:
+	var pos = Vector2(posx, posy)
+	if not _active:
+		return
+
+	_free_mole_at(pos)
+
+	_advance_head()
+
+
+## Remove local mole at the recieved position
+func _free_mole_at(pos: Vector2) -> void:
+	var nodes := get_tree().get_nodes_in_group("spawned_moles")
+	for m in nodes:
+		if not is_instance_valid(m):
+			continue
+		if m.position == pos:
+			m.queue_free()
+			return

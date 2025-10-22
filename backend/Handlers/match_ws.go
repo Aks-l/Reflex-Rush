@@ -27,7 +27,8 @@ type wsIn struct {
 
 	// Versus mode fields
 	Timestamp float64 `json:"timestamp,omitempty"`
-	Coordinate []int   `json:"coordinate,omitempty"`
+	CoordX    float64     `json:"coordx,omitempty"`
+	CoordY    float64     `json:"coordy,omitempty"`
 }
 
 type wsOut struct {
@@ -48,7 +49,8 @@ type wsOut struct {
 
 	// Versus mode fields
 	Timestamp float64 `json:"timestamp,omitempty"`
-	Coordinate []int   `json:"coordinate,omitempty"`
+	CoordX    float64     `json:"coordx,omitempty"`
+	CoordY    float64     `json:"coordy,omitempty"`
 }
 
 // --------- connection + registries ---------
@@ -202,13 +204,13 @@ func WSMux(db *sql.DB) http.HandlerFunc {
 				// try immediate match
 				game, err := mm.GetMatch(ctx, db)
 				switch {
-case err != nil:
-    log.Printf("GetMatch error: %T: %v", err, err)
-case game == nil:
-    log.Print("GetMatch: no match available (nil, nil)")
-default:
-    log.Printf("GetMatch: matched %d vs %d (mode=%s)", game.Player1ID, game.Player2ID, game.Mode)
-}
+					case err != nil:
+					    log.Printf("GetMatch error: %T: %v", err, err)
+					case game == nil:
+					    log.Print("GetMatch: no match available (nil, nil)")
+					default:
+					    log.Printf("GetMatch: matched %d vs %d (mode=%s)", game.Player1ID, game.Player2ID, game.Mode)
+					}
 				if err != nil {
 					_ = c.sendJSON(wsOut{Type: "error", Info: "match_failed"})
 					return
@@ -248,6 +250,35 @@ default:
 				}
 				// (optional) persist score in DB here if you have a table:
 				// _ = mm.UpdateScore(ctx, db, thisPlayer, in.NewScore)
+			
+			// Versus mode: relay gameplay data
+			case "send_click":
+
+				// must already be in-game to relay
+				if thisPlayer == 0 {
+					_ = c.sendJSON(wsOut{Type: "error", Info: "not_identified"})
+					continue
+				}
+				// lookup opponent
+				opponent.Lock()
+				oppID, ok := opponent.m[thisPlayer]
+				opponent.Unlock()
+				if !ok || oppID == 0 {
+					_ = c.sendJSON(wsOut{Type: "error", Info: "not_in_match"})
+					continue
+				}
+				// send to opponent if connected
+				ingame.Lock()
+				oppConn := ingame.m[oppID]
+				ingame.Unlock()
+				if oppConn != nil {
+					_ = oppConn.sendJSON(wsOut{
+						Type:       "receive_click",
+						Timestamp:  in.Timestamp,
+						CoordX:    in.CoordX,
+						CoordY:    in.CoordY,
+					})
+				}
 
 			default:
 				_ = c.sendJSON(wsOut{Type: "error", Info: "unknown_type"})
@@ -263,7 +294,7 @@ default:
 				}
 			}
 		}
-	}
+	} 	
 }
 
 // notifyBoth now also moves both connections into in-game maps.
@@ -275,6 +306,7 @@ func notifyBoth(g *mm.Game) {
 
 	msg := wsOut{
 		Type:      "match_found",
+		Mode: 	   g.Mode,
 		GameID:    g.ID,
 		Player1ID: g.Player1ID,
 		Player2ID: g.Player2ID,
