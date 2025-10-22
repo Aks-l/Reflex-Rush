@@ -61,8 +61,7 @@ SELECT u1.username, u2.username
 FROM users u1
 CROSS JOIN users u2
 WHERE (u1.username = 'alice' AND u2.username = 'charlie')
-   OR (u1.username = 'charlie' AND u2.username = 'alice')
-ON CONFLICT DO NOTHING;
+   OR (u1.username = 'charlie' AND u2.username = 'alice');
 
 
 INSERT INTO scores (username, mode, value) VALUES

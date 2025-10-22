@@ -24,7 +24,6 @@ func ScoreHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		switch r.Method {
 		case http.MethodPost:
-			print("post")
 			createScore(db)(w, r)
 		case http.MethodGet:
 			idStr := r.PathValue("id")

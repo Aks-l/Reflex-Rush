@@ -15,7 +15,7 @@ import (
 type LeaderboardParams struct {
 	Mode     string
 	Period   string
-	Cursor   sql.NullFloat64
+	Cursor   sql.NullInt64
 	Username string
 	Limit    int
 }
@@ -71,21 +71,21 @@ func LeaderboardHandler(db *sql.DB) http.HandlerFunc {
 // It reads "mode", "period", "cursor", and optional "limit" from the request URL query.
 // Returns a LeaderboardParams struct if valid, or an error if any required parameter is missing or invalid.
 func parseLeaderboardParams(r *http.Request) (*LeaderboardParams, error) {
-	period := r.PathValue("period")
+	table := r.PathValue("period")
 	mode := r.URL.Query().Get("mode")
 	username := r.URL.Query().Get("username")
 	cursorStr := r.URL.Query().Get("cursor")
-	var cursorVal sql.NullFloat64
+	var cursorVal sql.NullInt64
 
 	if cursorStr != "" {
-		if c, err := strconv.ParseFloat(cursorStr, 64); err == nil {
-			cursorVal = sql.NullFloat64{Float64: c, Valid: true}
+		if c, err := strconv.ParseInt(cursorStr, 0, 64); err == nil {
+			cursorVal = sql.NullInt64{Int64: c, Valid: true}
 		} else {
 			return nil, fmt.Errorf("invalid cursor")
 		}
 	} else {
 		// no cursor provided, treat as NULL
-		cursorVal = sql.NullFloat64{Valid: false}
+		cursorVal = sql.NullInt64{Valid: false}
 	}
 
 	limit := 20 // incase limit is not set
@@ -99,7 +99,7 @@ func parseLeaderboardParams(r *http.Request) (*LeaderboardParams, error) {
 		limit = 100
 	}
 
-	if period != "friends" {
+	if table != "friends" {
 		validModes := map[string]bool{"singleplayer": true, "multiplayer": true}
 
 		if !validModes[mode] {
@@ -107,14 +107,14 @@ func parseLeaderboardParams(r *http.Request) (*LeaderboardParams, error) {
 		}
 
 	}
-	validPeriods := map[string]string{
+	validTables := map[string]string{
 		"dailyscores":   "dailyscores",
 		"monthlyscores": "monthlyscores",
 		"yearlyscores":  "yearlyscores",
 		"friends":       "friends",
 	}
 
-	table, ok := validPeriods[period]
+	table, ok := validTables[table]
 	if !ok {
 		return nil, fmt.Errorf("invalid period")
 	}
@@ -166,8 +166,9 @@ func buildLeaderboardQuery(joinType string) (string, error) {
 //   - mode: the game mode to filter by (e.g., "singleplayer" or "multiplayer").
 //   - limit: the maximum number of leaderboard entries to return.
 //   - cursor: an optional sql.NullInt64 representing the score cursor for pagination.
-//             If Valid is false, the cursor is ignored; otherwise, only scores less than the cursor are returned.
-//	 - username: the username of the player whose friends' leaderboard is to be retrieved (used when tabletype is "friends").
+//     If Valid is false, the cursor is ignored; otherwise, only scores less than the cursor are returned.
+//   - username: the username of the player whose friends' leaderboard is to be retrieved (used when tabletype is "friends").
+//
 // Behavior:
 //   - Builds a SQL query joining the scores table with the period-specific table.
 //   - Filters entries by mode and optionally by cursor.
@@ -178,8 +179,7 @@ func buildLeaderboardQuery(joinType string) (string, error) {
 // Returns:
 //   - A slice of models.LeaderboardEntry representing the leaderboard entries.
 //   - An error if the query or row scanning fails.
-
-func getLeaderboard(db *sql.DB, tabletype string, mode string, limit int, cursor sql.NullFloat64, username string) ([]models.LeaderboardEntry, error) {
+func getLeaderboard(db *sql.DB, tabletype string, mode string, limit int, cursor sql.NullInt64, username string) ([]models.LeaderboardEntry, error) {
 	var query string
 	var err error
 	var rows *sql.Rows
