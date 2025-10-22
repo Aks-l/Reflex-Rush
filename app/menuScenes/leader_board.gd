@@ -28,7 +28,7 @@ signal query_done
 var entry_scene: PackedScene = preload("res://menuScenes/leader_board_entry.tscn")
 
 const LEADBOARDFILEPATH: String = "user://leaderboard.ndjson"
-const MAIN_MENU_SCENE: String = "res://mainMenu/mainmenu.tscn"
+const MAIN_MENU_SCENE: String = "res://menuScenes/main_menu/mainmenu.tscn"
 
 @export var return_button_path: NodePath = NodePath("")
 @onready var return_button: Button = get_node_or_null(return_button_path) as Button
