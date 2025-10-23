@@ -1,6 +1,7 @@
 extends Control
 
 const ScoreManager = preload("res://utils/ScoreManager.gd")
+const APIPATH = "http://localhost:8080/scores/"
 const SingleplayerPauseMenu = preload("res://ui/pause_menu/singleplayer_pause_menu.tscn")
 const MultiplayerPauseMenu = preload("res://ui/pause_menu/multiplayer_pause_menu.tscn")
 const SinglePlayerTopBar = preload("res://ui/top_bar.tscn")
@@ -22,6 +23,8 @@ const GameManager = preload("res://game/gameplay/managers/game_manager.gd")
 @export var enable_seeded_gameplay: bool = false
 ##Seed value, 0 to use timestamp
 @export var game_seed: int = 0
+
+@onready var http_node := $restapi
 
 ##Ruleset configuration
 @export_group("Gameplay Ruleset")
@@ -169,6 +172,9 @@ func _on_gametimer_timeout() -> void:
 			m.queue_free()
 	game_over_ui.call("show_game_over", _score_mgr.score)
 	local_save_game(_score_mgr.score)
+	# TODO: hardcoded
+	
+	send_to_leaderboard()
 	
 	MatchContext.ws = WSHandlers.close_connection(MatchContext.ws)
 
@@ -264,7 +270,19 @@ func local_save_game(score: float, name: String = "guest") -> void:
 	f.flush()
 	f.close()
 
+func send_to_leaderboard():
+	#TODO: fix username and mode
+	var body = {
+		"username" : "alice",	 
+		"mode": "multiplayer",
+		"value": _score_mgr.score
+	}
+	http_node.payload_request(APIPATH,body,HTTPClient.METHOD_POST)
 
+
+func _on_restapi_request_done(data: Variant) -> void:
+	print(data)
+	#TODO: handle putting something more here ?
 ##Creates pause menu if none exists, then shows it
 func _on_pause_button_pressed() -> void:
 	if _pause_menu == null:

@@ -8,6 +8,14 @@ CREATE TABLE IF NOT EXISTS users (
     created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+CREATE TABLE IF NOT EXISTS friends (
+    username     TEXT NOT NULL REFERENCES users(username) ON DELETE CASCADE,
+    friendname   TEXT NOT NULL REFERENCES users(username) ON DELETE CASCADE,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (username, friendname)
+);
+
+
 CREATE TABLE IF NOT EXISTS login_details (
     username        TEXT PRIMARY KEY REFERENCES users(username) ON DELETE CASCADE,
     password_hash   TEXT NOT NULL, -- store Argon2id/BCrypt hash, never plaintext
@@ -22,7 +30,7 @@ CREATE TABLE IF NOT EXISTS scores (
     id          BIGSERIAL PRIMARY KEY,
     username    TEXT NOT NULL REFERENCES users(username) ON DELETE CASCADE,
     mode        TEXT NOT NULL DEFAULT 'singleplayer',
-    value       INTEGER NOT NULL CHECK (value >= 0),
+    value       REAL NOT NULL CHECK (value >= 0),
     recorded_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -48,12 +56,21 @@ INSERT INTO users (email, username, display_name, country_code) VALUES
 ('bob@example.com', 'bob', 'Bob555', 'NO'),
 ('charlie@example.com', 'charlie', 'Charlie_123', 'US');
 
+INSERT INTO friends (username, friendname)
+SELECT u1.username, u2.username
+FROM users u1
+CROSS JOIN users u2
+WHERE (u1.username = 'alice' AND u2.username = 'charlie')
+   OR (u1.username = 'charlie' AND u2.username = 'alice');
+
+
 INSERT INTO scores (username, mode, value) VALUES
-('alice', 'singleplayer', 1500),
-('alice', 'multiplayer', 1200),
-('bob', 'singleplayer', 1800),
-('bob', 'multiplayer', 1600),
-('charlie', 'multiplayer', 1400);
+('alice', 'singleplayer', 1500.60),
+('alice', 'multiplayer', 1200.50),
+('bob', 'singleplayer', 1800.60),
+('bob', 'multiplayer', 1600.50),
+('charlie', 'multiplayer', 1400.50),
+('charlie', 'singleplayer', 1500.60);
 
 
 -- MATCHMAKING
