@@ -9,6 +9,8 @@ const LIFETIME_EFFECT_STRENGTH := 0.4
 @export var mole_scene: PackedScene
 ##Possible mole types to spawn
 @export var possible_moles: Array[MoleType]
+##Maximum simultaneous moles allowed (0 = no cap)
+@export var max_simultaneous_moles: int = 0
 
 var _rng: RandomNumberGenerator
 var _score_mgr: RefCounted
@@ -24,6 +26,12 @@ func initialize(rng: RandomNumberGenerator, score_mgr: RefCounted, grid_mgr: Gri
 
 ##Spawn a mole at a random free location
 func spawn_mole(size: float, on_pressed: Callable, on_missed: Callable) -> Node2D:
+	# Enforce cap if configured
+	if max_simultaneous_moles > 0:
+		var current := get_tree().get_nodes_in_group("spawned_moles").size()
+		if current >= max_simultaneous_moles:
+			return null
+
 	var mole = mole_scene.instantiate()
 
 	if not _assign_mole(mole):

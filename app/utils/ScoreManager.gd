@@ -8,7 +8,7 @@ var on_fire: int = 0
 var _potential_max_score: float = 0.0
 var _performance_modifier: float = 0.0
 @export var _penalty_hit_negative: int = 20 # Penalty for hitting a negative-point mole
-@export var _penalty_miss_positive: int = 6  # Penalty for missing a positive-point mole
+@export var _penalty_miss_positive: int = 3  # Penalty for missing a positive-point mole
 
 func configure(penalty_hit_negative: int, penalty_miss_positive: int) -> void:
 	_penalty_hit_negative = penalty_hit_negative

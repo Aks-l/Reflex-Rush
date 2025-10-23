@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3 uid="uid://dqttimpcemr2j"]
+[gd_scene load_steps=15 format=3 uid="uid://dqttimpcemr2j"]
 
 [ext_resource type="Script" uid="uid://dhe2f6lvpebtr" path="res://game.gd" id="1_80nbo"]
 [ext_resource type="PackedScene" uid="uid://e0r17bb43gto" path="res://mole.tscn" id="2_e2o6t"]
@@ -13,6 +13,8 @@
 [ext_resource type="Script" uid="uid://c71hxw06too1m" path="res://game/gameplay/managers/mole_spawner.gd" id="12_uc4js"]
 [ext_resource type="Resource" uid="uid://c5tfj3qlav21h" path="res://moles/moleYELLOW.tres" id="13_nw1b8"]
 [ext_resource type="Resource" uid="uid://dav2m1nq7s0e3" path="res://moles/moleORANGE.tres" id="14_4v2tq"]
+
+[ext_resource type="Resource" path="res://game/gameplay/rulesets/balanced_ruleset.tres" id="15_kf8bz"]
 
 [node name="Game" type="Control"]
 layout_mode = 3
