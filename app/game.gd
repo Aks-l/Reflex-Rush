@@ -15,7 +15,6 @@ const LIFETIME_EFFECT_STRENGTH := 0.4 # Lifetime scaling blend for performance/o
 @export var base_spawn_wait_time: float = 1.2
 @export var is_multiplayer: bool = false  ##If multiplayeer mode, affects pause menu behaviour
 @export var game_mode: String = MatchContext.mode
-@export var _is_versus = false
 var _game_total_time: int
 var _vs: VersusHandler
 
@@ -54,13 +53,22 @@ func _set_seed(_seed:int):
 func _ready():
 	if is_multiplayer:
 		topbar = MultiplayerPlayerTopBar
-		if MatchContext.mode == "versus":
-			versus_game(MatchContext.seed)
-			return
 	else:
 		topbar = SinglePlayerTopBar
 	topbar = topbar.instantiate() as BaseTopBar
+
 	add_child(topbar)
+
+	#Connecting pause menu
+	if topbar is TopBar:
+		(topbar as TopBar).pause_button_pressed.connect(_on_pause_button_pressed)
+
+		#Initialize score manager
+	_score_mgr = ScoreManager.new()
+
+	if MatchContext.mode == "versus":
+			versus_game(MatchContext.seed)
+			return
 
 	if enable_seeded_gameplay:
 		if game_seed == 0:
@@ -81,9 +89,6 @@ func _ready():
 			push_warning("No ruleset assigned, using default_ruleset.tres")
 	
 	var ruleset_display_name = ruleset.ruleset_name if (ruleset and not ruleset.ruleset_name.is_empty()) else "Unnamed"	
-	
-	#Initialize score manager
-	_score_mgr = ScoreManager.new()
 
 	grid_manager.spawn_area = spawn_area
 	grid_manager.initialize(ruleset.initial_grid_x, ruleset.initial_grid_y, _rng)
@@ -96,10 +101,6 @@ func _ready():
 	mole_spawner.mole_scene = mole_scene
 	mole_spawner.possible_moles = possible_moles
 	mole_spawner.initialize(_rng, _score_mgr, grid_manager, self)
-
-	#Connecting pause menu
-	if topbar is TopBar:
-		(topbar as TopBar).pause_button_pressed.connect(_on_pause_button_pressed)
 
 	mole_size = grid_manager.get_mole_size()
 
@@ -294,21 +295,11 @@ func _on_pause_menu_closed() -> void:
 	_pause_menu = null
 
 func versus_game(seed: int) -> void:
-	
-	topbar = MultiplayerPlayerTopBar.instantiate() as BaseTopBar
-	add_child(topbar)
-	if topbar is TopBar:
-		(topbar as TopBar).pause_button_pressed.connect(_on_pause_button_pressed)
-		
-		
 	_actual_seed = seed
 	_rng.seed = seed
 
-
-	_score_mgr = ScoreManager.new()
 	grid_manager.spawn_area = spawn_area
-	grid_manager.initialize(ruleset.initial_grid_x if ruleset else 3, ruleset.initial_grid_y if ruleset else 3, _rng)
-	grid_manager.grid_expanded.connect(_on_grid_expanded)
+	grid_manager.initialize(3, 4, _rng)
 
 	mole_spawner.mole_scene = mole_scene
 	mole_spawner.possible_moles = possible_moles
@@ -332,8 +323,8 @@ func versus_game(seed: int) -> void:
 
 	# create and configure the handler
 	_vs = VersusHandler.new()
-	# optional: tweak config from the scene inspector if you add the handler as a child node instead
-	_vs.spawn_interval = base_spawn_wait_time  # or any value you like
+	
+	_vs.spawn_interval = base_spawn_wait_time 
 	_vs.spawn_jitter = 0.0
 	add_child(_vs)
 

@@ -1,17 +1,17 @@
 extends Node
 class_name VersusHandler
 
-# Config (ruleset-agnostic)
+# Values constant through games
 @export var spawn_interval: float = 1.2
 @export var spawn_jitter: float = 0.0  
 
-# External references (set in initialize)
+# Managers
 var _grid: GridManager
 var _spawner: MoleSpawner
 var _possible_moles: Array[MoleType] = []
 var _mole_size: float = 64.0
 
-# User callbacks (provided by game)
+# Hits and misses
 var _on_press_user: Callable
 var _on_miss_user: Callable
 
@@ -19,12 +19,11 @@ var _on_miss_user: Callable
 var _rng := RandomNumberGenerator.new()
 var _total_time: float = 0.0
 var _positions: Array[Vector2] = []
-var _busy_until := {}                # Vector2 -> float
+var _busy_until := {}
 var _events: Array[VersusEvent] = []
 var _head: int = 0
 var _active := false
 
-# ---- public API -------------------------------------------------------------
 
 func initialize(seed: int, total_time: float, grid: GridManager, spawner: MoleSpawner, mole_size: float, possible_moles: Array[MoleType], on_press: Callable, on_miss: Callable) -> void:
 	_rng.seed = seed
@@ -83,7 +82,7 @@ func play_until(elapsed: float) -> void:
 			continue
 		break
 
-# ---- timeline build (no ruleset, no growth, no bursts) ---------------------
+## Build timeline
 
 func _build_timeline() -> void:
 	_events.clear()
@@ -162,7 +161,7 @@ func _spawn_event_index(idx: int, remaining_life: float) -> void:
 		return
 
 	ev.spawned = true
-	# wire callbacks with bound index so we can mark resolved before notifying game
+
 	var pressed_cb := Callable(self, "_on_mole_pressed").bind(idx)
 	var missed_cb := Callable(self, "_on_mole_missed").bind(idx, ev.mole_type)
 
@@ -196,22 +195,19 @@ func _mark_miss(idx: int, mt: MoleType) -> void:
 	if _on_miss_user.is_valid():
 		_on_miss_user.call(mt)
 
+## Await next unresolved event in the game
 func _advance_head() -> void:
 	while _head < _events.size() and _events[_head].resolved:
 		_head += 1
 
-# Public: resolve an opponent click at a grid position.
-# elapsed = round elapsed seconds (use your game timer to compute)
+## Parse opponent's click based on position of mole and tim eelapsed in opponent's game
 func recieve_opponent_click(posx: int, posy:int, elapsed: float) -> void:
 	var pos = Vector2(posx, posy)
 	if not _active:
 		return
-
 	_free_mole_at(pos)
-
 	_advance_head()
-
-
+	
 ## Remove local mole at the recieved position
 func _free_mole_at(pos: Vector2) -> void:
 	var nodes := get_tree().get_nodes_in_group("spawned_moles")
