@@ -24,15 +24,15 @@ use_grid_scaling = true
 initial_grid_x = 3
 initial_grid_y = 5
 grid_expansion_stages = Array[Dictionary]([{
-"grid_x": 5,
+"grid_x": 4,
 "grid_y": 6,
 "time": 30.0
 }, {
-"grid_x": 6,
-"grid_y": 7,
-"time": 60.0
-}, {
-"grid_x": 7,
+"grid_x": 5,
 "grid_y": 8,
-"time": 90.0
+"time": 70.0
+}, {
+"grid_x": 6,
+"grid_y": 10,
+"time": 100.0
 }])
