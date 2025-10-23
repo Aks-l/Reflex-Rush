@@ -37,6 +37,17 @@ extends Resource
 ##Normal spawn variance 0.0-1.0 (fraction of base)
 @export var normal_spawn_variance: float = 0.4
 
+# Dynamic lull based on active moles (power curve)
+@export_group("Dynamic Lull")
+## If true, lull probability is computed from current active moles using a power curve.
+@export var use_dynamic_lull_probability: bool = false
+## Maximum lull probability when active moles reach lull_moles_for_max.
+@export var lull_max_probability: float = 0.35
+## Number of active moles at which lull probability reaches lull_max_probability.
+@export var lull_moles_for_max: int = 8
+## Power/exponent of the curve; >1 starts gentler and ramps up faster.
+@export var lull_curve_exponent: float = 2.0
+
 #Difficulty progression configuration
 @export_group("Difficulty Progression")
 ##Enable/disable difficulty progression
@@ -73,6 +84,10 @@ extends Resource
 	{"time": 90.0, "grid_x": 7, "grid_y": 8},
 ]
 
+## Match duration override (seconds). If > 0, overrides the scene's GlobalTimer wait_time.
+@export_group("Timing")
+@export var match_duration_sec: float = 0.0
+
 ##Calculate and return next spawn delay
 ##Based on rng, and provided ruleset
 func get_next_spawn_delay(rng: RandomNumberGenerator = null) -> float:
@@ -85,14 +100,38 @@ func get_next_spawn_delay(rng: RandomNumberGenerator = null) -> float:
 	
 	var roll = rng.randf()
 
-	#If lull
-	if roll < lull_probability:
-		return rng.randf_range(lull_duration_min, lull_duration_max)
+	# If dynamic lull is NOT enabled, use fixed lull probability here
+	if not use_dynamic_lull_probability:
+		if roll < lull_probability:
+			return rng.randf_range(lull_duration_min, lull_duration_max)
 	
 	#If variance
 	#TODO: calculate variance only once per spawn cycle, not every call
 	var variance_amount = base_spawn_interval * normal_spawn_variance
 	return base_spawn_interval + rng.randf_range(-variance_amount, variance_amount)
+
+## Return next spawn delay ignoring lull probability entirely (keeps variance/burst cadence)
+func get_next_spawn_delay_ignoring_lull(rng: RandomNumberGenerator = null) -> float:
+	if not rng:
+		rng = RandomNumberGenerator.new()
+		rng.randomize()
+
+	if not use_burst_pattern:
+		return base_spawn_interval
+
+	# Only variance, no lull branch
+	var variance_amount = base_spawn_interval * normal_spawn_variance
+	return base_spawn_interval + rng.randf_range(-variance_amount, variance_amount)
+
+## Compute lull probability from current active moles via power curve. Get micro pause when you need it.
+## p = lull_max_probability * (clamp(active / lull_moles_for_max, 0..1) ^ lull_curve_exponent)
+func compute_lull_probability(active_moles: int) -> float:
+	if not use_dynamic_lull_probability:
+		return lull_probability
+	if lull_moles_for_max <= 0:
+		return 0.0
+	var frac: float = clampf(float(active_moles) / float(lull_moles_for_max), 0.0, 1.0)
+	return clamp(lull_max_probability * pow(frac, lull_curve_exponent), 0.0, 1.0)
 
 ##Check if the next spawn should be a burst
 func should_trigger_burst(rng: RandomNumberGenerator = null) -> bool:

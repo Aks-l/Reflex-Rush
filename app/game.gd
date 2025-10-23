@@ -7,6 +7,7 @@ const MultiplayerPauseMenu = preload("res://ui/pause_menu/multiplayer_pause_menu
 const SinglePlayerTopBar = preload("res://ui/top_bar.tscn")
 const MultiplayerPlayerTopBar = preload("res://ui/top_bar_mp.tscn")
 const LIFETIME_EFFECT_STRENGTH := 0.4 # Lifetime scaling blend for performance/on-fire (0=no effect, 1=full effect).
+const GameManager = preload("res://game/gameplay/managers/game_manager.gd")
 
 @export var mole_scene: PackedScene ##Scene for the mole to spawn
 @export var spawn_area: Rect2		##Area in which moles can spawn, determines grid dimensions
@@ -90,6 +91,7 @@ func _ready():
 
 	mole_spawner.mole_scene = mole_scene
 	mole_spawner.possible_moles = possible_moles
+	mole_spawner.max_simultaneous_moles = ruleset.max_simultaneous_moles if ruleset else 0
 	mole_spawner.initialize(_rng, _score_mgr, grid_manager, self)
 
 	topbar.set_score(_score_mgr.score)
@@ -103,6 +105,8 @@ func _ready():
 	mole_size = grid_manager.get_mole_size()
 
 	if timer:
+		# Apply per-ruleset match duration override if present
+		GameManager.apply_match_duration(timer, ruleset)
 		timer.start()
 	if spawn_timer:
 		spawn_timer.wait_time = spawn_controller.get_next_spawn_delay()
@@ -134,6 +138,8 @@ func _load_ruleset_from_settings() -> GameplayRuleset:
 			return load("res://game/gameplay/rulesets/intense_ruleset.tres")
 		"Default":
 			return load("res://game/gameplay/rulesets/default_ruleset.tres")
+		"Balanced":
+			return load("res://game/gameplay/rulesets/balanced_ruleset.tres")
 		_:
 			return null
 	

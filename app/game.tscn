@@ -15,6 +15,8 @@
 [ext_resource type="Resource" uid="uid://dav2m1nq7s0e3" path="res://moles/moleORANGE.tres" id="14_4v2tq"]
 [ext_resource type="PackedScene" uid="uid://bbg04veltw3qx" path="res://api/restapi.tscn" id="15_7sc4i"]
 
+[ext_resource type="Resource" path="res://game/gameplay/rulesets/balanced_ruleset.tres" id="15_kf8bz"]
+
 [node name="Game" type="Control"]
 layout_mode = 3
 anchors_preset = 15
