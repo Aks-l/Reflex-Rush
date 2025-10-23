@@ -13,7 +13,11 @@ burst_spawn_delay = float                   #Delay between moles in a burst
 burst_probability = float                   #Chance to enter burst mode (0-1)
 lull_duration_min = float                   #Min lull duration
 lull_duration_max = float                   #Max lull duration
-lull_probability = float                    #Chance to enter lull mode (0-1)
+lull_probability = float                    #Base chance to enter lull (0-1). Set 0 when using dynamic lull.
+use_dynamic_lull_probability = bool         #Enable dynamic lull probability based on active moles
+lull_max_probability = float                #Max lull probability at or above lull_moles_for_max
+lull_moles_for_max = int                    #Active moles required to reach max lull probability
+lull_curve_exponent = float                 #Power exponent; >1 ramps up later, faster near the end
 normal_spawn_variance = float               #Variance in normal spawn timing
 use_difficulty_progression = bool           #Should difficulty increase over time
 difficulty_increase_interval = float        #Time between difficulty increases
@@ -31,3 +35,6 @@ grid_expansion_stages = Array[Dictionary]   #Stages for grid expansion, each sta
                                             #    {"grid_x": 6, "grid_y": 7, "time": 60.0}  Second expansion at 60 seconds
                                             #])
                                             #Note: the grid can also shrink, but this has not been tested much
+
+@export_group("Timing")
+match_duration_sec = float                  #If > 0, overrides the scene timer for match duration

@@ -99,4 +99,4 @@ func _get_slot_size() -> Vector2:
 ##Calculates and returns mole size
 func get_mole_size() -> float:
 	var slot_size = _get_slot_size()
-	return min(slot_size.x, slot_size.y) * 0.8
+	return min(slot_size.x, slot_size.y) * 0.95
