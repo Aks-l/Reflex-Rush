@@ -1,5 +1,7 @@
 extends Control
 
+
+
 class PlayerEntry:
 	extends RefCounted
 	var name: String
@@ -18,9 +20,12 @@ class PlayerEntry:
 @onready var local: VBoxContainer = $TabContainer/Local/LocalContainer
 
 var board_index := 0
+
 #TODO: hardcoded for now
 var username = "alice"
 var limit = "10"
+var current_mode = "multiplayer"
+var current_period = "monthlyscores"
 
 @onready var http_node := $restapi
 
@@ -48,7 +53,9 @@ func _ready() -> void:
 	populate_leaderboard(data,local)
 	
 func load_leaderboards() -> void:
-	http_node.get_request("http://localhost:8080/leaderboard/monthlyscores/?mode=multiplayer")
+	 # @see _on_restapi_request_done for usage of boardindex
+	board_index = 0
+	http_node.get_request("http://localhost:8080/leaderboard/"+current_period+"/?mode="+current_mode)
 	#TODO: hardcoded mode and table in request
 	await query_done
 	http_node.get_request("http://localhost:8080/leaderboard/friends/?username="+username+"&"+limit)
@@ -109,7 +116,28 @@ func _on_restapi_request_done(data: Variant) -> void:
 	for x in data:
 		var entry = PlayerEntry.from_dict(x)
 		entries.append(entry)
-	print(data)
 	populate_leaderboard(entries,leaderboard_containers[board_index])
-	board_index+=1
+	board_index += 1
 	emit_signal("query_done")
+
+func clear_leaderboard():
+	for board in leaderboard_containers:
+		for child in board.get_children():
+			child.queue_free()
+
+func _on_option_button_item_selected(index: int) -> void:
+	match index:
+		0:  current_mode = "singleplayer"
+		1:  current_mode = "multiplayer"
+		2:  current_mode = "custom"
+	clear_leaderboard()
+	load_leaderboards()
+
+
+func _on_period_option_button_item_selected(index: int) -> void:
+	match index:
+		0:  current_period = "dailyscores"
+		1:  current_period = "monthlyscores"
+		2:  current_period = "yearlyscores"
+	clear_leaderboard()
+	load_leaderboards()

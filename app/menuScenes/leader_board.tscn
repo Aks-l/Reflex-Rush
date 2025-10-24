@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3 uid="uid://bl67lxilfu1t8"]
 
 [ext_resource type="Script" uid="uid://cc30cfi1kw632" path="res://menuScenes/leader_board.gd" id="1_4rx8u"]
-[ext_resource type="PackedScene" uid="uid://dn7b3d4uuhsug" path="res://mainMenu/generic_button.tscn" id="1_cxxxr"]
+[ext_resource type="PackedScene" uid="uid://dn7b3d4uuhsug" path="res://menuScenes/components/generic_button/generic_button.tscn" id="1_cxxxr"]
 [ext_resource type="PackedScene" uid="uid://bbg04veltw3qx" path="res://api/restapi.tscn" id="3_4rx8u"]
 
 [node name="leaderBoard" type="Control"]
@@ -21,9 +21,9 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -43.0
-offset_top = -50.0
-offset_right = 43.0
+offset_left = -104.5
+offset_top = -83.0
+offset_right = 108.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_constants/margin_bottom = 20
@@ -40,6 +40,8 @@ anchor_left = 0.016990291
 anchor_top = 0.15878378
 anchor_right = 0.9830097
 anchor_bottom = 0.8412162
+offset_top = 27.000008
+offset_bottom = 27.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/side_margin = 0
@@ -70,5 +72,47 @@ layout_mode = 2
 
 [node name="restapi" parent="." instance=ExtResource("3_4rx8u")]
 
+[node name="Modecontainer" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -186.0
+offset_top = 14.0
+offset_right = 184.0
+offset_bottom = 54.0
+grow_horizontal = 2
+
+[node name="OptionButton" type="OptionButton" parent="Modecontainer"]
+layout_mode = 2
+selected = 0
+item_count = 3
+popup/item_0/text = "Singleplayer"
+popup/item_0/id = 0
+popup/item_1/text = "Multiplayer"
+popup/item_1/id = 1
+popup/item_2/text = "Custom"
+popup/item_2/id = 2
+
+[node name="periodContainer" type="MarginContainer" parent="."]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 82.0
+offset_right = 390.0
+offset_bottom = 122.0
+
+[node name="PeriodOptionButton" type="OptionButton" parent="periodContainer"]
+layout_mode = 2
+selected = 0
+item_count = 3
+popup/item_0/text = "Daily"
+popup/item_0/id = 0
+popup/item_1/text = "Monthly"
+popup/item_1/id = 1
+popup/item_2/text = "Yearly"
+popup/item_2/id = 2
+
 [connection signal="pressed" from="BottomMargin/Return" to="." method="_on_return_pressed"]
 [connection signal="request_done" from="restapi" to="." method="_on_restapi_request_done"]
+[connection signal="item_selected" from="Modecontainer/OptionButton" to="." method="_on_option_button_item_selected"]
+[connection signal="item_selected" from="periodContainer/PeriodOptionButton" to="." method="_on_period_option_button_item_selected"]

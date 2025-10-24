@@ -67,8 +67,12 @@ WHERE (u1.username = 'alice' AND u2.username = 'charlie')
 INSERT INTO scores (username, mode, value) VALUES
 ('alice', 'singleplayer', 1500.60),
 ('alice', 'multiplayer', 1200.50),
+('alice', 'custom', 120.50),
+('alice', 'custom', 125.50),
 ('bob', 'singleplayer', 1800.60),
 ('bob', 'multiplayer', 1600.50),
+('bob', 'custom', 123.50),
+('bob', 'singleplayer', 160.50),
 ('charlie', 'multiplayer', 1400.50),
 ('charlie', 'singleplayer', 1500.60);
 
@@ -92,11 +96,28 @@ CREATE TABLE IF NOT EXISTS matches (
 );
 
 INSERT INTO dailyscores (score_id) VALUES
-(1);
+(1),
+(2),
+(3),
+(4),
+(5),
+(6),
+(7),
+(8),
+(9),
+(10);
 
 INSERT INTO monthlyscores (score_id) VALUES
 (1),
 (2),
 (3),
 (4),
-(5);
+(5),
+(6);
+
+INSERT INTO yearlyscores (score_id) VALUES
+(1),
+(2),
+(3),
+(4);
+
