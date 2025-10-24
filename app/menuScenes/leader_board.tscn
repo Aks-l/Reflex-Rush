@@ -45,10 +45,9 @@ offset_bottom = 27.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/side_margin = 0
-current_tab = 1
+current_tab = 0
 
 [node name="Global" type="ScrollContainer" parent="TabContainer"]
-visible = false
 layout_mode = 2
 metadata/_tab_index = 0
 
@@ -56,6 +55,7 @@ metadata/_tab_index = 0
 layout_mode = 2
 
 [node name="Local" type="ScrollContainer" parent="TabContainer"]
+visible = false
 layout_mode = 2
 metadata/_tab_index = 1
 
@@ -112,7 +112,25 @@ popup/item_1/id = 1
 popup/item_2/text = "Yearly"
 popup/item_2/id = 2
 
+[node name="emptyboardlabel" type="RichTextLabel" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -137.5
+offset_top = -19.5
+offset_right = 137.5
+offset_bottom = 19.5
+grow_horizontal = 2
+grow_vertical = 2
+text = "Error: unable to load board
+"
+horizontal_alignment = 1
+
 [connection signal="pressed" from="BottomMargin/Return" to="." method="_on_return_pressed"]
+[connection signal="tab_changed" from="TabContainer" to="." method="_on_tab_container_tab_changed"]
 [connection signal="request_done" from="restapi" to="." method="_on_restapi_request_done"]
 [connection signal="item_selected" from="Modecontainer/OptionButton" to="." method="_on_option_button_item_selected"]
 [connection signal="item_selected" from="periodContainer/PeriodOptionButton" to="." method="_on_period_option_button_item_selected"]

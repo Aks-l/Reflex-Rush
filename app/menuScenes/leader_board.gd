@@ -18,8 +18,11 @@ class PlayerEntry:
 	$TabContainer/Friends/FriendsContainer
 ]
 @onready var local: VBoxContainer = $TabContainer/Local/LocalContainer
+@onready var tab_container = $TabContainer
+@onready var empty_state_label = $emptyboardlabel
 
 var board_index := 0
+var start_tab := 0
 
 #TODO: hardcoded for now
 var username = "alice"
@@ -40,6 +43,7 @@ const MAIN_MENU_SCENE: String = "res://menuScenes/main_menu/mainmenu.tscn"
 
 ## Initialize with data from file
 func _ready() -> void:
+	tab_container.current_tab = start_tab
 	var abs_path: String = ProjectSettings.globalize_path(LEADBOARDFILEPATH)
 	print("Leaderboard file (absolute): ", abs_path)
 
@@ -60,6 +64,7 @@ func load_leaderboards() -> void:
 	await query_done
 	http_node.get_request("http://localhost:8080/leaderboard/friends/?username="+username+"&"+limit)
 	#TODO: hardcoded username in request
+	check_for_empty_tab(start_tab)
 
 ## Populate the leaderboard UI with player data
 func populate_leaderboard(players_data: Array[PlayerEntry],board: VBoxContainer) -> void:
@@ -141,3 +146,16 @@ func _on_period_option_button_item_selected(index: int) -> void:
 		2:  current_period = "yearlyscores"
 	clear_leaderboard()
 	load_leaderboards()
+
+# occurs if user switches tabs
+func _on_tab_container_tab_changed(tab: int) -> void:
+	check_for_empty_tab(tab)
+
+# Checks if the given tab contains any data, and makes an error message visible if it is
+# @param tab: the index of the tab 0,1,2 ...
+func check_for_empty_tab(tab: int) -> void:
+	var current_tab = tab_container.get_child(tab)
+	# 0 becasue its the scrollcontainers first and only child
+	var vbox = current_tab.get_child(0)
+	empty_state_label.visible = vbox.get_child_count() == 0
+	
