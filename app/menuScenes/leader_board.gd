@@ -55,7 +55,8 @@ func _ready() -> void:
 	load_leaderboards()
 	#load in local leaderboard
 	populate_leaderboard(data,local)
-	
+
+#Loads in external leaderboards from the database
 func load_leaderboards() -> void:
 	 # @see _on_restapi_request_done for usage of boardindex
 	board_index = 0
@@ -112,7 +113,7 @@ func load_from_file() -> Array[PlayerEntry]:
 ## Handle return to main menu
 func _on_return_pressed() -> void:
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
-
+# handles a http request being completed, mainly which boards should receive the acquired data
 func _on_restapi_request_done(data: Variant) -> void:	
 	if typeof(data) != TYPE_ARRAY:
 		push_error("Unexpected data format: $s" % typeof(data))
@@ -123,13 +124,16 @@ func _on_restapi_request_done(data: Variant) -> void:
 		entries.append(entry)
 	populate_leaderboard(entries,leaderboard_containers[board_index])
 	board_index += 1
+	#lets in the next leaderboard in the que
 	emit_signal("query_done")
 
+# Clears all leaderboards of their current data
 func clear_leaderboard():
 	for board in leaderboard_containers:
 		for child in board.get_children():
 			child.queue_free()
 
+#Handles a new mode being selected and reload the board
 func _on_option_button_item_selected(index: int) -> void:
 	match index:
 		0:  current_mode = "singleplayer"
@@ -138,7 +142,7 @@ func _on_option_button_item_selected(index: int) -> void:
 	clear_leaderboard()
 	load_leaderboards()
 
-
+#Handles a new mode being selected and reload the board
 func _on_period_option_button_item_selected(index: int) -> void:
 	match index:
 		0:  current_period = "dailyscores"
@@ -157,5 +161,6 @@ func check_for_empty_tab(tab: int) -> void:
 	var current_tab = tab_container.get_child(tab)
 	# 0 becasue its the scrollcontainers first and only child
 	var vbox = current_tab.get_child(0)
+	# Works becasue "visisble" is a bool
 	empty_state_label.visible = vbox.get_child_count() == 0
 	
