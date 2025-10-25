@@ -5,8 +5,10 @@
 [ext_resource type="Script" uid="uid://eu8f2f08lxm" path="res://moles/MoleType.gd" id="3_7jktm"]
 [ext_resource type="Resource" uid="uid://c7h1w82albipf" path="res://moles/moleBLUE.tres" id="4_ryrav"]
 [ext_resource type="Resource" uid="uid://dtc1oijkw5td8" path="res://moles/moleRED.tres" id="5_eow3j"]
+
 [ext_resource type="PackedScene" uid="uid://n7dhtbyb6yd4" path="res://ui/top_bar.tscn" id="6_q7h3p"]
 [ext_resource type="Resource" uid="uid://bj1yexaw1htvq" path="res://game/gameplay/rulesets/calm_ruleset.tres" id="7_iotsf"]
+
 [ext_resource type="Resource" path="res://game/gameplay/rulesets/intense_ruleset.tres" id="8_j5wjh"]
 [ext_resource type="PackedScene" uid="uid://cgxv3nd508sfq" path="res://gameOver/gameOver.tscn" id="9_ryrav"]
 [ext_resource type="Script" uid="uid://dxlod3sywwxcd" path="res://game/gameplay/managers/grid_manager.gd" id="10_xn2wq"]
@@ -14,7 +16,9 @@
 [ext_resource type="Script" uid="uid://c71hxw06too1m" path="res://game/gameplay/managers/mole_spawner.gd" id="12_uc4js"]
 [ext_resource type="Resource" uid="uid://c5tfj3qlav21h" path="res://moles/moleYELLOW.tres" id="13_nw1b8"]
 [ext_resource type="Resource" uid="uid://dav2m1nq7s0e3" path="res://moles/moleORANGE.tres" id="14_4v2tq"]
+
 [ext_resource type="PackedScene" uid="uid://buqc1n1dk4s8y" path="res://ui/emote_manager/emote_selector.tscn" id="15_7sc4i"]
+[ext_resource type="PackedScene" uid="uid://bbg04veltw3qx" path="res://api/restapi.tscn" id="15_7sc4i"]
 
 [ext_resource type="Resource" path="res://game/gameplay/rulesets/balanced_ruleset.tres" id="15_kf8bz"]
 
@@ -94,5 +98,8 @@ offset_top = -64.0
 grow_horizontal = 0
 grow_vertical = 0
 
+[node name="restapi" parent="." instance=ExtResource("15_7sc4i")]
+
 [connection signal="timeout" from="SpawnTimer" to="." method="_on_spawntimer_timeout"]
 [connection signal="timeout" from="GlobalTimer" to="." method="_on_gametimer_timeout"]
+[connection signal="request_done" from="restapi" to="." method="_on_restapi_request_done"]

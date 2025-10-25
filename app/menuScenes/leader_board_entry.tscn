@@ -41,3 +41,4 @@ text = "Nepal"
 custom_minimum_size = Vector2(50, 0)
 layout_mode = 2
 text = "9000"
+horizontal_alignment = 2
