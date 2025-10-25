@@ -1,6 +1,5 @@
-[gd_scene load_steps=6 format=3 uid="uid://drpo5j6y0i36p"]
+[gd_scene load_steps=5 format=3 uid="uid://drpo5j6y0i36p"]
 
-[ext_resource type="Texture2D" uid="uid://bil8a44apke1q" path="res://images/icon.svg" id="1_cmhrf"]
 [ext_resource type="Script" uid="uid://bol3nynjsnyac" path="res://menuScenes/main_menu/mainmenu.gd" id="1_pyixb"]
 [ext_resource type="PackedScene" uid="uid://dn7b3d4uuhsug" path="res://menuScenes/components/generic_button/generic_button.tscn" id="2_d2nv2"]
 [ext_resource type="Texture2D" uid="uid://bt3ytdgs5o2qq" path="res://images/reflex_rush_logo.png" id="4_ick24"]
@@ -46,12 +45,6 @@ size_flags_vertical = 6
 text = "SinglePlayer
 "
 
-[node name="JohnGodot" type="TextureRect" parent="VBoxContainer/SinglePlayer"]
-layout_mode = 2
-texture = ExtResource("1_cmhrf")
-expand_mode = 2
-stretch_mode = 5
-
 [node name="Multiplayer" type="HBoxContainer" parent="VBoxContainer"]
 layout_mode = 2
 
@@ -59,13 +52,6 @@ layout_mode = 2
 layout_mode = 2
 text = "MultiPlayer
 "
-
-[node name="JohnGodot" type="TextureRect" parent="VBoxContainer/Multiplayer"]
-layout_mode = 2
-texture = ExtResource("1_cmhrf")
-expand_mode = 2
-stretch_mode = 5
-flip_v = true
 
 [node name="Settings" type="HBoxContainer" parent="VBoxContainer"]
 layout_mode = 2
@@ -75,12 +61,6 @@ layout_mode = 2
 text = "Settings
 "
 
-[node name="JohnGodot" type="TextureRect" parent="VBoxContainer/Settings"]
-layout_mode = 2
-texture = ExtResource("1_cmhrf")
-expand_mode = 2
-stretch_mode = 5
-
 [node name="Leaderboard" type="HBoxContainer" parent="VBoxContainer"]
 layout_mode = 2
 
@@ -88,14 +68,6 @@ layout_mode = 2
 layout_mode = 2
 text = "LeaderBoard
 "
-
-[node name="JohnGodot" type="TextureRect" parent="VBoxContainer/Leaderboard"]
-layout_mode = 2
-texture = ExtResource("1_cmhrf")
-expand_mode = 2
-stretch_mode = 5
-flip_h = true
-flip_v = true
 
 [node name="HowToPlay" type="HBoxContainer" parent="VBoxContainer"]
 layout_mode = 2
@@ -105,12 +77,6 @@ layout_mode = 2
 text = "How To Play
 "
 
-[node name="JohnGodot" type="TextureRect" parent="VBoxContainer/HowToPlay"]
-layout_mode = 2
-texture = ExtResource("1_cmhrf")
-expand_mode = 2
-stretch_mode = 5
-
 [node name="Quit" type="HBoxContainer" parent="VBoxContainer"]
 layout_mode = 2
 
@@ -118,14 +84,6 @@ layout_mode = 2
 layout_mode = 2
 text = "Quit
 "
-
-[node name="JohnGodot" type="TextureRect" parent="VBoxContainer/Quit"]
-layout_mode = 2
-texture = ExtResource("1_cmhrf")
-expand_mode = 2
-stretch_mode = 5
-flip_h = true
-flip_v = true
 
 [node name="TextureRect" type="TextureRect" parent="."]
 layout_mode = 1
@@ -136,6 +94,7 @@ offset_left = -126.5
 offset_right = 126.5
 offset_bottom = 168.667
 grow_horizontal = 2
+mouse_filter = 2
 texture = ExtResource("4_ick24")
 expand_mode = 5
 stretch_mode = 4
