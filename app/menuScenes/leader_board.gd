@@ -26,7 +26,7 @@ var start_tab := 0
 
 #TODO: hardcoded for now
 var username = "alice"
-var limit = "10"
+var limit = "100"
 var current_mode = "multiplayer"
 var current_period = "monthlyscores"
 
@@ -60,10 +60,10 @@ func _ready() -> void:
 func load_leaderboards() -> void:
 	 # @see _on_restapi_request_done for usage of boardindex
 	board_index = 0
-	http_node.get_request("http://localhost:8080/leaderboard/"+current_period+"/?mode="+current_mode)
+	http_node.get_request("http://localhost:8080/leaderboard/"+current_period+"/?mode="+current_mode+"&limit="+limit)
 	#TODO: hardcoded mode and table in request
 	await query_done
-	http_node.get_request("http://localhost:8080/leaderboard/friends/?username="+username+"&"+limit)
+	http_node.get_request("http://localhost:8080/leaderboard/friends/?username="+username+"&limit="+limit)
 	#TODO: hardcoded username in request
 	check_for_empty_tab(start_tab)
 
