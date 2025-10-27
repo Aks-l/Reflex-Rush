@@ -5,11 +5,10 @@ set -e
 #Naming arguments
 API_IP=$1
 SSH_KEY=$2
-DB_HOST=$3
-DB_PASSWORD=$4
+DB_IP=$3
 
-if [ -z "$API_IP" ] || [ -z "$SSH_KEY" ]; then
-    echo "Usage: $0 <api-ip> <ssh-key>"
+if [ -z "$API_IP" ] || [ -z "$SSH_KEY" ] || [ -z "$DB_IP" ]; then
+    echo "Usage: $0 <api-ip> <ssh-key> <db-ip>"
     exit 1
 fi
 
@@ -33,9 +32,16 @@ sudo usermod -aG docker ubuntu
 rm get-docker.sh
 EOF
 
+#Update db.json with actual DB IP
+echo "Configuring database connection"
+TMP_DB_JSON="/tmp/db.json.$$"
+sed "s/\"host\": \"db\"/\"host\": \"$DB_IP\"/" "$BACKEND_DIR/config/db.json" > "$TMP_DB_JSON"
+
 #Pass backend files
 echo "Uploading API files"
 scp $SSH_OPTS -r "$BACKEND_DIR"/* ubuntu@$API_IP:~/
+scp $SSH_OPTS "$TMP_DB_JSON" ubuntu@$API_IP:~/config/db.json
+rm "$TMP_DB_JSON"
 
 #Build and run API
 echo "Building and starting API"

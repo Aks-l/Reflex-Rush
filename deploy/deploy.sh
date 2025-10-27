@@ -44,7 +44,7 @@ echo "DB setup"
 
 #Setup API after DB
 echo "API setup"
-"$SCRIPT_DIR/lib/setup-api.sh" "$API_IP" "$SSH_KEY"
+"$SCRIPT_DIR/lib/setup-api.sh" "$API_IP" "$SSH_KEY" "$DB_IP"
 
 #Setup LB last
 echo "LB setup"
