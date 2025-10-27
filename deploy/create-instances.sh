@@ -55,10 +55,15 @@ DB_IP=$(openstack server show "$DB_NAME" -f value -c addresses | cut -d'=' -f2)
 API_IP=$(openstack server show "$API_NAME" -f value -c addresses | cut -d'=' -f2)
 LB_IP=$(openstack server show "$LB_NAME" -f value -c addresses | cut -d'=' -f2 | cut -d',' -f1)
 
-echo ""
-echo "Update config.sh:"
-echo "export DB_IP=\"$DB_IP\""
-echo "export API_IP=\"$API_IP\""
-echo "export LB_IP=\"$LB_IP\""
-echo "export LB_PUBLIC_IP=\"$FLOATING_IP\""
+echo "Updating config.sh"
+sed -i "s|^export DB_IP=.*|export DB_IP=\"$DB_IP\"|" "$SCRIPT_DIR/config.sh"
+sed -i "s|^export API_IP=.*|export API_IP=\"$API_IP\"|" "$SCRIPT_DIR/config.sh"
+sed -i "s|^export LB_IP=.*|export LB_IP=\"$LB_IP\"|" "$SCRIPT_DIR/config.sh"
+sed -i "s|^export LB_PUBLIC_IP=.*|export LB_PUBLIC_IP=\"$FLOATING_IP\"|" "$SCRIPT_DIR/config.sh"
 
+echo ""
+echo "IPs updated in config.sh:"
+echo "DB_IP: $DB_IP"
+echo "API_IP: $API_IP"
+echo "LB_IP: $LB_IP"
+echo "LB_PUBLIC_IP: $FLOATING_IP"
