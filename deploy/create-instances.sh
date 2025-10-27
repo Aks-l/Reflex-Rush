@@ -13,8 +13,8 @@ fi
 source "$SCRIPT_DIR/config.sh"
 
 #Instance configuration
-IMAGE_NAME="Ubuntu 22.04 LTS"
-NETWORK_NAME="NTNU-internal"
+IMAGE_NAME="Ubuntu Server 24.04 LTS (Noble Numbat) amd64"
+NETWORK_NAME="IntegrasjonsProsjektNetwork"
 KEY_NAME="managerIP"
 
 #Flavors
@@ -47,7 +47,7 @@ for instance in "$DB_NAME" "$API_NAME" "$LB_NAME"; do
 done
 
 echo "Assigning floating IP"
-FLOATING_IP=$(openstack floating ip create public -f value -c floating_ip_address)
+FLOATING_IP=$(openstack floating ip create ntnu-internal -f value -c floating_ip_address)
 openstack server add floating ip "$LB_NAME" "$FLOATING_IP"
 
 echo "Retrieving IPs"
