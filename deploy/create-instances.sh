@@ -15,7 +15,7 @@ source "$SCRIPT_DIR/config.sh"
 #Instance configuration
 IMAGE_NAME="Ubuntu 22.04 LTS"
 NETWORK_NAME="NTNU-internal"
-KEY_NAME="openstack-key"
+KEY_NAME="managerIP"
 
 #Flavors
 DB_FLAVOR="gx1.2c2r"
