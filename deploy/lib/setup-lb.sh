@@ -45,7 +45,7 @@ scp $SSH_OPTS "$BACKEND_DIR/docker-compose.lb.yml" ubuntu@$LB_IP:~/docker-compos
 
 #Start load balancer
 echo "Starting HAProxy"
-ssh $SSH_OPTS ubuntu@$LB_IP "docker-compose up -d"
+ssh $SSH_OPTS ubuntu@$LB_IP "docker compose up -d"
 
 #Wait for ready
 echo "Waiting for load balancer to start"

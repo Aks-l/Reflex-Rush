@@ -39,7 +39,7 @@ scp $SSH_OPTS -r "$BACKEND_DIR"/* ubuntu@$API_IP:~/
 
 #Build and run API
 echo "Building and starting API"
-ssh $SSH_OPTS ubuntu@$API_IP "docker-compose -f docker-compose.api.yml up -d --build"
+ssh $SSH_OPTS ubuntu@$API_IP "docker compose -f docker-compose.api.yml up -d --build"
 
 #Wait for setup to finish
 echo "Waiting for API to finish"

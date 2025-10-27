@@ -35,7 +35,7 @@ scp $SSH_OPTS "$BACKEND_DIR/DBSchema.sql" ubuntu@$DB_IP:~/
 echo "Starting database"
 ssh $SSH_OPTS ubuntu@$DB_IP << EOF
 export DB_PASSWORD='$DB_PASSWORD'
-docker-compose up -d
+docker compose up -d
 EOF
 
 #Wait for ready
