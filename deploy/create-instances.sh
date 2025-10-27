@@ -51,9 +51,9 @@ FLOATING_IP=$(openstack floating ip create ntnu-internal -f value -c floating_ip
 openstack server add floating ip "$LB_NAME" "$FLOATING_IP"
 
 echo "Retrieving IPs"
-DB_IP=$(openstack server show "$DB_NAME" -f value -c addresses | cut -d'=' -f2)
-API_IP=$(openstack server show "$API_NAME" -f value -c addresses | cut -d'=' -f2)
-LB_IP=$(openstack server show "$LB_NAME" -f value -c addresses | cut -d'=' -f2 | cut -d',' -f1)
+DB_IP=$(openstack server show "$DB_NAME" -f json -c addresses | jq -r '.addresses.IntegrasjonsProsjektNetwork[0]')
+API_IP=$(openstack server show "$API_NAME" -f json -c addresses | jq -r '.addresses.IntegrasjonsProsjektNetwork[0]')
+LB_IP=$(openstack server show "$LB_NAME" -f json -c addresses | jq -r '.addresses.IntegrasjonsProsjektNetwork[0]')
 
 echo "Updating config.sh"
 sed -i "s|^export DB_IP=.*|export DB_IP=\"$DB_IP\"|" "$SCRIPT_DIR/config.sh"
