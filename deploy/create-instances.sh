@@ -4,13 +4,14 @@ set -e
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
-#Check if config.sh exists
-if [ ! -f "$SCRIPT_DIR/config.sh" ]; then
-    echo "Error: config.sh not found"
+
+#Check config exists
+if [ ! -f "$CONFIG_PATH" ]; then
+    echo "Error: config.sh not found at $CONFIG_PATH"
     exit 1
 fi
 
-source "$SCRIPT_DIR/config.sh"
+source "$CONFIG_PATH"
 
 #Instance configuration
 IMAGE_NAME="Ubuntu Server 24.04 LTS (Noble Numbat) amd64"
