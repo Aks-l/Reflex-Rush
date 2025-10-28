@@ -26,7 +26,7 @@ var start_tab := 0
 var username = "alice"
 var limit = "100"
 var current_mode = "singleplayer" #Default starting board
-var current_period = "monthlyscores"
+var current_period = "dailyscores"
 
 @onready var http_node := $restapi
 
