@@ -29,6 +29,7 @@ static func join_mm(ws:WebSocketPeer, player_id:int):
 	var req = {
 			"type": "queue_me",
 			"player_id": player_id,
+			"mode": "casual"
 		}
 	var payload = JSON.stringify(req)
 	print("WS -> ", payload)
