@@ -3,15 +3,28 @@ extends Control
 class PlayerEntry:
 	extends RefCounted
 	var name: String
-	var score: int
+	var score: float
 
 	static func from_dict(d: Dictionary) -> PlayerEntry:
 		var p: PlayerEntry = PlayerEntry.new()
-		p.name = String(d.get("name", "guest"))
-		p.score = int(d.get("score", 0))
+		p.name = String(d.get("username", "guest"))
+		p.score = float(d.get("score", 0.0))
 		return p
+# Needs to be in the order they have their content added 
+@onready var leaderboard_containers := [
+	$TabContainer/Global/GlobalContainer,
+	$TabContainer/Friends/FriendsContainer
+]
+@onready var local: VBoxContainer = $TabContainer/Local/LocalContainer
 
-@onready var container: VBoxContainer = $ScrollContainer/VBoxContainer
+var board_index := 0
+#TODO: hardcoded for now
+var username = "alice"
+var limit = "10"
+
+@onready var http_node := $restapi
+
+signal query_done
 var entry_scene: PackedScene = preload("res://menuScenes/leader_board_entry.tscn")
 
 const LEADBOARDFILEPATH: String = "user://leaderboard.ndjson"
@@ -29,10 +42,20 @@ func _ready() -> void:
 		return_button.pressed.connect(_on_return_pressed)
 
 	var data: Array[PlayerEntry] = load_from_file()
-	populate_leaderboard(data)
+	#Load in leaderboards from database, optional check here if user has internet connection
+	load_leaderboards()
+	#load in local leaderboard
+	populate_leaderboard(data,local)
+	
+func load_leaderboards() -> void:
+	http_node.get_request("http://localhost:8080/leaderboard/monthlyscores/?mode=multiplayer")
+	#TODO: hardcoded mode and table in request
+	await query_done
+	http_node.get_request("http://localhost:8080/leaderboard/friends/?username="+username+"&"+limit)
+	#TODO: hardcoded username in request
 
 ## Populate the leaderboard UI with player data
-func populate_leaderboard(players_data: Array[PlayerEntry]) -> void:
+func populate_leaderboard(players_data: Array[PlayerEntry],board: VBoxContainer) -> void:
 	var i: int = 0
 	while i < players_data.size():
 		var player: PlayerEntry = players_data[i]
@@ -45,11 +68,11 @@ func populate_leaderboard(players_data: Array[PlayerEntry]) -> void:
 
 		rank_lbl.text = str(i + 1)
 		name_lbl.text = player.name
-		score_lbl.text = str(player.score)
+		score_lbl.text = "%.2f" % player.score
 		country_lbl.text = "Norway"	# hardcoded for now
 		country_icon.texture = load("res://moles/moleBLUE.png") as Texture2D	# hardcoded for now
-
-		container.add_child(entry)
+		if (board != null):
+			board.add_child(entry)
 		i += 1
 
 ## Load player data from file, return empty array if file missing or error
@@ -77,3 +100,16 @@ func load_from_file() -> Array[PlayerEntry]:
 ## Handle return to main menu
 func _on_return_pressed() -> void:
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
+
+func _on_restapi_request_done(data: Variant) -> void:	
+	if typeof(data) != TYPE_ARRAY:
+		push_error("Unexpected data format: $s" % typeof(data))
+		return
+	var entries: Array[PlayerEntry] = []
+	for x in data:
+		var entry = PlayerEntry.from_dict(x)
+		entries.append(entry)
+	print(data)
+	populate_leaderboard(entries,leaderboard_containers[board_index])
+	board_index+=1
+	emit_signal("query_done")

@@ -52,7 +52,7 @@ func main() {
 	mux.HandleFunc("/ws/match", handlers.WSMux(db))
 
 	mux.HandleFunc("/leaderboard", handlers.LeaderboardHandler(db))
-	mux.HandleFunc("/leaderboard/", handlers.LeaderboardHandler(db))
+	mux.HandleFunc("/leaderboard/{period}/", handlers.LeaderboardHandler(db))
 	mux.HandleFunc("/scores/", handlers.ScoreHandler(db))
 	mux.HandleFunc("/scores/{id}/", handlers.ScoreHandler(db))
 	log.Println("Server listening on :8080")
