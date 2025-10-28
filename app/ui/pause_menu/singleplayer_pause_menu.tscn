@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3 uid="uid://c4yf5mgm8j8vc"]
 
-[ext_resource type="Script" path="res://ui/pause_menu/singleplayer_pause_menu.gd" id="1_kousl"]
+[ext_resource type="Script" uid="uid://du3yndj0txlml" path="res://ui/pause_menu/singleplayer_pause_menu.gd" id="1_kousl"]
 [ext_resource type="Theme" uid="uid://b8llt17ymeiar" path="res://themes/menuTheme.tres" id="2_zo6cc"]
 
 [node name="SingleplayerPauseMenu" type="Control"]

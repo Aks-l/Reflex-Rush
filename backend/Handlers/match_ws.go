@@ -20,6 +20,7 @@ type wsIn struct {
 	Type      string  `json:"type"`
 	PlayerID  int64   `json:"player_id,omitempty"`
 	NewScore  float32 `json:"new_score,omitempty"`
+	EmoteID   int64   `json:"emote_id,omitempty"`
 }
 
 type wsOut struct {
@@ -35,6 +36,9 @@ type wsOut struct {
 	// score_update fanout
 	FromID     int64   `json:"from_id,omitempty"`
 	Score      float32 `json:"score,omitempty"`
+
+	// emotes
+	EmoteID   int64   `json:"emote_id,omitempty"`
 }
 
 // --------- connection + registries ---------
@@ -217,8 +221,32 @@ func WSMux(db *sql.DB) http.HandlerFunc {
 						Score:  in.NewScore,
 					})
 				}
-				// (optional) persist score in DB here if you have a table:
-				// _ = mm.UpdateScore(ctx, db, thisPlayer, in.NewScore)
+			
+			case "emote":
+				if thisPlayer == 0 {
+					_ = c.sendJSON(wsOut{Type: "error", Info: "not_identified"})
+					continue
+				}
+				// lookup opponent
+				opponent.Lock()
+				oppID, ok := opponent.m[thisPlayer]
+				opponent.Unlock()
+				if !ok || oppID == 0 {
+					_ = c.sendJSON(wsOut{Type: "error", Info: "not_in_match"})
+					continue
+				}
+
+				// send to opponent if connected
+				ingame.Lock()
+				oppConn := ingame.m[oppID]
+				ingame.Unlock()
+				if oppConn != nil {
+					_ = oppConn.sendJSON(wsOut{
+						Type:    "emote",
+						FromID:  thisPlayer,
+						EmoteID: in.EmoteID,
+					})
+				}
 
 			default:
 				_ = c.sendJSON(wsOut{Type: "error", Info: "unknown_type"})

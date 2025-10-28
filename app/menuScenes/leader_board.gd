@@ -1,7 +1,5 @@
 extends Control
 
-
-
 class PlayerEntry:
 	extends RefCounted
 	var name: String
@@ -27,7 +25,7 @@ var start_tab := 0
 #TODO: hardcoded for now
 var username = "alice"
 var limit = "100"
-var current_mode = "multiplayer"
+var current_mode = "singleplayer" #Default starting board
 var current_period = "monthlyscores"
 
 @onready var http_node := $restapi
@@ -51,6 +49,8 @@ func _ready() -> void:
 		return_button.pressed.connect(_on_return_pressed)
 
 	var data: Array[PlayerEntry] = load_from_file()
+	
+	clear_leaderboard()
 	#Load in leaderboards from database, optional check here if user has internet connection
 	load_leaderboards()
 	#load in local leaderboard
