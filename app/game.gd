@@ -27,7 +27,7 @@ const GameManager = preload("res://game/gameplay/managers/game_manager.gd")
 @onready var http_node := $restapi
 
 ##Ruleset configuration
-@export_group("Gameplay Ruleset")
+@export_group("Gameplay Ruleset")	
 ##Selected ruleset
 @export var ruleset: GameplayRuleset
 
@@ -38,7 +38,9 @@ const GameManager = preload("res://game/gameplay/managers/game_manager.gd")
 @onready var grid_manager: GridManager = $GridManager
 @onready var spawn_controller: SpawnController = $SpawnController
 @onready var mole_spawner: MoleSpawner = $MoleSpawner
-
+@onready var EmoteButton: Button = $EmoteButton
+@onready var EmoteSelector = $EmoteSelector
+@onready var ResvEmote = $CanvasLayer/ResvEmote
 
 var _score_mgr: ScoreManager
 var _rng := RandomNumberGenerator.new()
@@ -52,9 +54,16 @@ func _set_seed(_seed:int):
 
 func _ready():
 	if is_multiplayer:
+
+		EmoteButton.connect("pressed", EmoteSelector.toggle_visible)
+		EmoteButton.visible = true
+
+		# Initialize TopBar via interface (NullTopBar absorbs calls if missing)
 		topbar = MultiplayerPlayerTopBar
+
 	else:
 		topbar = SinglePlayerTopBar
+	
 	topbar = topbar.instantiate() as BaseTopBar
 	add_child(topbar)
 
@@ -154,7 +163,13 @@ func _process(_delta: float) -> void:
 		if st == WebSocketPeer.STATE_OPEN or st == WebSocketPeer.STATE_CLOSING:
 			var resp = WSHandlers.recieve_messages(ws)
 			if resp:
-				if resp.type == "score_update":
+
+				if resp.get("type", null) == "emote" and resp.get("emote_id", null) != null:
+					ResvEmote.texture = EmoteHandler.recieve_emote(resp.emote_id)
+					await get_tree().create_timer(1.5).timeout
+					ResvEmote.texture = null
+
+				if resp.get("type", null) == "score_update":
 					topbar.set_opp_score(resp.score)
 
 

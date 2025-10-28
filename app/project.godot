@@ -20,6 +20,7 @@ config/icon="res://images/icon.svg"
 MatchContext="*res://autoload/MatchContext.gd"
 Settings="*res://autoload/settings.gd"
 UIManager="*res://ui/ui_manager/ui_manager.tscn"
+EmoteHandler="*res://ui/emote_manager/EmoteHandler.gd"
 
 [display]
 

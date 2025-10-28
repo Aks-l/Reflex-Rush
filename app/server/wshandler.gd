@@ -29,6 +29,7 @@ static func join_mm(ws:WebSocketPeer, player_id:int):
 	var req = {
 			"type": "queue_me",
 			"player_id": player_id,
+			"mode": "casual"
 		}
 	var payload = JSON.stringify(req)
 	print("WS -> ", payload)
@@ -42,6 +43,18 @@ static func send_score(ws:WebSocketPeer, player_id: int, new_score: float):
 	}
 	var payload = JSON.stringify(req)
 	ws.send_text(payload)
+	print("WS -> ", payload)
+
+static func send_emote(ws:WebSocketPeer, player_id: int, emote: int):
+	var req = {
+		"type": "emote",
+		"player_id": player_id,
+		"emote_id": emote
+	}
+	var payload = JSON.stringify(req)
+	print("sending...")
+	if ws:
+		ws.send_text(payload)
 	print("WS -> ", payload)
 
 static func recieve_messages(ws:WebSocketPeer) -> Dictionary:
