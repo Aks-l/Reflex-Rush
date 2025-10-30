@@ -1,7 +1,9 @@
-[gd_scene load_steps=5 format=3 uid="uid://drpo5j6y0i36p"]
+[gd_scene load_steps=6 format=3 uid="uid://drpo5j6y0i36p"]
 
 [ext_resource type="Script" uid="uid://bol3nynjsnyac" path="res://menuScenes/main_menu/mainmenu.gd" id="1_pyixb"]
+[ext_resource type="Theme" uid="uid://b8llt17ymeiar" path="res://themes/menuTheme.tres" id="1_kna63"]
 [ext_resource type="PackedScene" uid="uid://dn7b3d4uuhsug" path="res://menuScenes/components/generic_button/generic_button.tscn" id="2_d2nv2"]
+[ext_resource type="FontFile" uid="uid://bbkfj5vv8dge6" path="res://themes/fonts/Orbitron-Bold.ttf" id="3_orbitron"]
 [ext_resource type="Texture2D" uid="uid://bt3ytdgs5o2qq" path="res://images/reflex_rush_logo.png" id="4_ick24"]
 [ext_resource type="PackedScene" uid="uid://bq8vx3h4m5n2p" path="res://menuScenes/components/menu_background/menu_background.tscn" id="5_sdfma"]
 
@@ -77,6 +79,27 @@ grow_horizontal = 2
 texture = ExtResource("4_ick24")
 expand_mode = 5
 stretch_mode = 4
+
+[node name="LimitLabel" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -150.0
+offset_top = -80.0
+offset_right = 150.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("3_orbitron")
+theme_override_font_sizes/font_size = 20
+text = "Total matches left today: 20
+Ranked matches left today: 10"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [connection signal="pressed" from="VBoxContainer/SinglePlayerButton" to="." method="_on_single_player_button_pressed"]
 [connection signal="pressed" from="VBoxContainer/GenericButton" to="." method="_on_multiplayer_pressed"]
