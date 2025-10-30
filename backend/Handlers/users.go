@@ -289,7 +289,6 @@ func validateID(id string) (int64, error) {
 	return idInt, nil
 }
 
-
 // Gets a single user by ID
 // Expects: GET request with "id" path parameter
 // Returns: 200 OK with user details, or appropriate error
@@ -336,8 +335,6 @@ func getUserHandler(db *sql.DB) http.HandlerFunc {
 		util.WriteJSONResponse(w, user, http.StatusOK)
 	}
 }
-
-
 
 // Creates a new user account with the provided information
 // Expects: POST request with user data in JSON format
@@ -395,7 +392,6 @@ func postUserHandler(db *sql.DB) http.HandlerFunc {
 	}
 }
 
-
 // Deletes a user by ID
 // Expects: DELETE request with "id" query parameter
 // Returns: 200 OK on success, or appropriate error
@@ -442,7 +438,6 @@ func deleteUserHandler(db *sql.DB) http.HandlerFunc {
 		util.WriteJSONResponse(w, map[string]string{"status": "user deleted"}, http.StatusOK)
 	}
 }
-
 
 // Updates user fields based on provided data
 // Expects: PUT request with "id" query parameter and update data in JSON body
@@ -520,8 +515,6 @@ func putUserHandler(db *sql.DB) http.HandlerFunc {
 	}
 }
 
-
-
 // Updates user fields based on provided data
 // Expects: PATCH request with "id" query parameter and update data in JSON body
 // Returns: 200 OK with updated user details, or appropriate error
@@ -568,4 +561,3 @@ func UserHandler(db *sql.DB) http.HandlerFunc {
 		}
 	}
 }
-
