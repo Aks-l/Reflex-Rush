@@ -72,3 +72,14 @@ type LeaderboardEntry struct {
 	Username *string  `json:"username"`
 	Mode     *string  `json:"mode"` // TODO possibly change to enum
 }
+
+type Stats struct {
+	GamesPlayed       int64   `json:"games_played"`
+	TopScore          float64 `json:"top_score"`
+	AverageScore      float64 `json:"average_score"`
+	MultiplayerScore  float64 `json:"top_multiplayer_score"`
+	SingleplayerScore float64 `json:"top_singleplayer_score"`
+	CustomScore       float64 `json:"top_custom_score"`
+	TotalWins         int64   `json:"total_wins"`
+	TotalLosses       int64   `json:"total_losses"`
+}
