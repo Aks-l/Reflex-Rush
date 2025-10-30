@@ -39,7 +39,7 @@ const MAIN_MENU_SCENE: String = "res://menuScenes/main_menu/mainmenu.tscn"
 @export var return_button_path: NodePath = NodePath("")
 @onready var return_button: Button = get_node_or_null(return_button_path) as Button
 
-## Initialize with data from file
+##Initialize with data from file
 func _ready() -> void:
 	tab_container.current_tab = start_tab
 	var abs_path: String = ProjectSettings.globalize_path(LEADBOARDFILEPATH)
@@ -56,7 +56,7 @@ func _ready() -> void:
 	#load in local leaderboard
 	populate_leaderboard(data,local)
 
-#Loads in external leaderboards from the database
+##Loads in external leaderboards from the database
 func load_leaderboards() -> void:
 	 # @see _on_restapi_request_done for usage of boardindex
 	board_index = 0
@@ -67,7 +67,7 @@ func load_leaderboards() -> void:
 	#TODO: hardcoded username in request
 	check_for_empty_tab(start_tab)
 
-## Populate the leaderboard UI with player data
+##Populate the leaderboard UI with player data
 func populate_leaderboard(players_data: Array[PlayerEntry],board: VBoxContainer) -> void:
 	var i: int = 0
 	while i < players_data.size():
@@ -88,7 +88,7 @@ func populate_leaderboard(players_data: Array[PlayerEntry],board: VBoxContainer)
 			board.add_child(entry)
 		i += 1
 
-## Load player data from file, return empty array if file missing or error
+##Load player data from file, return empty array if file missing or error
 func load_from_file() -> Array[PlayerEntry]:
 	var list: Array[PlayerEntry] = []
 	if not FileAccess.file_exists(LEADBOARDFILEPATH):
@@ -110,10 +110,10 @@ func load_from_file() -> Array[PlayerEntry]:
 		list.sort_custom(func(a, b): return a["score"] > b["score"])
 	return list
 
-## Handle return to main menu
+##Handle return to main menu
 func _on_return_pressed() -> void:
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
-# handles a http request being completed, mainly which boards should receive the acquired data
+##Handles a http request being completed, mainly which boards should receive the acquired data
 func _on_restapi_request_done(data: Variant) -> void:	
 	if typeof(data) != TYPE_ARRAY:
 		push_error("Unexpected data format: $s" % typeof(data))
@@ -127,13 +127,13 @@ func _on_restapi_request_done(data: Variant) -> void:
 	#lets in the next leaderboard in the que
 	emit_signal("query_done")
 
-# Clears all leaderboards of their current data
+##Clears all leaderboards of their current data
 func clear_leaderboard():
 	for board in leaderboard_containers:
 		for child in board.get_children():
 			child.queue_free()
 
-#Handles a new mode being selected and reload the board
+##Handles a new mode being selected and reload the board
 func _on_option_button_item_selected(index: int) -> void:
 	match index:
 		0:  current_mode = "singleplayer"
@@ -142,7 +142,7 @@ func _on_option_button_item_selected(index: int) -> void:
 	clear_leaderboard()
 	load_leaderboards()
 
-#Handles a new mode being selected and reload the board
+##Handles a new mode being selected and reload the board
 func _on_period_option_button_item_selected(index: int) -> void:
 	match index:
 		0:  current_period = "dailyscores"
@@ -151,12 +151,12 @@ func _on_period_option_button_item_selected(index: int) -> void:
 	clear_leaderboard()
 	load_leaderboards()
 
-# occurs if user switches tabs
+##Occurs if user switches tabs
 func _on_tab_container_tab_changed(tab: int) -> void:
 	check_for_empty_tab(tab)
 
-# Checks if the given tab contains any data, and makes an error message visible if it is
-# @param tab: the index of the tab 0,1,2 ...
+##Checks if the given tab contains any data, and makes an error message visible if it is
+##@param tab: the index of the tab 0,1,2 ...
 func check_for_empty_tab(tab: int) -> void:
 	var current_tab = tab_container.get_child(tab)
 	# 0 becasue its the scrollcontainers first and only child
