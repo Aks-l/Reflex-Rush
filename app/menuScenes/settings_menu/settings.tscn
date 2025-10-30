@@ -106,6 +106,7 @@ layout_mode = 2
 text = "Style"
 
 [node name="CBRow" type="HBoxContainer" parent="PanelContainer/SettingsMenu/VBoxContainer"]
+custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
 
 [node name="CBDropdown" parent="PanelContainer/SettingsMenu/VBoxContainer/CBRow" instance=ExtResource("3_r8k4m")]
@@ -113,7 +114,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 button_scene = ExtResource("1_cgyj3")
-options = Array[String](["None", "Protanopia (Red-Green)", "Deuteranopia (Red-Green)", "Tritanopia (Blue-Yellow)"])
+options = Array[String](["Normal", "Protanopia (Red-Green)", "Deuteranopia (Red-Green)", "Tritanopia (Blue-Yellow)"])
 dropdown_button_path = NodePath("CBButton")
 dropdown_font_size = 20
 
@@ -121,7 +122,7 @@ dropdown_font_size = 20
 unique_name_in_owner = true
 layout_mode = 2
 anchors_preset = 0
-text = "Color Correction ▼"
+text = "Color Mode ▼"
 
 [node name="HapticsCheck" type="CheckBox" parent="PanelContainer/SettingsMenu/VBoxContainer"]
 unique_name_in_owner = true

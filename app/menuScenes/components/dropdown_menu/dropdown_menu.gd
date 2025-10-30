@@ -94,7 +94,14 @@ func open_dropdown() -> void:
 	var button_global_pos = main_button.global_position
 	var button_bottom = button_global_pos + Vector2(0, main_button.size.y + option_spacing)
 	
-	popup_panel.popup(Rect2i(button_bottom, Vector2i(main_button.size.x, 0)))
+	#Calculate required width based on content
+	var required_width = main_button.size.x
+	for child in dropdown_container.get_children():
+		if child is Button:
+			child.reset_size()
+			required_width = max(required_width, child.size.x)
+	
+	popup_panel.popup(Rect2i(button_bottom, Vector2i(required_width, 0)))
 
 ##Close dropdown and hide subbuttons
 func close_dropdown() -> void:
