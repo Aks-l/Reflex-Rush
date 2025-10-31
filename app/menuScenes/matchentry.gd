@@ -9,5 +9,5 @@ func set_data(name: String, enemyname: String,score: Variant,enemyscore: Variant
 	$enemyVBoxContainer/enemyscore.text = str(enemyscore)
 	$enemyVBoxContainer/enemyresult.text = enemyresult.capitalize()
 
-	$Date.text = date.split("T")[0] 
+	$VBoxContainer/Date.text = date.split("T")[0] 
 	

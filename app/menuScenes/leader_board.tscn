@@ -1,7 +1,8 @@
-[gd_scene load_steps=4 format=3 uid="uid://bl67lxilfu1t8"]
+[gd_scene load_steps=5 format=3 uid="uid://bl67lxilfu1t8"]
 
 [ext_resource type="Script" uid="uid://cc30cfi1kw632" path="res://menuScenes/leader_board.gd" id="1_4rx8u"]
 [ext_resource type="PackedScene" uid="uid://dn7b3d4uuhsug" path="res://menuScenes/components/generic_button/generic_button.tscn" id="1_cxxxr"]
+[ext_resource type="PackedScene" uid="uid://bq8vx3h4m5n2p" path="res://menuScenes/components/menu_background/menu_background.tscn" id="2_g75fb"]
 [ext_resource type="PackedScene" uid="uid://bbg04veltw3qx" path="res://api/restapi.tscn" id="3_4rx8u"]
 
 [node name="leaderBoard" type="Control"]
@@ -13,6 +14,9 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_4rx8u")
 metadata/_edit_use_anchors_ = true
+
+[node name="MenuBackground" parent="." instance=ExtResource("2_g75fb")]
+layout_mode = 1
 
 [node name="BottomMargin" type="MarginContainer" parent="."]
 layout_mode = 1

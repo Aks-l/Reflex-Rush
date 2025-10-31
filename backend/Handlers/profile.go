@@ -203,12 +203,10 @@ func getUserStats(db *sql.DB, username string) (*models.Stats, error) {
 	err = db.QueryRow(`
 		SELECT COUNT(*) 
 		FROM matches m
-		JOIN users u1 ON m.player1_id = u1.id
-		JOIN users u2 ON m.player2_id = u2.id
-		WHERE (u1.username = $1 OR u2.username = $1)
-		AND COALESCE(m.winner_id, 0) != u1.id
-		AND COALESCE(m.winner_id, 0) != u2.id
+		JOIN users u ON (m.player1_id = u.id OR m.player2_id = u.id)
+		WHERE u.username = $1
 		AND m.winner_id IS NOT NULL
+		AND m.winner_id != u.id
 	`, username).Scan(&stats.TotalLosses)
 	if err != nil {
 		return nil, err

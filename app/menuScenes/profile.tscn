@@ -1,7 +1,8 @@
-[gd_scene load_steps=4 format=3 uid="uid://bcmawebopox6v"]
+[gd_scene load_steps=5 format=3 uid="uid://bcmawebopox6v"]
 
 [ext_resource type="Script" uid="uid://b0moxvepj0eq1" path="res://menuScenes/profile.gd" id="1_7qwdi"]
 [ext_resource type="PackedScene" uid="uid://bbg04veltw3qx" path="res://api/restapi.tscn" id="2_7qwdi"]
+[ext_resource type="PackedScene" uid="uid://bq8vx3h4m5n2p" path="res://menuScenes/components/menu_background/menu_background.tscn" id="2_62wde"]
 [ext_resource type="PackedScene" uid="uid://dn7b3d4uuhsug" path="res://menuScenes/components/generic_button/generic_button.tscn" id="3_lfck7"]
 
 [node name="profile" type="Control"]
@@ -10,6 +11,11 @@ anchors_preset = 0
 offset_right = 412.0
 offset_bottom = 742.0
 script = ExtResource("1_7qwdi")
+
+[node name="MenuBackground" parent="." instance=ExtResource("2_62wde")]
+layout_mode = 1
+grow_horizontal = 1
+grow_vertical = 1
 
 [node name="MarginContainer" type="MarginContainer" parent="."]
 layout_mode = 1
