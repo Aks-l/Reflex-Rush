@@ -286,10 +286,14 @@ func local_save_game(score: float, name: String = "guest") -> void:
 	f.close()
 
 func send_to_leaderboard():
-	#TODO: fix username and mode
+	print("score sent")
+	var mode: String = "singleplayer"
+	if is_multiplayer:
+		mode = "multiplayer"
+	#TODO: fix username
 	var body = {
 		"username" : "alice",	 
-		"mode": "multiplayer",
+		"mode": mode,
 		"value": _score_mgr.score
 	}
 	http_node.payload_request(APIPATH,body,HTTPClient.METHOD_POST)

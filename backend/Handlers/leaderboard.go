@@ -100,7 +100,7 @@ func parseLeaderboardParams(r *http.Request) (*LeaderboardParams, error) {
 	}
 
 	if table != "friends" {
-		validModes := map[string]bool{"singleplayer": true, "multiplayer": true}
+		validModes := map[string]bool{"singleplayer": true, "multiplayer": true, "custom": true}
 
 		if !validModes[mode] {
 			return nil, fmt.Errorf("invalid mode")
