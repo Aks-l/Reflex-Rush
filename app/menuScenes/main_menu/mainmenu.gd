@@ -51,15 +51,14 @@ func _update_limit_display() -> void:
 	if limit_label:
 		var total_left := _match_limiter.get_total_remaining()
 		var ranked_left := _match_limiter.get_ranked_remaining()
-		limit_label.text = "Total daily matches left: %d\nRanked daily matches left: %d" % [total_left, ranked_left]
+		limit_label.text = "Daily matches left: %d\nRanked matches left: %d" % [total_left, ranked_left]
 
 ## Update button enabled/disabled states
 func _update_button_states() -> void:
 	var can_play_any := _match_limiter.can_play_any()
-	var can_play_ranked := _match_limiter.can_play_ranked()
 	
 	if single_player_button:
 		single_player_button.disabled = not can_play_any
 	
 	if multiplayer_button:
-		multiplayer_button.disabled = not can_play_ranked
+		multiplayer_button.disabled = not can_play_any

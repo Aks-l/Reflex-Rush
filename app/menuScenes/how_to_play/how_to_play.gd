@@ -1,6 +1,6 @@
 extends Control
 
-@onready var _back_button: Button = $MarginContainer/VBoxContainer/Buttons/BackButton
+@onready var _back_button: Button = $MarginContainer/ScrollContainer/VBoxContainer/Buttons/BackButton
 
 func _ready() -> void:
 	_back_button.pressed.connect(_on_back_pressed)
