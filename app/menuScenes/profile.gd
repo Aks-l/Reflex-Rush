@@ -4,6 +4,7 @@ extends Control
 @onready var http_node := $restapi
 
 var stats_row = load("res://menuScenes/Statsentry.tscn")
+var match_row = load("res://menuScenes/matchentry.tscn")
 var url = "http://localhost:8080/"
 var username = "alice"
 var string = '{"games played":4,"top score":180.6,"average score":156.275001525879,"top multiplayer score":160.5,"top singleplayer score":180.6,"top custom score":123.5,"total wins":0,"total losses":0}'
@@ -26,7 +27,25 @@ func create_stats(data):
 			row.set_data(key, value)
 			stats_container.add_child(row)
 func create_matches(data):
-	pass
+	if typeof(data) == TYPE_ARRAY:
+		for match_data in data:
+			var row = match_row.instantiate()
+			
+			var username = match_data.get("username", "")
+			var opponent = match_data.get("opponent_username", "")
+			var score = match_data.get("score", "")
+			var opponent_score = match_data.get("opponent_score", "")
+			var result = match_data.get("result", "")
+			var date = match_data.get("date", "")
+			
+			var enemy_result = "win"
+			if result == "win":
+				enemy_result = "loss"
+				
+			row.set_data(username,opponent,score,opponent_score,result,enemy_result,date)
+			$ScrollContainer/VBoxContainer.add_child(row)
+			
+		
 	
 
 func _on_restapi_request_done(data: Variant) -> void:
