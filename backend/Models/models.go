@@ -83,3 +83,17 @@ type Stats struct {
 	TotalWins         int64   `json:"Total wins"`
 	TotalLosses       int64   `json:"Total losses"`
 }
+
+type Match struct {
+	Username1 string `json:"username"`
+	Username2 string `json:"opponent_username"`
+	Score1    string `json:"score"`
+	Score2    string `json:"opponent_score"`
+	Result    string `json:"result"` // "win", "loss", "draw"
+	Date      string `json:"date"`   // ISO 8601 format
+}
+
+type Profile struct {
+	Stats   Stats   `json:"stats"`
+	Matches []Match `json:"matches"`
+}

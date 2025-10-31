@@ -29,3 +29,7 @@ func _on_multiplayer_pressed() -> void:
 
 func _on_how_to_play_pressed() -> void:
 	get_tree().change_scene_to_file("res://menuScenes/how_to_play/how_to_play.tscn")
+
+
+func _on_profile_button_pressed() -> void:
+	get_tree().change_scene_to_file("res://menuScenes/profile.tscn")

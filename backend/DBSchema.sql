@@ -197,8 +197,63 @@ CREATE TABLE IF NOT EXISTS matches (
     player1_id  BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     player2_id  BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     seed        BIGINT NOT NULL,
+    date_added  TIMESTAMPTZ NOT NULL DEFAULT now(),
     winner_id   BIGINT REFERENCES users(id) ON DELETE SET NULL
 );
+
+-- Insert matches between alice (id=1) and charlie (id=3)
+INSERT INTO matches (player1_id, player2_id, seed, date_added, winner_id) VALUES
+(1, 3, 123456, now() - INTERVAL '10 days', 1),  -- Alice wins
+(3, 1, 234567, now() - INTERVAL '9 days', 3),   -- Charlie wins
+(1, 3, 345678, now() - INTERVAL '8 days', 1),   -- Alice wins
+(1, 3, 456789, now() - INTERVAL '7 days', 3),   -- Charlie wins
+(3, 1, 567890, now() - INTERVAL '6 days', 1),   -- Alice wins
+(1, 3, 678901, now() - INTERVAL '5 days', NULL),-- Draw
+(3, 1, 789012, now() - INTERVAL '4 days', 3),   -- Charlie wins
+(1, 3, 890123, now() - INTERVAL '3 days', 1),   -- Alice wins
+(3, 1, 901234, now() - INTERVAL '2 days', 1),   -- Alice wins
+(1, 3, 112345, now() - INTERVAL '1 day', 3),    -- Charlie wins
+(3, 1, 223456, now() - INTERVAL '12 hours', 1), -- Alice wins
+(1, 3, 334567, now() - INTERVAL '6 hours', 3);  -- Charlie wins
+
+-- Insert multiplayer scores above
+INSERT INTO scores (username, mode, value, recorded_at) VALUES
+
+('alice', 'multiplayer', 185.30, now() - INTERVAL '10 days'),
+('charlie', 'multiplayer', 142.75, now() - INTERVAL '10 days'),
+
+('charlie', 'multiplayer', 178.50, now() - INTERVAL '9 days'),
+('alice', 'multiplayer', 155.20, now() - INTERVAL '9 days'),
+
+('alice', 'multiplayer', 192.80, now() - INTERVAL '8 days'),
+('charlie', 'multiplayer', 168.40, now() - INTERVAL '8 days'),
+
+('charlie', 'multiplayer', 195.60, now() - INTERVAL '7 days'),
+('alice', 'multiplayer', 172.30, now() - INTERVAL '7 days'),
+
+('alice', 'multiplayer', 201.50, now() - INTERVAL '6 days'),
+('charlie', 'multiplayer', 188.90, now() - INTERVAL '6 days'),
+
+('alice', 'multiplayer', 175.75, now() - INTERVAL '5 days'),
+('charlie', 'multiplayer', 175.75, now() - INTERVAL '5 days'),
+
+('charlie', 'multiplayer', 189.25, now() - INTERVAL '4 days'),
+('alice', 'multiplayer', 163.80, now() - INTERVAL '4 days'),
+
+('alice', 'multiplayer', 198.40, now() - INTERVAL '3 days'),
+('charlie', 'multiplayer', 177.55, now() - INTERVAL '3 days'),
+
+('alice', 'multiplayer', 205.90, now() - INTERVAL '2 days'),
+('charlie', 'multiplayer', 191.20, now() - INTERVAL '2 days'),
+
+('charlie', 'multiplayer', 202.15, now() - INTERVAL '1 day'),
+('alice', 'multiplayer', 187.60, now() - INTERVAL '1 day'),
+
+('alice', 'multiplayer', 210.30, now() - INTERVAL '12 hours'),
+('charlie', 'multiplayer', 195.45, now() - INTERVAL '12 hours'),
+
+('charlie', 'multiplayer', 215.80, now() - INTERVAL '6 hours'),
+('alice', 'multiplayer', 203.20, now() - INTERVAL '6 hours');
 
 INSERT INTO dailyscores (score_id) VALUES
 (50),

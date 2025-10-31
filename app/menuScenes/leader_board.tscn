@@ -45,13 +45,20 @@ offset_bottom = 27.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/side_margin = 0
+tab_alignment = 1
 current_tab = 0
 
 [node name="Global" type="ScrollContainer" parent="TabContainer"]
 layout_mode = 2
 metadata/_tab_index = 0
 
-[node name="GlobalContainer" type="VBoxContainer" parent="TabContainer/Global"]
+[node name="MarginContainer" type="MarginContainer" parent="TabContainer/Global"]
+layout_mode = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 30
+theme_override_constants/margin_right = 30
+
+[node name="GlobalContainer" type="VBoxContainer" parent="TabContainer/Global/MarginContainer"]
 layout_mode = 2
 
 [node name="Local" type="ScrollContainer" parent="TabContainer"]
@@ -59,7 +66,13 @@ visible = false
 layout_mode = 2
 metadata/_tab_index = 1
 
-[node name="LocalContainer" type="VBoxContainer" parent="TabContainer/Local"]
+[node name="MarginContainer" type="MarginContainer" parent="TabContainer/Local"]
+layout_mode = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 30
+theme_override_constants/margin_right = 30
+
+[node name="LocalContainer" type="VBoxContainer" parent="TabContainer/Local/MarginContainer"]
 layout_mode = 2
 
 [node name="Friends" type="ScrollContainer" parent="TabContainer"]
@@ -67,7 +80,13 @@ visible = false
 layout_mode = 2
 metadata/_tab_index = 2
 
-[node name="FriendsContainer" type="VBoxContainer" parent="TabContainer/Friends"]
+[node name="MarginContainer" type="MarginContainer" parent="TabContainer/Friends"]
+layout_mode = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 30
+theme_override_constants/margin_right = 30
+
+[node name="FriendsContainer" type="VBoxContainer" parent="TabContainer/Friends/MarginContainer"]
 layout_mode = 2
 
 [node name="restapi" parent="." instance=ExtResource("3_4rx8u")]

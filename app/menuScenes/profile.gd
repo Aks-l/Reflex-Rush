@@ -13,14 +13,29 @@ func _ready() -> void:
 func create_stats(data):
 	if typeof(data) == TYPE_DICTIONARY:
 		for key in data.keys():
-			var row = stats_row.instantiate()
-			var value
-			value = "%0.2f" % data[key]
-			row.set_data(key,value)
+			var row = stats_row.instantiate()	
+			var value = data[key]
+			if typeof(value) == TYPE_FLOAT:
+				#whole number converted to int
+				if is_equal_approx(value, round(value)):
+					value = str(int(value))
+				else:
+					value = "%0.2f" % value
+			else:
+				value = str(value)
+			row.set_data(key, value)
 			stats_container.add_child(row)
+func create_matches(data):
+	pass
+	
 
 func _on_restapi_request_done(data: Variant) -> void:
-	create_stats(data)
+		if typeof(data) == TYPE_DICTIONARY:
+			if data.has("stats"):
+				create_stats(data["stats"])
+
+			if data.has("matches"):
+				create_matches(data["matches"])
 
 
 func _on_generic_button_pressed() -> void:

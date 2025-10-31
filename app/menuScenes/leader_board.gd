@@ -12,10 +12,10 @@ class PlayerEntry:
 		return p
 # Needs to be in the order they have their content added 
 @onready var leaderboard_containers := [
-	$TabContainer/Global/GlobalContainer,
-	$TabContainer/Friends/FriendsContainer
+	$TabContainer/Global/MarginContainer/GlobalContainer,
+	$TabContainer/Friends/MarginContainer/FriendsContainer
 ]
-@onready var local: VBoxContainer = $TabContainer/Local/LocalContainer
+@onready var local: VBoxContainer = $TabContainer/Local/MarginContainer/LocalContainer
 @onready var tab_container = $TabContainer
 @onready var empty_state_label = $emptyboardlabel
 

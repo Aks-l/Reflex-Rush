@@ -4,7 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-    "math/rand"
+	"math/rand"
 )
 
 // Adds a user to the matchmaking queue
