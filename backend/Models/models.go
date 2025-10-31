@@ -74,12 +74,12 @@ type LeaderboardEntry struct {
 }
 
 type Stats struct {
-	GamesPlayed       int64   `json:"games_played"`
-	TopScore          float64 `json:"top_score"`
-	AverageScore      float64 `json:"average_score"`
-	MultiplayerScore  float64 `json:"top_multiplayer_score"`
-	SingleplayerScore float64 `json:"top_singleplayer_score"`
-	CustomScore       float64 `json:"top_custom_score"`
-	TotalWins         int64   `json:"total_wins"`
-	TotalLosses       int64   `json:"total_losses"`
+	GamesPlayed       int64   `json:"Games played"`
+	TopScore          float64 `json:"Top score"`
+	AverageScore      float64 `json:"Average score"`
+	MultiplayerScore  float64 `json:"Top multiplayer score"`
+	SingleplayerScore float64 `json:"Top singleplayer score"`
+	CustomScore       float64 `json:"Top custom score"`
+	TotalWins         int64   `json:"Total wins"`
+	TotalLosses       int64   `json:"Total losses"`
 }

@@ -1,0 +1,47 @@
+[gd_scene load_steps=4 format=3 uid="uid://bcmawebopox6v"]
+
+[ext_resource type="Script" uid="uid://b0moxvepj0eq1" path="res://menuScenes/profile.gd" id="1_7qwdi"]
+[ext_resource type="PackedScene" uid="uid://bbg04veltw3qx" path="res://api/restapi.tscn" id="2_7qwdi"]
+[ext_resource type="PackedScene" uid="uid://dn7b3d4uuhsug" path="res://menuScenes/components/generic_button/generic_button.tscn" id="3_lfck7"]
+
+[node name="profile" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 412.0
+offset_bottom = 742.0
+script = ExtResource("1_7qwdi")
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -72.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 50
+theme_override_constants/margin_top = 50
+theme_override_constants/margin_right = 50
+
+[node name="statscontainer" type="VBoxContainer" parent="MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="ScrollContainer" type="ScrollContainer" parent="MarginContainer"]
+layout_mode = 2
+
+[node name="restapi" parent="." instance=ExtResource("2_7qwdi")]
+
+[node name="GenericButton" parent="." instance=ExtResource("3_lfck7")]
+layout_mode = 1
+anchors_preset = 7
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -93.0
+offset_bottom = -30.0
+grow_vertical = 0
+text = "Return
+"
+
+[connection signal="request_done" from="restapi" to="." method="_on_restapi_request_done"]
+[connection signal="pressed" from="GenericButton" to="." method="_on_generic_button_pressed"]

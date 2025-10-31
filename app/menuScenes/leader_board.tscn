@@ -125,7 +125,7 @@ offset_right = 137.5
 offset_bottom = 19.5
 grow_horizontal = 2
 grow_vertical = 2
-text = "Error: unable to load board
+text = "Loading leaderboard ...
 "
 horizontal_alignment = 1
 
