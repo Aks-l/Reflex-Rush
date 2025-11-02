@@ -3,7 +3,12 @@
 set -e
 
 #Check arguments
-if [ "$#" -gt 1 ] || [ "$1" != "--wipe" ] && [ "$1" != "-w" ]; then
+if [ "$#" -gt 1 ]; then
+    echo "Usage: $0 [--wipe|-w]"
+    exit 1
+fi
+
+if [ "$#" -eq 1 ] && [ "$1" != "--wipe" ] && [ "$1" != "-w" ]; then
     echo "Usage: $0 [--wipe|-w]"
     exit 1
 fi
@@ -16,7 +21,7 @@ fi
 
 #Check config exists
 if [ ! -f "$CONFIG_PATH" ]; then
-    echo "Error: config.sh not found at $CONFIG_PATH"
+    echo "Error: config.sh not found at $CONFIG_PATH, remember to source deploy/config.sh"
     exit 1
 fi
 
