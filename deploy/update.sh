@@ -24,19 +24,17 @@ if [ -z "$DB_IP" ] || [ -z "$API_IP" ] || [ -z "$LB_IP" ] || [ -z "$SSH_KEY" ]; 
     exit 1
 fi
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-
 echo "Rebuilding all services"
 
 #Update DB
 echo "Updating database"
-"$SCRIPT_DIR/rebuild/rebuild-db.sh" $WIPE_FLAG
+"$PROJECT_ROOT/scripts/rebuild/rebuild-db.sh" $WIPE_FLAG
 
 #Update API
 echo "Updating API"
-"$SCRIPT_DIR/rebuild/rebuild-api.sh"
+"$PROJECT_ROOT/scripts/rebuild/rebuild-api.sh"
 
 #Update LB
 echo "Updating load balancer"
-"$SCRIPT_DIR/rebuild/rebuild-lb.sh"
+"$PROJECT_ROOT/scripts/rebuild/rebuild-lb.sh"
 echo "All services updated successfully"
