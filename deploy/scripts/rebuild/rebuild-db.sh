@@ -41,20 +41,20 @@ fi
 
 #Upload files
 echo "Uploading files"
-scp $SSH_OPTS "$BACKEND_DIR/docker-compose.db.yml" ubuntu@$DB_IP:~/docker-compose.yml > /dev/null 2>&1
-scp $SSH_OPTS "$BACKEND_DIR/DBSchema.sql" ubuntu@$DB_IP:~/ > /dev/null 2>&1
+scp $SSH_OPTS "$BACKEND_DIR/docker-compose.db.yml" ubuntu@$DB_IP:~/docker-compose.yml
+scp $SSH_OPTS "$BACKEND_DIR/DBSchema.sql" ubuntu@$DB_IP:~/
 
 #Stop database container
 echo "Stopping DB"
 if [ "$WIPE" = true ]; then
-    ssh $SSH_OPTS ubuntu@$DB_IP "docker compose down -v" > /dev/null 2>&1
+    ssh $SSH_OPTS ubuntu@$DB_IP "docker compose down -v"
 else
-    ssh $SSH_OPTS ubuntu@$DB_IP "docker compose down" > /dev/null 2>&1
+    ssh $SSH_OPTS ubuntu@$DB_IP "docker compose down"
 fi
 
 #Start database
 echo "Starting DB"
-ssh $SSH_OPTS ubuntu@$DB_IP << EOF > /dev/null 2>&1
+ssh $SSH_OPTS ubuntu@$DB_IP << EOF
 export DB_PASSWORD='$DB_PASSWORD'
 docker compose up -d
 EOF

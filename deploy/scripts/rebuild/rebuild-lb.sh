@@ -26,17 +26,17 @@ if [ ! -f "$BACKEND_DIR/deploy/haproxy.cfg.template" ]; then
 fi
 
 sed "s/{{API_HOST}}/$API_IP/g" "$BACKEND_DIR/deploy/haproxy.cfg.template" > /tmp/haproxy.cfg
-scp $SSH_OPTS /tmp/haproxy.cfg ubuntu@$LB_IP:~/haproxy.cfg > /dev/null 2>&1
-scp $SSH_OPTS "$BACKEND_DIR/docker-compose.lb.yml" ubuntu@$LB_IP:~/docker-compose.yml > /dev/null 2>&1
+scp $SSH_OPTS /tmp/haproxy.cfg ubuntu@$LB_IP:~/haproxy.cfg
+scp $SSH_OPTS "$BACKEND_DIR/docker-compose.lb.yml" ubuntu@$LB_IP:~/docker-compose.yml
 rm /tmp/haproxy.cfg
 
 #Stop existing containers
 echo "Stopping LB"
-ssh $SSH_OPTS ubuntu@$LB_IP "docker compose down" > /dev/null 2>&1
+ssh $SSH_OPTS ubuntu@$LB_IP "docker compose down"
 
 #Start
 echo "Starting LB"
-ssh $SSH_OPTS ubuntu@$LB_IP "docker compose up -d" > /dev/null 2>&1
+ssh $SSH_OPTS ubuntu@$LB_IP "docker compose up -d"
 
 #Wait for health
 echo "Waiting for LB"

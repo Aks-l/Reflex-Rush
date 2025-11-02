@@ -23,17 +23,17 @@ echo "Uploading files"
 TMP_DB_JSON="/tmp/db.json.$$"
 sed "s/\"host\": \"db\"/\"host\": \"$DB_IP\"/" "$BACKEND_DIR/config/db.json" > "$TMP_DB_JSON"
 
-scp $SSH_OPTS -r "$BACKEND_DIR"/* ubuntu@$API_IP:~/ > /dev/null 2>&1
-scp $SSH_OPTS "$TMP_DB_JSON" ubuntu@$API_IP:~/config/db.json > /dev/null 2>&1
+scp $SSH_OPTS -r "$BACKEND_DIR"/* ubuntu@$API_IP:~/
+scp $SSH_OPTS "$TMP_DB_JSON" ubuntu@$API_IP:~/config/db.json
 rm "$TMP_DB_JSON"
 
 #Stop API container
 echo "Stopping API"
-ssh $SSH_OPTS ubuntu@$API_IP "docker compose -f docker-compose.api.yml down" > /dev/null 2>&1
+ssh $SSH_OPTS ubuntu@$API_IP "docker compose -f docker-compose.api.yml down"
 
 #Build and start
 echo "Building and starting API"
-ssh $SSH_OPTS ubuntu@$API_IP "docker compose -f docker-compose.api.yml up -d --build" > /dev/null 2>&1
+ssh $SSH_OPTS ubuntu@$API_IP "docker compose -f docker-compose.api.yml up -d --build"
 
 #Wait for ready
 echo "Waiting for API"
