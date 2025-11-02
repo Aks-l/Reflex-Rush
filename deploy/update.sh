@@ -24,17 +24,19 @@ if [ -z "$DB_IP" ] || [ -z "$API_IP" ] || [ -z "$LB_IP" ] || [ -z "$SSH_KEY" ]; 
     exit 1
 fi
 
+source $CONFIG_PATH
+
 echo "Rebuilding all services"
 
 #Update DB
 echo "Updating database"
-"$PROJECT_ROOT/deploy/scripts/rebuild/rebuild-db.sh" $WIPE_FLAG
+"$SCRIPT_DIR/rebuild/rebuild-db.sh" $WIPE_FLAG
 
 #Update API
 echo "Updating API"
-"$PROJECT_ROOT/deploy/scripts/rebuild/rebuild-api.sh"
+"$SCRIPT_DIR/rebuild/rebuild-api.sh"
 
 #Update LB
 echo "Updating load balancer"
-"$PROJECT_ROOT/deploy/scripts/rebuild/rebuild-lb.sh"
+"$SCRIPT_DIR/rebuild/rebuild-lb.sh"
 echo "All services updated successfully"

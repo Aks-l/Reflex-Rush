@@ -12,8 +12,14 @@ if [ -z "$DB_IP" ] || [ -z "$SSH_KEY" ] || [ -z "$DB_PASSWORD" ]; then
     exit 1
 fi
 
+#Check config exists
+if [ ! -f "$CONFIG_PATH" ]; then
+    echo "Error: config.sh not found at $CONFIG_PATH"
+    exit 1
+fi
+
+source $CONFIG_PATH
 SSH_OPTS="-i $SSH_KEY -o StrictHostKeyChecking=no"
-BACKEND_DIR="$(cd "$(dirname "$0")/../.." && pwd)/backend"
 
 echo "Setup DB"
 

@@ -13,8 +13,14 @@ if [ -z "$LB_IP" ] || [ -z "$SSH_KEY" ] || [ -z "$API_HOST" ]; then
     exit 1
 fi
 
+#Check config exists
+if [ ! -f "$CONFIG_PATH" ]; then
+    echo "Error: config.sh not found at $CONFIG_PATH"
+    exit 1
+fi
+
+source $CONFIG_PATH
 SSH_OPTS="-i $SSH_KEY -o StrictHostKeyChecking=no"
-BACKEND_DIR="$(cd "$(dirname "$0")/../.." && pwd)/backend"
 
 #Check if haproxy.cfg.template exists
 if [ ! -f "$BACKEND_DIR/deploy/haproxy.cfg.template" ]; then
