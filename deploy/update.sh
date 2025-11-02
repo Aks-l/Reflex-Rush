@@ -28,13 +28,13 @@ echo "Rebuilding all services"
 
 #Update DB
 echo "Updating database"
-"$BACKEND_DIR/deploy/scripts/rebuild/rebuild-db.sh" $WIPE_FLAG
+"$PROJECT_ROOT/deploy/scripts/rebuild/rebuild-db.sh" $WIPE_FLAG
 
 #Update API
 echo "Updating API"
-"$BACKEND_DIR/deploy/scripts/rebuild/rebuild-api.sh"
+"$PROJECT_ROOT/deploy/scripts/rebuild/rebuild-api.sh"
 
 #Update LB
 echo "Updating load balancer"
-"$BACKEND_DIR/deploy/scripts/rebuild/rebuild-lb.sh"
+"$PROJECT_ROOT/deploy/scripts/rebuild/rebuild-lb.sh"
 echo "All services updated successfully"
