@@ -11,7 +11,7 @@ var opponent_id:int = 0
 var server_ip:String = ""
 var server_port:int = 0
 var seed = 0
-var mode = ""
+var mode: String = ""
 
 func set_data(pid:int, e:int) -> void:
 	player_id = pid

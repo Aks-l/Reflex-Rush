@@ -64,8 +64,20 @@ static func send_click(ws:WebSocketPeer, player_id: int, timestamp: float, coord
 		"coordy": coordinate.y
 		}
 	var payload = JSON.stringify(req)
-	ws.send_text(payload)
-	print("WS -> ", payload)
+	if ws:
+		ws.send_text(payload)
+		print("WS -> ", payload)
+
+static func send_emote(ws:WebSocketPeer, player_id: int, emote: int):
+	var req = {
+		"type": "emote",
+		"player_id": player_id,
+		"emote_id": emote
+	}
+	var payload = JSON.stringify(req)
+	if ws:
+		ws.send_text(payload)
+		print("WS -> ", payload)
 
 static func recieve_messages(ws:WebSocketPeer) -> Dictionary:
 	while ws.get_available_packet_count() > 0:

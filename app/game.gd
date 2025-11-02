@@ -1,11 +1,13 @@
 extends Control
 
 const ScoreManager = preload("res://utils/ScoreManager.gd")
+const APIPATH = "http://localhost:8080/scores/"
 const SingleplayerPauseMenu = preload("res://ui/pause_menu/singleplayer_pause_menu.tscn")
 const MultiplayerPauseMenu = preload("res://ui/pause_menu/multiplayer_pause_menu.tscn")
 const SinglePlayerTopBar = preload("res://ui/top_bar.tscn")
 const MultiplayerPlayerTopBar = preload("res://ui/top_bar_mp.tscn")
 const LIFETIME_EFFECT_STRENGTH := 0.4 # Lifetime scaling blend for performance/on-fire (0=no effect, 1=full effect).
+const GameManager = preload("res://game/gameplay/managers/game_manager.gd")
 
 @export var mole_scene: PackedScene ##Scene for the mole to spawn
 @export var spawn_area: Rect2		##Area in which moles can spawn, determines grid dimensions
@@ -25,8 +27,10 @@ var _vs: VersusHandler
 ##Seed value, 0 to use timestamp
 @export var game_seed: int = 0
 
+@onready var http_node := $restapi
+
 ##Ruleset configuration
-@export_group("Gameplay Ruleset")
+@export_group("Gameplay Ruleset")	
 ##Selected ruleset
 @export var ruleset: GameplayRuleset
 
@@ -37,7 +41,9 @@ var _vs: VersusHandler
 @onready var grid_manager: GridManager = $GridManager
 @onready var spawn_controller: SpawnController = $SpawnController
 @onready var mole_spawner: MoleSpawner = $MoleSpawner
-
+@onready var EmoteButton: Button = $EmoteButton
+@onready var EmoteSelector = $EmoteSelector
+@onready var ResvEmote = $CanvasLayer/ResvEmote
 
 var _score_mgr: ScoreManager
 var _rng := RandomNumberGenerator.new()
@@ -52,9 +58,16 @@ func _set_seed(_seed:int):
 
 func _ready():
 	if is_multiplayer:
+
+		EmoteButton.connect("pressed", EmoteSelector.toggle_visible)
+		EmoteButton.visible = true
+
+		# Initialize TopBar via interface (NullTopBar absorbs calls if missing)
 		topbar = MultiplayerPlayerTopBar
+
 	else:
 		topbar = SinglePlayerTopBar
+	
 	topbar = topbar.instantiate() as BaseTopBar
 
 	add_child(topbar)
@@ -100,11 +113,14 @@ func _ready():
 
 	mole_spawner.mole_scene = mole_scene
 	mole_spawner.possible_moles = possible_moles
+	mole_spawner.max_simultaneous_moles = ruleset.max_simultaneous_moles if ruleset else 0
 	mole_spawner.initialize(_rng, _score_mgr, grid_manager, self)
 
 	mole_size = grid_manager.get_mole_size()
 
 	if timer:
+		# Apply per-ruleset match duration override if present
+		GameManager.apply_match_duration(timer, ruleset)
 		timer.start()
 	if spawn_timer:
 		spawn_timer.wait_time = spawn_controller.get_next_spawn_delay()
@@ -136,6 +152,8 @@ func _load_ruleset_from_settings() -> GameplayRuleset:
 			return load("res://game/gameplay/rulesets/intense_ruleset.tres")
 		"Default":
 			return load("res://game/gameplay/rulesets/default_ruleset.tres")
+		"Balanced":
+			return load("res://game/gameplay/rulesets/balanced_ruleset.tres")
 		_:
 			return null
 	
@@ -150,8 +168,13 @@ func _process(_delta: float) -> void:
 		if st == WebSocketPeer.STATE_OPEN or st == WebSocketPeer.STATE_CLOSING:
 			var resp = WSHandlers.recieve_messages(ws)
 			if resp:
-				# Update top bar with opponent's score (multiplayer)
-				if resp.type == "score_update":
+
+				if resp.get("type", null) == "emote" and resp.get("emote_id", null) != null:
+					ResvEmote.texture = EmoteHandler.recieve_emote(resp.emote_id)
+					await get_tree().create_timer(1.5).timeout
+					ResvEmote.texture = null
+
+				if resp.get("type", null) == "score_update":
 					topbar.set_opp_score(resp.score)
 				# Remove mole opponent clicked (versus mode)
 				if resp.type == "receive_click":
@@ -175,6 +198,9 @@ func _on_gametimer_timeout() -> void:
 			m.queue_free()
 	game_over_ui.call("show_game_over", _score_mgr.score)
 	local_save_game(_score_mgr.score)
+	# TODO: hardcoded
+	
+	send_to_leaderboard()
 	
 	MatchContext.ws = WSHandlers.close_connection(MatchContext.ws)
 
@@ -270,7 +296,23 @@ func local_save_game(score: float, name: String = "guest") -> void:
 	f.flush()
 	f.close()
 
+func send_to_leaderboard():
+	print("score sent")
+	var mode: String = "singleplayer"
+	if is_multiplayer:
+		mode = "multiplayer"
+	#TODO: fix username
+	var body = {
+		"username" : "alice",	 
+		"mode": mode,
+		"value": _score_mgr.score
+	}
+	http_node.payload_request(APIPATH,body,HTTPClient.METHOD_POST)
 
+
+func _on_restapi_request_done(data: Variant) -> void:
+	print(data)
+	#TODO: handle putting something more here ?
 ##Creates pause menu if none exists, then shows it
 func _on_pause_button_pressed() -> void:
 	if _pause_menu == null:

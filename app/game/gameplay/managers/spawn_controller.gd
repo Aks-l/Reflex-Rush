@@ -35,6 +35,18 @@ func _calculate_adjusted_delay(base_delay: float) -> float:
 
 ##Calculate next spawn delay with difficulty multiplier
 func get_next_spawn_delay() -> float:
+	# If dynamic lull is enabled, compute lull probability from active moles and apply here.
+	if ruleset and ruleset.use_dynamic_lull_probability:
+		var active := get_tree().get_nodes_in_group("spawned_moles").size()
+		var lull_prob := ruleset.compute_lull_probability(active)
+		if _rng.randf() < lull_prob:
+			var lull_dur := _rng.randf_range(ruleset.lull_duration_min, ruleset.lull_duration_max)
+			return _calculate_adjusted_delay(lull_dur)
+		# Otherwise, get the delay ignoring lull to keep cadence consistent
+		var base_no_lull := ruleset.get_next_spawn_delay_ignoring_lull(_rng)
+		return _calculate_adjusted_delay(base_no_lull)
+
+	# Default behavior (fixed lull handled within ruleset)
 	var base = ruleset.get_next_spawn_delay(_rng)
 	return _calculate_adjusted_delay(base)
 

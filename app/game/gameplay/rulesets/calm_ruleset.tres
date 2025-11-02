@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="GameplayRuleset" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="GameplayRuleset" load_steps=2 format=3 uid="uid://6in6bhqahddp"]
 
-[ext_resource type="Script" path="res://game/gameplay/rulesets/gameplay_ruleset.gd" id="1_n8kxm"]
+[ext_resource type="Script" uid="uid://cu1f51sbq3vkf" path="res://game/gameplay/rulesets/gameplay_ruleset.gd" id="1_n8kxm"]
 
 [resource]
 script = ExtResource("1_n8kxm")
@@ -15,6 +15,10 @@ lull_duration_min = 2.5
 lull_duration_max = 5.0
 lull_probability = 0.2
 normal_spawn_variance = 0.3
+use_dynamic_lull_probability = false
+lull_max_probability = 0.35
+lull_moles_for_max = 8
+lull_curve_exponent = 2.0
 use_difficulty_progression = true
 difficulty_increase_interval = 25.0
 spawn_interval_reduction_per_step = 0.9
@@ -25,10 +29,11 @@ initial_grid_x = 3
 initial_grid_y = 5
 grid_expansion_stages = Array[Dictionary]([{
 "grid_x": 4,
-"grid_y": 5,
+"grid_y": 6,
 "time": 40.0
 }, {
 "grid_x": 5,
-"grid_y": 6,
-"time": 80.0
+"grid_y": 8,
+"time": 90.0
 }])
+match_duration_sec = 0.0

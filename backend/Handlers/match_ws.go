@@ -29,6 +29,7 @@ type wsIn struct {
 	Timestamp float64 `json:"timestamp,omitempty"`
 	CoordX    float64     `json:"coordx,omitempty"`
 	CoordY    float64     `json:"coordy,omitempty"`
+	EmoteID   int64   `json:"emote_id,omitempty"`
 }
 
 type wsOut struct {
@@ -51,6 +52,8 @@ type wsOut struct {
 	Timestamp float64 `json:"timestamp,omitempty"`
 	CoordX    float64     `json:"coordx,omitempty"`
 	CoordY    float64     `json:"coordy,omitempty"`
+	// emotes
+	EmoteID   int64   `json:"emote_id,omitempty"`
 }
 
 // --------- connection + registries ---------
@@ -248,13 +251,9 @@ func WSMux(db *sql.DB) http.HandlerFunc {
 						Score:  in.NewScore,
 					})
 				}
-				// (optional) persist score in DB here if you have a table:
-				// _ = mm.UpdateScore(ctx, db, thisPlayer, in.NewScore)
-			
-			// Versus mode: relay gameplay data
 			case "send_click":
 
-				// must already be in-game to relay
+
 				if thisPlayer == 0 {
 					_ = c.sendJSON(wsOut{Type: "error", Info: "not_identified"})
 					continue
@@ -267,6 +266,7 @@ func WSMux(db *sql.DB) http.HandlerFunc {
 					_ = c.sendJSON(wsOut{Type: "error", Info: "not_in_match"})
 					continue
 				}
+
 				// send to opponent if connected
 				ingame.Lock()
 				oppConn := ingame.m[oppID]
@@ -277,6 +277,34 @@ func WSMux(db *sql.DB) http.HandlerFunc {
 						Timestamp:  in.Timestamp,
 						CoordX:    in.CoordX,
 						CoordY:    in.CoordY,
+					})
+				}
+				// _ = mm.UpdateScore(ctx, db, thisPlayer, in.NewScore)
+			
+
+			case "emote":
+				if thisPlayer == 0 {
+					_ = c.sendJSON(wsOut{Type: "error", Info: "not_identified"})
+					continue
+				}
+				// lookup opponent
+				opponent.Lock()
+				oppID, ok := opponent.m[thisPlayer]
+				opponent.Unlock()
+				if !ok || oppID == 0 {
+					_ = c.sendJSON(wsOut{Type: "error", Info: "not_in_match"})
+					continue
+				}
+
+				ingame.Lock()
+				oppConn := ingame.m[oppID]
+				ingame.Unlock()
+				if oppConn != nil {
+					_ = oppConn.sendJSON(wsOut{
+
+						Type:    "emote",
+						FromID:  thisPlayer,
+						EmoteID: in.EmoteID,
 					})
 				}
 

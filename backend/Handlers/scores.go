@@ -62,9 +62,9 @@ func createScore(db *sql.DB) http.HandlerFunc {
 		case http.MethodPost:
 
 			var body struct {
-				Username string `json:"username"`
-				Mode     string `json:"mode"`
-				Value    int    `json:"value"`
+				Username string  `json:"username"`
+				Mode     string  `json:"mode"`
+				Value    float32 `json:"value"`
 			}
 
 			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
@@ -158,6 +158,7 @@ func readAllScores(db *sql.DB) http.HandlerFunc {
 		util.WriteJSONResponse(w, scores, http.StatusOK)
 	}
 }
+
 // fetches a single Score based on received id
 // if not found returns an empty leaderboardEntry and the error
 // otherwise returns score as JSON
@@ -223,10 +224,10 @@ func readScore(db *sql.DB, idStr string) http.HandlerFunc {
 func updateScore(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
-			Id       int    `json:"id"`
-			Username string `json:"username"`
-			Mode     string `json:"mode"`
-			Value    int    `json:"value"`
+			Id       int     `json:"id"`
+			Username string  `json:"username"`
+			Mode     string  `json:"mode"`
+			Value    float64 `json:"value"`
 		}
 
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
