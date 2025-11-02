@@ -189,6 +189,15 @@ deploy/
 
 ## Troubleshooting
 
+### Script fails with "Permission denied"
+Ensure all scripts have execution permissions:
+```bash
+chmod +x deploy/*.sh
+chmod +x deploy/scripts/setup/*.sh
+chmod +x deploy/scripts/rebuild/*.sh
+chmod +x deploy/scripts/health/*.sh
+```
+
 ### Script fails with "config.sh not found"
 - Source the configuration file:
    ```bash
@@ -223,6 +232,8 @@ docker compose logs
 - API database configuration is auto-generated with correct IPs during deployment
 - HAProxy configuration is templated with API IP
 - Scripts show full output from remote commands for troubleshooting
+- All scripts assume `ubuntu` user on instances
+- All scripts are assumed to be in their respective directories as shown in the file structure
 
 ## Repository
 
