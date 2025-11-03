@@ -68,9 +68,9 @@ type UserDataStruct struct {
 }
 
 type LeaderboardEntry struct {
-	Score    *float64 `json:"score"`
-	Username *string  `json:"username"`
-	Mode     *string  `json:"mode"` // TODO possibly change to enum
+	Score       *float64 `json:"score"`
+	Displayname *string  `json:"display_name"`
+	Mode        *string  `json:"mode"` // TODO possibly change to enum
 }
 
 type Stats struct {
@@ -85,12 +85,12 @@ type Stats struct {
 }
 
 type Match struct {
-	Username1 string `json:"username"`
-	Username2 string `json:"opponent_username"`
-	Score1    string `json:"score"`
-	Score2    string `json:"opponent_score"`
-	Result    string `json:"result"` // "win", "loss", "draw"
-	Date      string `json:"date"`   // ISO 8601 format
+	DisplayName1 string `json:"display_name"`
+	DisplayName2 string `json:"opponent_display_name"`
+	Score1       string `json:"score"`
+	Score2       string `json:"opponent_score"`
+	Result       string `json:"result"` // "win", "loss", "draw"
+	Date         string `json:"date"`   // ISO 8601 format
 }
 
 type Profile struct {

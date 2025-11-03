@@ -127,7 +127,9 @@ func createScore(db *sql.DB) http.HandlerFunc {
 func readAllScores(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		rows, err := db.QueryContext(r.Context(),
-			`SELECT value, mode, username FROM scores`)
+			`SELECT s.value, s.mode, COALESCE(u.display_name, s.username) as display_name 
+			FROM scores s
+			JOIN users u ON u.username = s.username`)
 		if err != nil {
 			util.LogError(err, "ReadAllScores: query failed")
 			util.WriteJSONError(w, "internal server error", http.StatusInternalServerError)
@@ -139,7 +141,7 @@ func readAllScores(db *sql.DB) http.HandlerFunc {
 
 		for rows.Next() {
 			var row models.LeaderboardEntry
-			if err := rows.Scan(&row.Score, &row.Mode, &row.Username); err != nil {
+			if err := rows.Scan(&row.Score, &row.Mode, &row.Displayname); err != nil {
 				util.LogError(err, "ReadAllScores: row scan failed")
 				util.WriteJSONError(w, "internal server error", http.StatusInternalServerError)
 				return
@@ -187,8 +189,11 @@ func readScore(db *sql.DB, idStr string) http.HandlerFunc {
 
 		var row models.LeaderboardEntry
 		err = db.QueryRowContext(r.Context(),
-			`SELECT value, mode, username FROM scores WHERE id = $1`, id).
-			Scan(&row.Score, &row.Mode, &row.Username)
+			`SELECT s.value, s.mode, COALESCE(u.display_name, s.username) as display_name 
+			FROM scores s
+			JOIN users u ON u.username = s.username
+			WHERE s.id = $1`, id).
+			Scan(&row.Score, &row.Mode, &row.Displayname)
 
 		if err != nil {
 			if err == sql.ErrNoRows {

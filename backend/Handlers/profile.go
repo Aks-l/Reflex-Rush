@@ -68,6 +68,8 @@ func getMatches(db *sql.DB, username string) ([]models.Match, error) {
 		SELECT 
 			u1.username as username1,
 			u2.username as username2,
+			COALESCE(u1.display_name, u1.username) as display_name1,
+			COALESCE(u2.display_name, u2.username) as display_name2,
 			COALESCE(s1.value, 0) as score1,
 			COALESCE(s2.value, 0) as score2,
 			m.winner_id,
@@ -101,6 +103,8 @@ func getMatches(db *sql.DB, username string) ([]models.Match, error) {
 		var (
 			username1     string
 			username2     string
+			displayName1  string
+			displayName2  string
 			score1        float64
 			score2        float64
 			winnerID      sql.NullInt64
@@ -108,7 +112,7 @@ func getMatches(db *sql.DB, username string) ([]models.Match, error) {
 			dateAdded     string
 		)
 
-		err := rows.Scan(&username1, &username2, &score1, &score2, &winnerID, &currentUserID, &dateAdded)
+		err := rows.Scan(&username1, &username2, &displayName1, &displayName2, &score1, &score2, &winnerID, &currentUserID, &dateAdded)
 		if err != nil {
 			return nil, err
 		}
@@ -118,13 +122,13 @@ func getMatches(db *sql.DB, username string) ([]models.Match, error) {
 
 		var match models.Match
 		if isPlayer1 {
-			match.Username1 = username1
-			match.Username2 = username2
+			match.DisplayName1 = displayName1
+			match.DisplayName2 = displayName2
 			match.Score1 = formatScore(score1)
 			match.Score2 = formatScore(score2)
 		} else {
-			match.Username1 = username2
-			match.Username2 = username1
+			match.DisplayName1 = displayName2
+			match.DisplayName2 = displayName1
 			match.Score1 = formatScore(score2)
 			match.Score2 = formatScore(score1)
 		}

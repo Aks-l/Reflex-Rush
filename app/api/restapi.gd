@@ -18,7 +18,7 @@ func payload_request (url: String,data: Dictionary, method: HTTPClient.Method) -
 	if err != OK:
 		push_error("Request with payload failed: %s" % err)
 		
-func _on_http_request_request_completed(result: int, response_code: int, headers: PackedStringArray, body: PackedByteArray) -> void:
+func _on_http_request_request_completed(result: int, _response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	if result != HTTPRequest.RESULT_SUCCESS:
 		push_error("Request failed with result: %s" % result)
 		return

@@ -1,7 +1,6 @@
 extends Control
 
 const ScoreManager = preload("res://utils/ScoreManager.gd")
-const APIPATH = "http://localhost:8080/scores/"
 const SingleplayerPauseMenu = preload("res://ui/pause_menu/singleplayer_pause_menu.tscn")
 const MultiplayerPauseMenu = preload("res://ui/pause_menu/multiplayer_pause_menu.tscn")
 const SinglePlayerTopBar = preload("res://ui/top_bar.tscn")
@@ -296,7 +295,7 @@ func send_to_leaderboard():
 		"mode": mode,
 		"value": _score_mgr.score
 	}
-	http_node.payload_request(APIPATH,body,HTTPClient.METHOD_POST)
+	http_node.payload_request(Globals.backend_ip+"/scores/",body,HTTPClient.METHOD_POST)
 
 
 func _on_restapi_request_done(data: Variant) -> void:

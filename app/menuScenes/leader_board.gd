@@ -7,7 +7,7 @@ class PlayerEntry:
 
 	static func from_dict(d: Dictionary) -> PlayerEntry:
 		var p: PlayerEntry = PlayerEntry.new()
-		p.name = String(d.get("username", "guest"))
+		p.name = String(d.get("display_name", "guest"))
 		p.score = float(d.get("score", 0.0))
 		return p
 # Needs to be in the order they have their content added 
@@ -59,11 +59,13 @@ func _ready() -> void:
 ##Loads in external leaderboards from the database
 func load_leaderboards() -> void:
 	 # @see _on_restapi_request_done for usage of boardindex
+	var x = "http://localhost:8080"
 	board_index = 0
-	http_node.get_request("http://localhost:8080/leaderboard/"+current_period+"/?mode="+current_mode+"&limit="+limit)
+	http_node.get_request(x+"/leaderboard/"+current_period+"/?mode="+current_mode+"&limit="+limit)
+	$Timer.start(5)
 	#TODO: hardcoded mode and table in request
 	await query_done
-	http_node.get_request("http://localhost:8080/leaderboard/friends/?username="+username+"&limit="+limit)
+	http_node.get_request(x+"/leaderboard/friends/?username="+username+"&limit="+limit)
 	#TODO: hardcoded username in request
 	check_for_empty_tab(start_tab)
 
@@ -158,9 +160,16 @@ func _on_tab_container_tab_changed(tab: int) -> void:
 ##Checks if the given tab contains any data, and makes an error message visible if it is
 ##@param tab: the index of the tab 0,1,2 ...
 func check_for_empty_tab(tab: int) -> void:
+	$emptyboardlabel.text = "Loading leaderboard ..."
+	empty_state_label.visible = true
 	var current_tab = tab_container.get_child(tab)
 	# 0 becasue its the scrollcontainers first and only child
-	var vbox = current_tab.get_child(0)
+	var marginContainer = current_tab.get_child(0)
+	var vbox = marginContainer.get_child(0)
 	# Works becasue "visisble" is a bool
 	empty_state_label.visible = vbox.get_child_count() == 0
 	
+
+
+func _on_timer_timeout() -> void:
+	$emptyboardlabel.text = "Error: failed to load leaderboard"

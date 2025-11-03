@@ -1,16 +1,19 @@
 extends Control
 
-@onready var stats_container = $MarginContainer/statscontainer
+@onready var stats_container = $MarginContainer/ScrollContainer2/statscontainer
 @onready var http_node := $restapi
 
 var stats_row = load("res://menuScenes/Statsentry.tscn")
 var match_row = load("res://menuScenes/matchentry.tscn")
-var url = "http://localhost:8080/"
-var username = "alice"
-var string = '{"games played":4,"top score":180.6,"average score":156.275001525879,"top multiplayer score":160.5,"top singleplayer score":180.6,"top custom score":123.5,"total wins":0,"total losses":0}'
-
+var current_username = "alice"
+var http = "http://localhost:8080"
+#Globals.backend_ip
+##Runs a get request to get the all stats data and match history
+##Starts a timer which changes loading message to an error message
 func _ready() -> void:
-	http_node.get_request(url+"/profile/"+username+"/")
+	http_node.get_request(http+"/profile/"+current_username+"/")
+	$apifailedTimer.start(5)
+	
 func create_stats(data):
 	if typeof(data) == TYPE_DICTIONARY:
 		for key in data.keys():
@@ -26,13 +29,14 @@ func create_stats(data):
 				value = str(value)
 			row.set_data(key, value)
 			stats_container.add_child(row)
+			
 func create_matches(data):
 	if typeof(data) == TYPE_ARRAY:
 		for match_data in data:
 			var row = match_row.instantiate()
 			
-			var username = match_data.get("username", "")
-			var opponent = match_data.get("opponent_username", "")
+			var display_name = match_data.get("display_name", "")
+			var opponent = match_data.get("opponent_display_name", "")
 			var score = match_data.get("score", "")
 			var opponent_score = match_data.get("opponent_score", "")
 			var result = match_data.get("result", "")
@@ -42,20 +46,20 @@ func create_matches(data):
 			if result == "win":
 				enemy_result = "loss"
 				
-			row.set_data(username,opponent,score,opponent_score,result,enemy_result,date)
+			row.set_data(display_name,opponent,score,opponent_score,result,enemy_result,date)
 			$ScrollContainer/VBoxContainer.add_child(row)
 			
-		
-	
-
 func _on_restapi_request_done(data: Variant) -> void:
 		if typeof(data) == TYPE_DICTIONARY:
+			$MarginContainer/statslabel.visible = false
 			if data.has("stats"):
 				create_stats(data["stats"])
 
 			if data.has("matches"):
 				create_matches(data["matches"])
 
-
 func _on_generic_button_pressed() -> void:
 	get_tree().change_scene_to_file("res://menuScenes/main_menu/mainmenu.tscn")
+
+func _on_apifailed_timer_timeout() -> void:
+	$MarginContainer/statslabel.text = "Error: failed to load stats"

@@ -116,10 +116,10 @@ layout_mode = 2
 size_flags_vertical = 4
 theme_override_constants/separation = 0
 
-[node name="ProfileButton" parent="VBoxContainer/profile" instance=ExtResource("2_d2nv2")]
+[node name="StatsButton" parent="VBoxContainer/profile" instance=ExtResource("2_d2nv2")]
 layout_mode = 2
 size_flags_vertical = 6
-text = "Profile
+text = "Stats
 "
 
 [node name="JohnGodot" type="TextureRect" parent="VBoxContainer/profile"]
@@ -162,5 +162,6 @@ stretch_mode = 4
 [connection signal="pressed" from="VBoxContainer/Settings/SettingsButton" to="." method="_on_settings_pressed"]
 [connection signal="pressed" from="VBoxContainer/Leaderboard/leaderBoardButton" to="." method="_on_leader_board_pressed"]
 [connection signal="pressed" from="VBoxContainer/HowToPlay/HowToPlayButton" to="." method="_on_how_to_play_pressed"]
-[connection signal="pressed" from="VBoxContainer/profile/ProfileButton" to="." method="_on_profile_button_pressed"]
+[connection signal="pressed" from="VBoxContainer/profile/StatsButton" to="." method="_on_profile_button_pressed"]
+[connection signal="pressed" from="VBoxContainer/profile/StatsButton" to="." method="_on_stats_button_pressed"]
 [connection signal="pressed" from="VBoxContainer/Quit/QuitButton" to="." method="_on_quit_pressed"]

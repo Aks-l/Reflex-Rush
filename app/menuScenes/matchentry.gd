@@ -1,7 +1,7 @@
 extends HBoxContainer
 
-func set_data(name: String, enemyname: String,score: Variant,enemyscore: Variant,result: String, enemyresult: String,date: String = "") -> void:
-	$meVBoxContainer/name.text = name
+func set_data(display_name: String, enemyname: String,score: Variant,enemyscore: Variant,result: String, enemyresult: String,date: String = "") -> void:
+	$meVBoxContainer/name.text = display_name
 	$meVBoxContainer/score.text = str(score)
 	$meVBoxContainer/result.text = result.capitalize()
 
