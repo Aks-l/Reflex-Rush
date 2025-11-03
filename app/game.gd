@@ -15,6 +15,9 @@ const GameManager = preload("res://game/gameplay/managers/game_manager.gd")
  # Assign to the TopBar node in the scene (instanced from res://ui/top_bar.tscn)
 @export var base_spawn_wait_time: float = 1.2
 @export var is_multiplayer: bool = false  ##If multiplayeer mode, affects pause menu behaviour
+@export var game_mode: String = MatchContext.mode
+var _game_total_time: int
+var _vs: VersusHandler
 
 ##Seeded gameplay configuration
 @export_group("Seeded Gameplay")
@@ -48,6 +51,7 @@ var mole_size: float
 var _pause_menu: BasePauseMenu = null
 var topbar
 
+
 func _set_seed(_seed:int):
 	_rng.seed = _seed
 
@@ -64,7 +68,19 @@ func _ready():
 		topbar = SinglePlayerTopBar
 	
 	topbar = topbar.instantiate() as BaseTopBar
+
 	add_child(topbar)
+
+	#Connecting pause menu
+	if topbar is TopBar:
+		(topbar as TopBar).pause_button_pressed.connect(_on_pause_button_pressed)
+
+		#Initialize score manager
+	_score_mgr = ScoreManager.new()
+
+	if MatchContext.mode == "versus":
+			versus_game(MatchContext.seed)
+			return
 
 	if enable_seeded_gameplay:
 		if game_seed == 0:
@@ -85,9 +101,6 @@ func _ready():
 			push_warning("No ruleset assigned, using default_ruleset.tres")
 	
 	var ruleset_display_name = ruleset.ruleset_name if (ruleset and not ruleset.ruleset_name.is_empty()) else "Unnamed"	
-	
-	#Initialize score manager
-	_score_mgr = ScoreManager.new()
 
 	grid_manager.spawn_area = spawn_area
 	grid_manager.initialize(ruleset.initial_grid_x, ruleset.initial_grid_y, _rng)
@@ -101,14 +114,6 @@ func _ready():
 	mole_spawner.possible_moles = possible_moles
 	mole_spawner.max_simultaneous_moles = ruleset.max_simultaneous_moles if ruleset else 0
 	mole_spawner.initialize(_rng, _score_mgr, grid_manager, self)
-
-	topbar.set_score(_score_mgr.score)
-	topbar.set_streak(_score_mgr.streak)
-	topbar.set_time_left(timer.time_left if timer else 0.0)
-
-	#Connecting pause menu
-	if topbar is TopBar:
-		(topbar as TopBar).pause_button_pressed.connect(_on_pause_button_pressed)
 
 	mole_size = grid_manager.get_mole_size()
 
@@ -170,6 +175,12 @@ func _process(_delta: float) -> void:
 
 				if resp.get("type", null) == "score_update":
 					topbar.set_opp_score(resp.score)
+				# Remove mole opponent clicked (versus mode)
+				if resp.type == "receive_click":
+					_vs.recieve_opponent_click(resp.coordx, resp.coordy, resp.timestamp)
+	if _vs and _vs.is_active() and timer:
+		var elapsed := (_game_total_time - timer.time_left)
+		_vs.play_until(elapsed)
 
 
 	var new_grid = spawn_controller.check_grid_expansion(grid_manager.get_grid_dimensions())
@@ -323,3 +334,64 @@ func _create_pause_menu() -> void:
 func _on_pause_menu_closed() -> void:
 	_pause_menu.queue_free()
 	_pause_menu = null
+
+func versus_game(seed: int) -> void:
+	_actual_seed = seed
+	_rng.seed = seed
+
+	grid_manager.spawn_area = spawn_area
+	grid_manager.initialize(3, 4, _rng)
+
+	mole_spawner.mole_scene = mole_scene
+	mole_spawner.possible_moles = possible_moles
+	mole_spawner.initialize(_rng, _score_mgr, grid_manager, self)
+
+	mole_size = grid_manager.get_mole_size()
+
+	if timer:
+		timer.start()
+		_game_total_time = timer.wait_time
+	else:
+		_game_total_time = 60.0
+
+	## Stop automatic spawning from regular game
+	if is_instance_valid(spawn_timer):
+		spawn_timer.stop()
+	
+	## Disconnect from regular spawner script
+	if spawn_controller and spawn_controller.is_connected("should_spawn_mole", Callable(self, "_on_should_spawn_mole")):
+		spawn_controller.should_spawn_mole.disconnect(_on_should_spawn_mole)
+
+	# create and configure the handler
+	_vs = VersusHandler.new()
+	
+	_vs.spawn_interval = base_spawn_wait_time 
+	_vs.spawn_jitter = 0.0
+	add_child(_vs)
+
+	# forward press/miss to your existing score logic
+	var press_cb := Callable(self, "_vs_on_press")
+	var miss_cb := Callable(self, "_vs_on_miss")
+
+	_vs.initialize(
+		100,
+		_game_total_time,
+		grid_manager,
+		mole_spawner,
+		mole_size,
+		possible_moles,
+		press_cb,
+		miss_cb
+	)
+
+func _vs_on_press(points: float, pos: Vector2) -> void:
+	_score_mgr.on_press(points)
+	_update_score_hud()
+	topbar.set_streak(_score_mgr.streak)
+	if MatchContext.ws:
+		WSHandlers.send_click(MatchContext.ws, MatchContext.player_id, _game_total_time - timer.time_left, pos)
+		WSHandlers.send_score(MatchContext.ws, MatchContext.player_id, _score_mgr.score)
+
+func _vs_on_miss(mt: MoleType) -> void:
+	_score_mgr.on_miss(mt)
+	topbar.set_streak(_score_mgr.streak)

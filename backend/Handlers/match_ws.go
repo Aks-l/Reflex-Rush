@@ -17,15 +17,26 @@ import (
 // --------- wire protocol ---------
 
 type wsIn struct {
+	// General fields
 	Type      string  `json:"type"`
 	PlayerID  int64   `json:"player_id,omitempty"`
+	Mode      string  `json:"mode,omitempty"`
+
+	// General multiplayer fields
 	NewScore  float32 `json:"new_score,omitempty"`
+
+	// Versus mode fields
+	Timestamp float64 `json:"timestamp,omitempty"`
+	CoordX    float64     `json:"coordx,omitempty"`
+	CoordY    float64     `json:"coordy,omitempty"`
 	EmoteID   int64   `json:"emote_id,omitempty"`
 }
 
 type wsOut struct {
 	Type       string  `json:"type"`
 	Info       string  `json:"info,omitempty"`
+
+	Mode       string  `json:"mode,omitempty"`
 
 	// match_found
 	GameID     int64   `json:"game_id,omitempty"`
@@ -37,6 +48,10 @@ type wsOut struct {
 	FromID     int64   `json:"from_id,omitempty"`
 	Score      float32 `json:"score,omitempty"`
 
+	// Versus mode fields
+	Timestamp float64 `json:"timestamp,omitempty"`
+	CoordX    float64     `json:"coordx,omitempty"`
+	CoordY    float64     `json:"coordy,omitempty"`
 	// emotes
 	EmoteID   int64   `json:"emote_id,omitempty"`
 }
@@ -75,7 +90,7 @@ var opponent = struct {
 	m map[int64]int64
 }{m: make(map[int64]int64)}
 
-func registerWaiting(id int64, c *client) {
+func registerWaiting(id int64,  c *client) {
 	waiting.Lock()
 	// replace any old socket for same player
 	if prev := waiting.m[id]; prev != nil && prev != c {
@@ -85,6 +100,7 @@ func registerWaiting(id int64, c *client) {
 	waiting.Unlock()
 	log.Printf("wait: +%d", id)
 }
+
 func unregisterWaiting(id int64, c *client) {
 	waiting.Lock()
 	if waiting.m[id] == c {
@@ -174,16 +190,30 @@ func WSMux(db *sql.DB) http.HandlerFunc {
 				}
 				thisPlayer = in.PlayerID
 
+				// require existing game mode
+				if in.Mode != "versus" && in.Mode != "casual" {
+					_ = c.sendJSON(wsOut{Type: "error", Info: "invalid_mode"})
+					continue
+				}
+
 				// register as waiting and enqueue in DB
 				registerWaiting(in.PlayerID, c)
 				isWaiting = true
-				if err := mm.Enqueue(ctx, db, in.PlayerID); err != nil {
+				if err := mm.Enqueue(ctx, db, in.PlayerID, in.Mode); err != nil {
 					_ = c.sendJSON(wsOut{Type: "error", Info: "enqueue_failed"})
 					return
 				}
 
 				// try immediate match
 				game, err := mm.GetMatch(ctx, db)
+				switch {
+					case err != nil:
+					    log.Printf("GetMatch error: %T: %v", err, err)
+					case game == nil:
+					    log.Print("GetMatch: no match available (nil, nil)")
+					default:
+					    log.Printf("GetMatch: matched %d vs %d (mode=%s)", game.Player1ID, game.Player2ID, game.Mode)
+					}
 				if err != nil {
 					_ = c.sendJSON(wsOut{Type: "error", Info: "match_failed"})
 					return
@@ -221,8 +251,9 @@ func WSMux(db *sql.DB) http.HandlerFunc {
 						Score:  in.NewScore,
 					})
 				}
-			
-			case "emote":
+			case "send_click":
+
+
 				if thisPlayer == 0 {
 					_ = c.sendJSON(wsOut{Type: "error", Info: "not_identified"})
 					continue
@@ -242,6 +273,35 @@ func WSMux(db *sql.DB) http.HandlerFunc {
 				ingame.Unlock()
 				if oppConn != nil {
 					_ = oppConn.sendJSON(wsOut{
+						Type:       "receive_click",
+						Timestamp:  in.Timestamp,
+						CoordX:    in.CoordX,
+						CoordY:    in.CoordY,
+					})
+				}
+				// _ = mm.UpdateScore(ctx, db, thisPlayer, in.NewScore)
+			
+
+			case "emote":
+				if thisPlayer == 0 {
+					_ = c.sendJSON(wsOut{Type: "error", Info: "not_identified"})
+					continue
+				}
+				// lookup opponent
+				opponent.Lock()
+				oppID, ok := opponent.m[thisPlayer]
+				opponent.Unlock()
+				if !ok || oppID == 0 {
+					_ = c.sendJSON(wsOut{Type: "error", Info: "not_in_match"})
+					continue
+				}
+
+				ingame.Lock()
+				oppConn := ingame.m[oppID]
+				ingame.Unlock()
+				if oppConn != nil {
+					_ = oppConn.sendJSON(wsOut{
+
 						Type:    "emote",
 						FromID:  thisPlayer,
 						EmoteID: in.EmoteID,
@@ -262,7 +322,7 @@ func WSMux(db *sql.DB) http.HandlerFunc {
 				}
 			}
 		}
-	}
+	} 	
 }
 
 // notifyBoth now also moves both connections into in-game maps.
@@ -274,6 +334,7 @@ func notifyBoth(g *mm.Game) {
 
 	msg := wsOut{
 		Type:      "match_found",
+		Mode: 	   g.Mode,
 		GameID:    g.ID,
 		Player1ID: g.Player1ID,
 		Player2ID: g.Player2ID,

@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://bbg04veltw3qx"]
 
-[ext_resource type="Script" uid="uid://cy3fkv0skjvv2" path="res://api/restapi.gd" id="1_3b1yw"]
+[ext_resource type="Script" path="res://api/restapi.gd" id="1_3b1yw"]
 
 [node name="restapi" type="Node"]
 script = ExtResource("1_3b1yw")

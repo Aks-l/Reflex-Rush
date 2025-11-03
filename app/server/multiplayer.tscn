@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3 uid="uid://bce10mp2xgx32"]
+[gd_scene load_steps=4 format=3 uid="uid://dhp1s1m688jo4"]
 
-[ext_resource type="Script" uid="uid://7lrw1am176pi" path="res://server/connectmm.gd" id="1_c31cy"]
+[ext_resource type="Script" uid="uid://dikby40h1c12l" path="res://server/multiplayer.gd" id="1_svhql"]
 [ext_resource type="PackedScene" uid="uid://bq8vx3h4m5n2p" path="res://menuScenes/components/menu_background/menu_background.tscn" id="2_sxnb7"]
+[ext_resource type="PackedScene" uid="uid://dn7b3d4uuhsug" path="res://menuScenes/components/generic_button/generic_button.tscn" id="3_vhrse"]
 
 [node name="Multiplayer" type="Control"]
 layout_mode = 3
@@ -10,19 +11,43 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_c31cy")
+script = ExtResource("1_svhql")
 
 [node name="MenuBackground" parent="." instance=ExtResource("2_sxnb7")]
+layout_mode = 0
+anchors_preset = 0
+anchor_right = 0.0
+anchor_bottom = 0.0
+grow_horizontal = 1
+grow_vertical = 1
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
 layout_mode = 1
-rotation = -0.001051454
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -100.0
+offset_top = -98.5
+offset_right = 100.0
+offset_bottom = 98.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 15
+alignment = 1
 
-[node name="Status" type="Label" parent="."]
+[node name="Casual" parent="VBoxContainer" instance=ExtResource("3_vhrse")]
 unique_name_in_owner = true
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 23.0
+layout_mode = 2
+text = "Casual"
 
-[node name="QuickPlay" type="Button" parent="."]
-layout_mode = 0
-offset_right = 8.0
-offset_bottom = 8.0
+[node name="Ranked" parent="VBoxContainer" instance=ExtResource("3_vhrse")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Ranked"
+
+[node name="Back" parent="VBoxContainer" instance=ExtResource("3_vhrse")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Back"
