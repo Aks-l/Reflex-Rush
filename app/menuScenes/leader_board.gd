@@ -114,6 +114,7 @@ func load_from_file() -> Array[PlayerEntry]:
 ##Handle return to main menu
 func _on_return_pressed() -> void:
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
+	
 ##Handles a http request being completed, mainly which boards should receive the acquired data
 func _on_restapi_request_done(data: Variant) -> void:	
 	if typeof(data) != TYPE_ARRAY:

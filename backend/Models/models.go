@@ -97,3 +97,11 @@ type Profile struct {
 	Stats   Stats   `json:"stats"`
 	Matches []Match `json:"matches"`
 }
+
+type LeaderboardParams struct {
+	Mode     string
+	Period   string
+	Cursor   sql.NullInt64
+	Username string
+	Limit    int
+}

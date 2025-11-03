@@ -6,14 +6,15 @@ extends Control
 var stats_row = load("res://menuScenes/Statsentry.tscn")
 var match_row = load("res://menuScenes/matchentry.tscn")
 var current_username = "alice"
-#var http = "http://localhost:8080"
-#Globals.backend_ip
+var http = "http://localhost:8080"
+
 ##Runs a get request to get the all stats data and match history
 ##Starts a timer which changes loading message to an error message
 func _ready() -> void:
 	http_node.get_request(Globals.backend_ip+"/profile/"+current_username+"/")
 	$apifailedTimer.start(5)
 	
+##From the received data instantiate stat entries, filling them with data.
 func create_stats(data):
 	if typeof(data) == TYPE_DICTIONARY:
 		for key in data.keys():
@@ -30,6 +31,7 @@ func create_stats(data):
 			row.set_data(key, value)
 			stats_container.add_child(row)
 			
+##Instantiate match entries, populating its fields with received data
 func create_matches(data):
 	if typeof(data) == TYPE_ARRAY:
 		for match_data in data:
@@ -49,6 +51,7 @@ func create_matches(data):
 			row.set_data(display_name,opponent,score,opponent_score,result,enemy_result,date)
 			$ScrollContainer/VBoxContainer.add_child(row)
 			
+##Handled finished api request, sending its data to appropriate functions. 
 func _on_restapi_request_done(data: Variant) -> void:
 		if typeof(data) == TYPE_DICTIONARY:
 			$MarginContainer/statslabel.visible = false
@@ -60,6 +63,7 @@ func _on_restapi_request_done(data: Variant) -> void:
 
 func _on_generic_button_pressed() -> void:
 	get_tree().change_scene_to_file("res://menuScenes/main_menu/mainmenu.tscn")
-
+	
+## always runs, but the text is not visible if the requested data was received  
 func _on_apifailed_timer_timeout() -> void:
 	$MarginContainer/statslabel.text = "Error: failed to load stats"

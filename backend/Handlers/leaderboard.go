@@ -12,13 +12,6 @@ import (
 )
 
 // Params for leaderboard
-type LeaderboardParams struct {
-	Mode     string
-	Period   string
-	Cursor   sql.NullInt64
-	Username string
-	Limit    int
-}
 
 // LeaderboardHandler: returns an HTTP handler function that serves the leaderboard endpoint.
 // It handles GET requests, parses query parameters using ParseLeaderboardParams,
@@ -66,11 +59,10 @@ func LeaderboardHandler(db *sql.DB) http.HandlerFunc {
 	}
 }
 
-// TODO: Make cursor select leaderboard rank rather than score or both?
 // ParseLeaderboardParams: parses and validates the query parameters for the leaderboard endpoint.
 // It reads "mode", "period", "cursor", and optional "limit" from the request URL query.
 // Returns a LeaderboardParams struct if valid, or an error if any required parameter is missing or invalid.
-func parseLeaderboardParams(r *http.Request) (*LeaderboardParams, error) {
+func parseLeaderboardParams(r *http.Request) (*models.LeaderboardParams, error) {
 	table := r.PathValue("period")
 	mode := r.URL.Query().Get("mode")
 	username := r.URL.Query().Get("username")
@@ -119,7 +111,7 @@ func parseLeaderboardParams(r *http.Request) (*LeaderboardParams, error) {
 		return nil, fmt.Errorf("invalid period")
 	}
 
-	return &LeaderboardParams{
+	return &models.LeaderboardParams{
 		Mode:     mode,
 		Period:   table,
 		Cursor:   cursorVal,
