@@ -59,13 +59,12 @@ func _ready() -> void:
 ##Loads in external leaderboards from the database
 func load_leaderboards() -> void:
 	 # @see _on_restapi_request_done for usage of boardindex
-	var x = "http://localhost:8080"
 	board_index = 0
-	http_node.get_request(x+"/leaderboard/"+current_period+"/?mode="+current_mode+"&limit="+limit)
+	http_node.get_request(Globals.backend_ip+"/leaderboard/"+current_period+"/?mode="+current_mode+"&limit="+limit)
 	$Timer.start(5)
 	#TODO: hardcoded mode and table in request
 	await query_done
-	http_node.get_request(x+"/leaderboard/friends/?username="+username+"&limit="+limit)
+	http_node.get_request(Globals.backend_ip+"/leaderboard/friends/?username="+username+"&limit="+limit)
 	#TODO: hardcoded username in request
 	check_for_empty_tab(start_tab)
 
