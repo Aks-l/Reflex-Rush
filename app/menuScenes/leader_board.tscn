@@ -1,13 +1,27 @@
-[gd_scene load_steps=9 format=3 uid="uid://bl67lxilfu1t8"]
+[gd_scene load_steps=12 format=3 uid="uid://bl67lxilfu1t8"]
 
 [ext_resource type="Script" uid="uid://cc30cfi1kw632" path="res://menuScenes/leader_board.gd" id="1_4rx8u"]
 [ext_resource type="PackedScene" uid="uid://dn7b3d4uuhsug" path="res://menuScenes/components/generic_button/generic_button.tscn" id="1_cxxxr"]
 [ext_resource type="Theme" uid="uid://b8llt17ymeiar" path="res://themes/menuTheme.tres" id="1_rnjso"]
 [ext_resource type="PackedScene" uid="uid://bq8vx3h4m5n2p" path="res://menuScenes/components/menu_background/menu_background.tscn" id="2_g75fb"]
 [ext_resource type="PackedScene" uid="uid://bbg04veltw3qx" path="res://api/restapi.tscn" id="3_4rx8u"]
+[ext_resource type="FontFile" uid="uid://bbkfj5vv8dge6" path="res://themes/fonts/Orbitron-Bold.ttf" id="5_kevwl"]
 [ext_resource type="StyleBox" path="res://themes/button_styles/button_normal.tres" id="5_qi0hm"]
 [ext_resource type="StyleBox" path="res://themes/button_styles/button_pressed.tres" id="6_66ow3"]
 [ext_resource type="StyleBox" path="res://themes/button_styles/button_hover.tres" id="6_275mr"]
+[ext_resource type="StyleBox" uid="uid://tnx2ukxcvrc0" path="res://themes/popuppanel.tres" id="9_o1vnq"]
+
+[sub_resource type="Theme" id="Theme_1ldrf"]
+resource_local_to_scene = true
+Button/colors/font_color = Color(1, 1, 1, 1)
+Button/colors/font_hover_color = Color(1, 1, 1, 1)
+Button/colors/font_pressed_color = Color(0.9, 0.9, 0.9, 1)
+Button/fonts/font = ExtResource("5_kevwl")
+Button/styles/hover = ExtResource("6_275mr")
+Button/styles/normal = ExtResource("5_qi0hm")
+Button/styles/pressed = ExtResource("6_66ow3")
+PopupMenu/styles/hover = ExtResource("9_o1vnq")
+PopupMenu/styles/panel = ExtResource("9_o1vnq")
 
 [node name="leaderBoard" type="Control"]
 layout_mode = 3
@@ -39,6 +53,7 @@ theme_override_constants/margin_bottom = 20
 
 [node name="Return" parent="BottomMargin" instance=ExtResource("1_cxxxr")]
 layout_mode = 2
+theme = SubResource("Theme_1ldrf")
 text = "Main menu
 "
 
