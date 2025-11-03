@@ -92,7 +92,7 @@ func open_dropdown() -> void:
 	#Move dropdown below "main_button"
 	await get_tree().process_frame  #Waits to ensure order is correct
 	var button_global_pos = main_button.global_position
-	var button_bottom = button_global_pos + Vector2(0, main_button.size.y + option_spacing)
+	var button_bottom_left = button_global_pos + Vector2(0, main_button.size.y + option_spacing)
 	
 	#Calculate required width based on content
 	var required_width = main_button.size.x
@@ -101,7 +101,11 @@ func open_dropdown() -> void:
 			child.reset_size()
 			required_width = max(required_width, child.size.x)
 	
-	popup_panel.popup(Rect2i(button_bottom, Vector2i(required_width, 0)))
+	#Center dropdown horizontally with main button
+	var center_offset = (main_button.size.x - required_width) / 2.0
+	var centered_position = button_bottom_left + Vector2(center_offset, 0)
+	
+	popup_panel.popup(Rect2i(centered_position, Vector2i(required_width, 0)))
 
 ##Close dropdown and hide subbuttons
 func close_dropdown() -> void:
