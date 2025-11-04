@@ -31,14 +31,7 @@ layout_mode = 2
 text = "Your score: $score"
 horizontal_alignment = 1
 
-[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer"]
-layout_mode = 2
-
-[node name="Retry" parent="VBoxContainer/HBoxContainer" instance=ExtResource("2_2ihr8")]
-layout_mode = 2
-text = "Play again"
-
-[node name="Exit" parent="VBoxContainer/HBoxContainer" instance=ExtResource("2_2ihr8")]
+[node name="Exit" parent="VBoxContainer" instance=ExtResource("2_2ihr8")]
 layout_mode = 2
 text = "Main menu
 "

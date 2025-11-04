@@ -76,7 +76,7 @@ func _refresh_from_settings() -> void:
 ##Get index for colorblind mode
 func _get_cb_index(mode: String) -> int:
 	match mode:
-		"none":			return 0
+		"normal":		return 0
 		"protanopia":	return 1
 		"deuteranopia":	return 2
 		"tritanopia": 	return 3
