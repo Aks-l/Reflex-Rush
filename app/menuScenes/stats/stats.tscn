@@ -74,7 +74,7 @@ theme_override_constants/separation = 4
 [node name="restapi" parent="Panel" instance=ExtResource("3_4qs1c")]
 
 [node name="apifailedTimer" type="Timer" parent="Panel"]
-wait_time = 5.0
+wait_time = 120.0
 
 [node name="topstatsLabel" type="Label" parent="Panel"]
 layout_mode = 1
