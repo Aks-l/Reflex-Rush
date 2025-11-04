@@ -35,7 +35,6 @@ theme_override_constants/margin_bottom = 12
 
 [node name="MainVBox" type="VBoxContainer" parent="MarginContainer"]
 layout_mode = 2
-theme_override_constants/separation = 12
 
 [node name="ScrollContainer" type="ScrollContainer" parent="MarginContainer/MainVBox"]
 layout_mode = 2
@@ -127,9 +126,13 @@ In multiplayer mode, only the first 10 matches each day will be \"ranked\" - mea
 fit_content = true
 scroll_active = false
 
-[node name="ButtonContainer" type="CenterContainer" parent="MarginContainer/MainVBox"]
+[node name="ButtonContainer" type="MarginContainer" parent="MarginContainer/MainVBox"]
+layout_mode = 2
+theme_override_constants/margin_top = 15
+
+[node name="CenterContainer" type="CenterContainer" parent="MarginContainer/MainVBox/ButtonContainer"]
 layout_mode = 2
 
-[node name="BackButton" parent="MarginContainer/MainVBox/ButtonContainer" instance=ExtResource("2_bq1fz")]
+[node name="BackButton" parent="MarginContainer/MainVBox/ButtonContainer/CenterContainer" instance=ExtResource("2_bq1fz")]
 layout_mode = 2
 text = "Back"

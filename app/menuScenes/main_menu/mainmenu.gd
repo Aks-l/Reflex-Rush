@@ -39,7 +39,10 @@ func _on_single_player_button_pressed() -> void:
 	get_tree().current_scene = game
 
 func _on_multiplayer_pressed() -> void:
-	_match_limiter.record_match(true)
+	# TODO: Move limiter recording to connectmm.gd when match_found is received
+	# Should count ALL matches (casual + ranked) when match is actually found (not when queuing)
+	# Backend needs to send "mode" field in match_found message to pass correct is_ranked parameter
+	_match_limiter.record_match(true)  # Temporary: assumes ranked until TODO is fixed
 	get_tree().change_scene_to_file("res://server/multiplayer.tscn")
 
 
