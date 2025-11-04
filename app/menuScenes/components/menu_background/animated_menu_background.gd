@@ -3,7 +3,7 @@ class_name AnimatedMenuBackground
 
 ##Menu background with animated gradient
 
-@export var pulse_speed: float = 1  ##Frequency of animation
+@export var pulse_speed: float = 0.5  ##Frequency of animation
 @export var pulse_intensity: float = 0.5  ##Intensity of center glow as a fraction (0-1)
 
 var _time: float = 0.0

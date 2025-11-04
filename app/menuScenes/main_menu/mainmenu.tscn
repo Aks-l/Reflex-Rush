@@ -1,14 +1,14 @@
 [gd_scene load_steps=17 format=3 uid="uid://drpo5j6y0i36p"]
 
-[ext_resource type="Texture2D" uid="uid://bil8a44apke1q" path="res://images/icon.svg" id="1_cmhrf"]
 [ext_resource type="Script" uid="uid://bol3nynjsnyac" path="res://menuScenes/main_menu/mainmenu.gd" id="1_pyixb"]
 [ext_resource type="PackedScene" uid="uid://dn7b3d4uuhsug" path="res://menuScenes/components/generic_button/generic_button.tscn" id="2_d2nv2"]
 [ext_resource type="Texture2D" uid="uid://bt3ytdgs5o2qq" path="res://images/reflex_rush_logo.png" id="4_ick24"]
 [ext_resource type="FontFile" uid="uid://bbkfj5vv8dge6" path="res://themes/fonts/Orbitron-Bold.ttf" id="4_y1cjk"]
-[ext_resource type="StyleBox" path="res://themes/button_styles/button_hover.tres" id="5_rok57"]
+[ext_resource type="StyleBox" uid="uid://bpeb8lms7daue" path="res://themes/button_styles/button_hover.tres" id="5_rok57"]
 [ext_resource type="PackedScene" uid="uid://bq8vx3h4m5n2p" path="res://menuScenes/components/menu_background/menu_background.tscn" id="5_sdfma"]
-[ext_resource type="StyleBox" path="res://themes/button_styles/button_normal.tres" id="6_1uf0a"]
+[ext_resource type="StyleBox" uid="uid://c8sbo6abdrfc" path="res://themes/button_styles/button_normal.tres" id="6_1uf0a"]
 [ext_resource type="StyleBox" path="res://themes/button_styles/button_pressed.tres" id="7_651ya"]
+[ext_resource type="StyleBox" uid="uid://kca46rqf837i" path="res://themes/Buttonflat.tres" id="8_y1cjk"]
 
 [sub_resource type="Theme" id="Theme_d4sox"]
 resource_local_to_scene = true
@@ -70,7 +70,7 @@ Button/styles/pressed = ExtResource("7_651ya")
 PopupMenu/styles/hover = ExtResource("5_rok57")
 PopupMenu/styles/panel = ExtResource("6_1uf0a")
 
-[sub_resource type="Theme" id="Theme_ipeki"]
+[sub_resource type="Theme" id="Theme_rok57"]
 resource_local_to_scene = true
 Button/colors/font_color = Color(1, 1, 1, 1)
 Button/colors/font_hover_color = Color(1, 1, 1, 1)
@@ -80,7 +80,7 @@ Button/styles/hover = ExtResource("5_rok57")
 Button/styles/normal = ExtResource("6_1uf0a")
 Button/styles/pressed = ExtResource("7_651ya")
 PopupMenu/styles/hover = ExtResource("5_rok57")
-PopupMenu/styles/panel = ExtResource("6_1uf0a")
+PopupMenu/styles/panel = ExtResource("8_y1cjk")
 
 [sub_resource type="Theme" id="Theme_t7a7g"]
 resource_local_to_scene = true
@@ -116,128 +116,55 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -160.5
-offset_top = -244.5
+offset_top = -250.5
 offset_right = 160.5
-offset_bottom = 316.5
+offset_bottom = 310.5
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 8
 
-[node name="SinglePlayer" type="HBoxContainer" parent="VBoxContainer"]
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_constants/separation = 0
-
-[node name="SinglePlayerButton" parent="VBoxContainer/SinglePlayer" instance=ExtResource("2_d2nv2")]
+[node name="SinglePlayerButton" parent="VBoxContainer" instance=ExtResource("2_d2nv2")]
 layout_mode = 2
 size_flags_vertical = 6
 theme = SubResource("Theme_d4sox")
 text = "SinglePlayer
 "
 
-[node name="JohnGodot" type="TextureRect" parent="VBoxContainer/SinglePlayer"]
-layout_mode = 2
-texture = ExtResource("1_cmhrf")
-expand_mode = 2
-stretch_mode = 5
-
-[node name="Multiplayer" type="HBoxContainer" parent="VBoxContainer"]
-layout_mode = 2
-
-[node name="GenericButton" parent="VBoxContainer/Multiplayer" instance=ExtResource("2_d2nv2")]
+[node name="GenericButton" parent="VBoxContainer" instance=ExtResource("2_d2nv2")]
 layout_mode = 2
 theme = SubResource("Theme_pslgj")
 text = "MultiPlayer
 "
 
-[node name="JohnGodot" type="TextureRect" parent="VBoxContainer/Multiplayer"]
-layout_mode = 2
-texture = ExtResource("1_cmhrf")
-expand_mode = 2
-stretch_mode = 5
-flip_v = true
-
-[node name="Settings" type="HBoxContainer" parent="VBoxContainer"]
-layout_mode = 2
-
-[node name="SettingsButton" parent="VBoxContainer/Settings" instance=ExtResource("2_d2nv2")]
+[node name="SettingsButton" parent="VBoxContainer" instance=ExtResource("2_d2nv2")]
 layout_mode = 2
 theme = SubResource("Theme_4qhca")
 text = "Settings
 "
 
-[node name="JohnGodot" type="TextureRect" parent="VBoxContainer/Settings"]
-layout_mode = 2
-texture = ExtResource("1_cmhrf")
-expand_mode = 2
-stretch_mode = 5
-
-[node name="Leaderboard" type="HBoxContainer" parent="VBoxContainer"]
-layout_mode = 2
-
-[node name="leaderBoardButton" parent="VBoxContainer/Leaderboard" instance=ExtResource("2_d2nv2")]
+[node name="leaderBoardButton" parent="VBoxContainer" instance=ExtResource("2_d2nv2")]
 layout_mode = 2
 theme = SubResource("Theme_67rxj")
 text = "LeaderBoard
 "
 
-[node name="JohnGodot" type="TextureRect" parent="VBoxContainer/Leaderboard"]
-layout_mode = 2
-texture = ExtResource("1_cmhrf")
-expand_mode = 2
-stretch_mode = 5
-flip_h = true
-flip_v = true
-
-[node name="HowToPlay" type="HBoxContainer" parent="VBoxContainer"]
-layout_mode = 2
-
-[node name="HowToPlayButton" parent="VBoxContainer/HowToPlay" instance=ExtResource("2_d2nv2")]
+[node name="HowToPlayButton" parent="VBoxContainer" instance=ExtResource("2_d2nv2")]
 layout_mode = 2
 theme = SubResource("Theme_m11a0")
 text = "How To Play
 "
 
-[node name="JohnGodot" type="TextureRect" parent="VBoxContainer/HowToPlay"]
+[node name="StatsButton" parent="VBoxContainer" instance=ExtResource("2_d2nv2")]
 layout_mode = 2
-texture = ExtResource("1_cmhrf")
-expand_mode = 2
-stretch_mode = 5
-
-[node name="profile" type="HBoxContainer" parent="VBoxContainer"]
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_constants/separation = 0
-
-[node name="StatsButton" parent="VBoxContainer/profile" instance=ExtResource("2_d2nv2")]
-layout_mode = 2
-size_flags_vertical = 6
-theme = SubResource("Theme_ipeki")
+theme = SubResource("Theme_rok57")
 text = "Stats
 "
 
-[node name="JohnGodot" type="TextureRect" parent="VBoxContainer/profile"]
-layout_mode = 2
-texture = ExtResource("1_cmhrf")
-expand_mode = 2
-stretch_mode = 5
-
-[node name="Quit" type="HBoxContainer" parent="VBoxContainer"]
-layout_mode = 2
-
-[node name="QuitButton" parent="VBoxContainer/Quit" instance=ExtResource("2_d2nv2")]
+[node name="QuitButton" parent="VBoxContainer" instance=ExtResource("2_d2nv2")]
 layout_mode = 2
 theme = SubResource("Theme_t7a7g")
 text = "Quit
 "
-
-[node name="JohnGodot" type="TextureRect" parent="VBoxContainer/Quit"]
-layout_mode = 2
-texture = ExtResource("1_cmhrf")
-expand_mode = 2
-stretch_mode = 5
-flip_h = true
-flip_v = true
 
 [node name="TextureRect" type="TextureRect" parent="."]
 layout_mode = 1
@@ -245,18 +172,39 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -126.5
+offset_top = -10.0
 offset_right = 126.5
-offset_bottom = 168.667
+offset_bottom = 158.667
 grow_horizontal = 2
 texture = ExtResource("4_ick24")
 expand_mode = 5
 stretch_mode = 4
 
-[connection signal="pressed" from="VBoxContainer/SinglePlayer/SinglePlayerButton" to="." method="_on_single_player_button_pressed"]
-[connection signal="pressed" from="VBoxContainer/Multiplayer/GenericButton" to="." method="_on_multiplayer_pressed"]
-[connection signal="pressed" from="VBoxContainer/Settings/SettingsButton" to="." method="_on_settings_pressed"]
-[connection signal="pressed" from="VBoxContainer/Leaderboard/leaderBoardButton" to="." method="_on_leader_board_pressed"]
-[connection signal="pressed" from="VBoxContainer/HowToPlay/HowToPlayButton" to="." method="_on_how_to_play_pressed"]
-[connection signal="pressed" from="VBoxContainer/profile/StatsButton" to="." method="_on_stats_button_pressed"]
-[connection signal="pressed" from="VBoxContainer/profile/StatsButton" to="." method="_on_profile_button_pressed"]
-[connection signal="pressed" from="VBoxContainer/Quit/QuitButton" to="." method="_on_quit_pressed"]
+[node name="LimitLabel" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -168.0
+offset_top = -62.0
+offset_right = 168.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("4_y1cjk")
+theme_override_font_sizes/font_size = 20
+text = "Total matches left today: 20
+Ranked matches left today: 10"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[connection signal="pressed" from="VBoxContainer/SinglePlayerButton" to="." method="_on_single_player_button_pressed"]
+[connection signal="pressed" from="VBoxContainer/GenericButton" to="." method="_on_multiplayer_pressed"]
+[connection signal="pressed" from="VBoxContainer/SettingsButton" to="." method="_on_settings_pressed"]
+[connection signal="pressed" from="VBoxContainer/leaderBoardButton" to="." method="_on_leader_board_pressed"]
+[connection signal="pressed" from="VBoxContainer/HowToPlayButton" to="." method="_on_how_to_play_pressed"]
+[connection signal="pressed" from="VBoxContainer/StatsButton" to="." method="_on_stats_button_pressed"]
+[connection signal="pressed" from="VBoxContainer/QuitButton" to="." method="_on_quit_pressed"]
