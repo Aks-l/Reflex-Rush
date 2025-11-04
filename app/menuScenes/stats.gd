@@ -1,7 +1,7 @@
 extends Control
 
-@onready var stats_container = $MarginContainer/ScrollContainer2/statscontainer
-@onready var http_node := $restapi
+@onready var stats_container = $Panel/MarginContainer/ScrollContainer2/statscontainer
+@onready var http_node := $Panel/restapi
 
 var stats_row = load("res://menuScenes/Statsentry.tscn")
 var match_row = load("res://menuScenes/matchentry.tscn")
@@ -12,7 +12,7 @@ var http = "http://localhost:8080"
 ##Starts a timer which changes loading message to an error message
 func _ready() -> void:
 	http_node.get_request(Globals.backend_ip+"/profile/"+current_username+"/")
-	$apifailedTimer.start(5)
+	$Panel/apifailedTimer.start(5)
 	
 ##From the received data instantiate stat entries, filling them with data.
 func create_stats(data):
@@ -49,12 +49,12 @@ func create_matches(data):
 				enemy_result = "loss"
 				
 			row.set_data(display_name,opponent,score,opponent_score,result,enemy_result,date)
-			$ScrollContainer/VBoxContainer.add_child(row)
+			$matchpanel/MarginContainer/ScrollContainer/matchesVBoxContainer.add_child(row)
 			
 ##Handled finished api request, sending its data to appropriate functions. 
 func _on_restapi_request_done(data: Variant) -> void:
 		if typeof(data) == TYPE_DICTIONARY:
-			$MarginContainer/statslabel.visible = false
+			$Panel/MarginContainer/statslabel.visible = false
 			if data.has("stats"):
 				create_stats(data["stats"])
 
@@ -66,4 +66,4 @@ func _on_generic_button_pressed() -> void:
 	
 ## always runs, but the text is not visible if the requested data was received  
 func _on_apifailed_timer_timeout() -> void:
-	$MarginContainer/statslabel.text = "Error: failed to load stats"
+	$Panel/MarginContainer/statslabel.text = "Error: failed to load stats"

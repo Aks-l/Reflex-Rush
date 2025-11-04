@@ -68,9 +68,9 @@ offset_top = 27.0
 offset_right = 2.0
 offset_bottom = 30.703
 theme_override_constants/side_margin = 0
-theme_override_styles/tab_selected = ExtResource("6_66ow3")
-theme_override_styles/tab_hovered = ExtResource("6_275mr")
 theme_override_styles/tab_unselected = ExtResource("5_qi0hm")
+theme_override_styles/tab_hovered = ExtResource("6_275mr")
+theme_override_styles/tab_selected = ExtResource("6_66ow3")
 tab_alignment = 1
 current_tab = 0
 
