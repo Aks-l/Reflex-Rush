@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Reflex Rush"
 run/main_scene="uid://drpo5j6y0i36p"
-config/features=PackedStringArray("4.4", "Mobile")
+config/features=PackedStringArray("4.5", "Mobile")
 config/icon="res://images/icon.svg"
 
 [autoload]
@@ -21,6 +21,7 @@ MatchContext="*res://autoload/MatchContext.gd"
 Settings="*res://autoload/settings.gd"
 UIManager="*res://ui/ui_manager/ui_manager.tscn"
 EmoteHandler="*res://ui/emote_manager/EmoteHandler.gd"
+Globals="*res://autoload/globals.gd"
 
 [display]
 

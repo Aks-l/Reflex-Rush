@@ -12,13 +12,6 @@ import (
 )
 
 // Params for leaderboard
-type LeaderboardParams struct {
-	Mode     string
-	Period   string
-	Cursor   sql.NullInt64
-	Username string
-	Limit    int
-}
 
 // LeaderboardHandler: returns an HTTP handler function that serves the leaderboard endpoint.
 // It handles GET requests, parses query parameters using ParseLeaderboardParams,
@@ -66,11 +59,10 @@ func LeaderboardHandler(db *sql.DB) http.HandlerFunc {
 	}
 }
 
-// TODO: Make cursor select leaderboard rank rather than score or both?
 // ParseLeaderboardParams: parses and validates the query parameters for the leaderboard endpoint.
 // It reads "mode", "period", "cursor", and optional "limit" from the request URL query.
 // Returns a LeaderboardParams struct if valid, or an error if any required parameter is missing or invalid.
-func parseLeaderboardParams(r *http.Request) (*LeaderboardParams, error) {
+func parseLeaderboardParams(r *http.Request) (*models.LeaderboardParams, error) {
 	table := r.PathValue("period")
 	mode := r.URL.Query().Get("mode")
 	username := r.URL.Query().Get("username")
@@ -119,7 +111,7 @@ func parseLeaderboardParams(r *http.Request) (*LeaderboardParams, error) {
 		return nil, fmt.Errorf("invalid period")
 	}
 
-	return &LeaderboardParams{
+	return &models.LeaderboardParams{
 		Mode:     mode,
 		Period:   table,
 		Cursor:   cursorVal,
@@ -134,9 +126,10 @@ func buildLeaderboardQuery(joinType string) (string, error) {
 	case "friends":
 		// Join with "friends" table
 		return `
-			SELECT s.username, s.value, s.mode
+			SELECT COALESCE(u.display_name, s.username) as display_name, s.value, s.mode
 			FROM scores s
 			JOIN friends f ON f.friendname = s.username
+			JOIN users u ON u.username = s.username
 			WHERE f.username = $1
 			AND ($2::float8 IS NULL OR s.value < $2::float8)
 			ORDER BY s.value DESC
@@ -145,9 +138,10 @@ func buildLeaderboardQuery(joinType string) (string, error) {
 	case "dailyscores", "monthlyscores", "yearlyscores":
 		// Join with "period" table
 		return fmt.Sprintf(`
-			SELECT s.username, s.value, s.mode
+			SELECT COALESCE(u.display_name, s.username) as display_name, s.value, s.mode
 			FROM scores s
 			JOIN %s p ON s.id = p.score_id
+			JOIN users u ON u.username = s.username
 			WHERE s.mode = $1
 			AND ($2::float8 IS NULL OR s.value < $2::float8)
 			ORDER BY s.value DESC
@@ -211,7 +205,7 @@ func getLeaderboard(db *sql.DB, tabletype string, mode string, limit int, cursor
 	var results []models.LeaderboardEntry
 	for rows.Next() {
 		var entry models.LeaderboardEntry
-		if err := rows.Scan(&entry.Username, &entry.Score, &entry.Mode); err != nil {
+		if err := rows.Scan(&entry.Displayname, &entry.Score, &entry.Mode); err != nil {
 			return nil, fmt.Errorf("scan failed: %w", err)
 		}
 		results = append(results, entry)

@@ -1,11 +1,98 @@
-[gd_scene load_steps=6 format=3 uid="uid://drpo5j6y0i36p"]
+[gd_scene load_steps=17 format=3 uid="uid://drpo5j6y0i36p"]
 
 [ext_resource type="Script" uid="uid://bol3nynjsnyac" path="res://menuScenes/main_menu/mainmenu.gd" id="1_pyixb"]
-[ext_resource type="Theme" uid="uid://b8llt17ymeiar" path="res://themes/menuTheme.tres" id="1_kna63"]
 [ext_resource type="PackedScene" uid="uid://dn7b3d4uuhsug" path="res://menuScenes/components/generic_button/generic_button.tscn" id="2_d2nv2"]
-[ext_resource type="FontFile" uid="uid://bbkfj5vv8dge6" path="res://themes/fonts/Orbitron-Bold.ttf" id="3_orbitron"]
 [ext_resource type="Texture2D" uid="uid://bt3ytdgs5o2qq" path="res://images/reflex_rush_logo.png" id="4_ick24"]
+[ext_resource type="FontFile" uid="uid://bbkfj5vv8dge6" path="res://themes/fonts/Orbitron-Bold.ttf" id="4_y1cjk"]
+[ext_resource type="StyleBox" uid="uid://bpeb8lms7daue" path="res://themes/button_styles/button_hover.tres" id="5_rok57"]
 [ext_resource type="PackedScene" uid="uid://bq8vx3h4m5n2p" path="res://menuScenes/components/menu_background/menu_background.tscn" id="5_sdfma"]
+[ext_resource type="StyleBox" uid="uid://c8sbo6abdrfc" path="res://themes/button_styles/button_normal.tres" id="6_1uf0a"]
+[ext_resource type="StyleBox" path="res://themes/button_styles/button_pressed.tres" id="7_651ya"]
+[ext_resource type="StyleBox" uid="uid://kca46rqf837i" path="res://themes/Buttonflat.tres" id="8_y1cjk"]
+
+[sub_resource type="Theme" id="Theme_d4sox"]
+resource_local_to_scene = true
+Button/colors/font_color = Color(1, 1, 1, 1)
+Button/colors/font_hover_color = Color(1, 1, 1, 1)
+Button/colors/font_pressed_color = Color(0.9, 0.9, 0.9, 1)
+Button/fonts/font = ExtResource("4_y1cjk")
+Button/styles/hover = ExtResource("5_rok57")
+Button/styles/normal = ExtResource("6_1uf0a")
+Button/styles/pressed = ExtResource("7_651ya")
+PopupMenu/styles/hover = ExtResource("5_rok57")
+PopupMenu/styles/panel = ExtResource("6_1uf0a")
+
+[sub_resource type="Theme" id="Theme_pslgj"]
+resource_local_to_scene = true
+Button/colors/font_color = Color(1, 1, 1, 1)
+Button/colors/font_hover_color = Color(1, 1, 1, 1)
+Button/colors/font_pressed_color = Color(0.9, 0.9, 0.9, 1)
+Button/fonts/font = ExtResource("4_y1cjk")
+Button/styles/hover = ExtResource("5_rok57")
+Button/styles/normal = ExtResource("6_1uf0a")
+Button/styles/pressed = ExtResource("7_651ya")
+PopupMenu/styles/hover = ExtResource("5_rok57")
+PopupMenu/styles/panel = ExtResource("6_1uf0a")
+
+[sub_resource type="Theme" id="Theme_4qhca"]
+resource_local_to_scene = true
+Button/colors/font_color = Color(1, 1, 1, 1)
+Button/colors/font_hover_color = Color(1, 1, 1, 1)
+Button/colors/font_pressed_color = Color(0.9, 0.9, 0.9, 1)
+Button/fonts/font = ExtResource("4_y1cjk")
+Button/styles/hover = ExtResource("5_rok57")
+Button/styles/normal = ExtResource("6_1uf0a")
+Button/styles/pressed = ExtResource("7_651ya")
+PopupMenu/styles/hover = ExtResource("5_rok57")
+PopupMenu/styles/panel = ExtResource("6_1uf0a")
+
+[sub_resource type="Theme" id="Theme_67rxj"]
+resource_local_to_scene = true
+Button/colors/font_color = Color(1, 1, 1, 1)
+Button/colors/font_hover_color = Color(1, 1, 1, 1)
+Button/colors/font_pressed_color = Color(0.9, 0.9, 0.9, 1)
+Button/fonts/font = ExtResource("4_y1cjk")
+Button/styles/hover = ExtResource("5_rok57")
+Button/styles/normal = ExtResource("6_1uf0a")
+Button/styles/pressed = ExtResource("7_651ya")
+PopupMenu/styles/hover = ExtResource("5_rok57")
+PopupMenu/styles/panel = ExtResource("6_1uf0a")
+
+[sub_resource type="Theme" id="Theme_m11a0"]
+resource_local_to_scene = true
+Button/colors/font_color = Color(1, 1, 1, 1)
+Button/colors/font_hover_color = Color(1, 1, 1, 1)
+Button/colors/font_pressed_color = Color(0.9, 0.9, 0.9, 1)
+Button/fonts/font = ExtResource("4_y1cjk")
+Button/styles/hover = ExtResource("5_rok57")
+Button/styles/normal = ExtResource("6_1uf0a")
+Button/styles/pressed = ExtResource("7_651ya")
+PopupMenu/styles/hover = ExtResource("5_rok57")
+PopupMenu/styles/panel = ExtResource("6_1uf0a")
+
+[sub_resource type="Theme" id="Theme_rok57"]
+resource_local_to_scene = true
+Button/colors/font_color = Color(1, 1, 1, 1)
+Button/colors/font_hover_color = Color(1, 1, 1, 1)
+Button/colors/font_pressed_color = Color(0.9, 0.9, 0.9, 1)
+Button/fonts/font = ExtResource("4_y1cjk")
+Button/styles/hover = ExtResource("5_rok57")
+Button/styles/normal = ExtResource("6_1uf0a")
+Button/styles/pressed = ExtResource("7_651ya")
+PopupMenu/styles/hover = ExtResource("5_rok57")
+PopupMenu/styles/panel = ExtResource("8_y1cjk")
+
+[sub_resource type="Theme" id="Theme_t7a7g"]
+resource_local_to_scene = true
+Button/colors/font_color = Color(1, 1, 1, 1)
+Button/colors/font_hover_color = Color(1, 1, 1, 1)
+Button/colors/font_pressed_color = Color(0.9, 0.9, 0.9, 1)
+Button/fonts/font = ExtResource("4_y1cjk")
+Button/styles/hover = ExtResource("5_rok57")
+Button/styles/normal = ExtResource("6_1uf0a")
+Button/styles/pressed = ExtResource("7_651ya")
+PopupMenu/styles/hover = ExtResource("5_rok57")
+PopupMenu/styles/panel = ExtResource("6_1uf0a")
 
 [node name="mainMenu" type="Control"]
 layout_direction = 4
@@ -28,42 +115,54 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -70.0
-offset_top = -79.0
-offset_right = 70.0
-offset_bottom = 79.0
+offset_left = -160.5
+offset_top = -241.0
+offset_right = 160.5
+offset_bottom = 308.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 18
 
 [node name="SinglePlayerButton" parent="VBoxContainer" instance=ExtResource("2_d2nv2")]
 layout_mode = 2
 size_flags_vertical = 6
+theme = SubResource("Theme_d4sox")
 text = "SinglePlayer
 "
 
 [node name="GenericButton" parent="VBoxContainer" instance=ExtResource("2_d2nv2")]
 layout_mode = 2
+theme = SubResource("Theme_pslgj")
 text = "MultiPlayer
 "
 
 [node name="SettingsButton" parent="VBoxContainer" instance=ExtResource("2_d2nv2")]
 layout_mode = 2
+theme = SubResource("Theme_4qhca")
 text = "Settings
 "
 
 [node name="leaderBoardButton" parent="VBoxContainer" instance=ExtResource("2_d2nv2")]
 layout_mode = 2
+theme = SubResource("Theme_67rxj")
 text = "LeaderBoard
 "
 
 [node name="HowToPlayButton" parent="VBoxContainer" instance=ExtResource("2_d2nv2")]
 layout_mode = 2
+theme = SubResource("Theme_m11a0")
 text = "How To Play
+"
+
+[node name="StatsButton" parent="VBoxContainer" instance=ExtResource("2_d2nv2")]
+layout_mode = 2
+theme = SubResource("Theme_rok57")
+text = "Stats
 "
 
 [node name="QuitButton" parent="VBoxContainer" instance=ExtResource("2_d2nv2")]
 layout_mode = 2
+theme = SubResource("Theme_t7a7g")
 text = "Quit
 "
 
@@ -73,8 +172,9 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -126.5
+offset_top = -10.0
 offset_right = 126.5
-offset_bottom = 168.667
+offset_bottom = 158.667
 grow_horizontal = 2
 texture = ExtResource("4_ick24")
 expand_mode = 5
@@ -87,14 +187,14 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -150.0
-offset_top = -80.0
-offset_right = 150.0
-offset_bottom = -20.0
+offset_left = -168.0
+offset_top = -59.0
+offset_right = 168.0
+offset_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_fonts/font = ExtResource("3_orbitron")
+theme_override_fonts/font = ExtResource("4_y1cjk")
 theme_override_font_sizes/font_size = 20
 text = "Total matches left today: 20
 Ranked matches left today: 10"
@@ -106,4 +206,5 @@ vertical_alignment = 1
 [connection signal="pressed" from="VBoxContainer/SettingsButton" to="." method="_on_settings_pressed"]
 [connection signal="pressed" from="VBoxContainer/leaderBoardButton" to="." method="_on_leader_board_pressed"]
 [connection signal="pressed" from="VBoxContainer/HowToPlayButton" to="." method="_on_how_to_play_pressed"]
+[connection signal="pressed" from="VBoxContainer/StatsButton" to="." method="_on_stats_button_pressed"]
 [connection signal="pressed" from="VBoxContainer/QuitButton" to="." method="_on_quit_pressed"]

@@ -55,6 +55,8 @@ func main() {
 	mux.HandleFunc("/leaderboard/{period}/", handlers.LeaderboardHandler(db))
 	mux.HandleFunc("/scores/", handlers.ScoreHandler(db))
 	mux.HandleFunc("/scores/{id}/", handlers.ScoreHandler(db))
+
+	mux.HandleFunc("/profile/{username}/", handlers.ProfileHandler(db))
 	log.Println("Server listening on :8080")
 	if err := http.ListenAndServe(":8080", mux); err != nil {
 		log.Fatalf("server error: %v", err)

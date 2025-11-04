@@ -1,9 +1,61 @@
-[gd_scene load_steps=5 format=3 uid="uid://buw7oq2s1sgme"]
+[gd_scene load_steps=13 format=3 uid="uid://buw7oq2s1sgme"]
 
 [ext_resource type="Script" uid="uid://m752fsfvxeft" path="res://menuScenes/settings_menu/settingsmenu.gd" id="1_636u6"]
 [ext_resource type="PackedScene" uid="uid://dn7b3d4uuhsug" path="res://menuScenes/components/generic_button/generic_button.tscn" id="1_cgyj3"]
 [ext_resource type="PackedScene" uid="uid://c8yq7vl2jqw3m" path="res://menuScenes/components/dropdown_menu/dropdown_menu.tscn" id="3_r8k4m"]
+[ext_resource type="FontFile" uid="uid://bbkfj5vv8dge6" path="res://themes/fonts/Orbitron-Bold.ttf" id="4_e4bq3"]
 [ext_resource type="PackedScene" uid="uid://bq8vx3h4m5n2p" path="res://menuScenes/components/menu_background/menu_background.tscn" id="4_flbjb"]
+[ext_resource type="StyleBox" uid="uid://bpeb8lms7daue" path="res://themes/button_styles/button_hover.tres" id="5_ovndh"]
+[ext_resource type="StyleBox" uid="uid://c8sbo6abdrfc" path="res://themes/button_styles/button_normal.tres" id="6_76qua"]
+[ext_resource type="StyleBox" path="res://themes/button_styles/button_pressed.tres" id="7_xtpmi"]
+
+[sub_resource type="Theme" id="Theme_rtjq1"]
+resource_local_to_scene = true
+Button/colors/font_color = Color(1, 1, 1, 1)
+Button/colors/font_hover_color = Color(1, 1, 1, 1)
+Button/colors/font_pressed_color = Color(0.9, 0.9, 0.9, 1)
+Button/fonts/font = ExtResource("4_e4bq3")
+Button/styles/hover = ExtResource("5_ovndh")
+Button/styles/normal = ExtResource("6_76qua")
+Button/styles/pressed = ExtResource("7_xtpmi")
+PopupMenu/styles/hover = ExtResource("5_ovndh")
+PopupMenu/styles/panel = ExtResource("6_76qua")
+
+[sub_resource type="Theme" id="Theme_28twc"]
+resource_local_to_scene = true
+Button/colors/font_color = Color(1, 1, 1, 1)
+Button/colors/font_hover_color = Color(1, 1, 1, 1)
+Button/colors/font_pressed_color = Color(0.9, 0.9, 0.9, 1)
+Button/fonts/font = ExtResource("4_e4bq3")
+Button/styles/hover = ExtResource("5_ovndh")
+Button/styles/normal = ExtResource("6_76qua")
+Button/styles/pressed = ExtResource("7_xtpmi")
+PopupMenu/styles/hover = ExtResource("5_ovndh")
+PopupMenu/styles/panel = ExtResource("6_76qua")
+
+[sub_resource type="Theme" id="Theme_lcsxl"]
+resource_local_to_scene = true
+Button/colors/font_color = Color(1, 1, 1, 1)
+Button/colors/font_hover_color = Color(1, 1, 1, 1)
+Button/colors/font_pressed_color = Color(0.9, 0.9, 0.9, 1)
+Button/fonts/font = ExtResource("4_e4bq3")
+Button/styles/hover = ExtResource("5_ovndh")
+Button/styles/normal = ExtResource("6_76qua")
+Button/styles/pressed = ExtResource("7_xtpmi")
+PopupMenu/styles/hover = ExtResource("5_ovndh")
+PopupMenu/styles/panel = ExtResource("6_76qua")
+
+[sub_resource type="Theme" id="Theme_12u18"]
+resource_local_to_scene = true
+Button/colors/font_color = Color(1, 1, 1, 1)
+Button/colors/font_hover_color = Color(1, 1, 1, 1)
+Button/colors/font_pressed_color = Color(0.9, 0.9, 0.9, 1)
+Button/fonts/font = ExtResource("4_e4bq3")
+Button/styles/hover = ExtResource("5_ovndh")
+Button/styles/normal = ExtResource("6_76qua")
+Button/styles/pressed = ExtResource("7_xtpmi")
+PopupMenu/styles/hover = ExtResource("5_ovndh")
+PopupMenu/styles/panel = ExtResource("6_76qua")
 
 [node name="Control" type="Control"]
 layout_mode = 3
@@ -140,6 +192,7 @@ layout_mode = 2
 [node name="ResetButton" parent="PanelContainer/SettingsMenu/VBoxContainer/HBoxContainer" instance=ExtResource("1_cgyj3")]
 unique_name_in_owner = true
 layout_mode = 2
+theme = SubResource("Theme_lcsxl")
 text = "Reset
 "
 
@@ -149,4 +202,5 @@ layout_mode = 2
 [node name="CloseButton" parent="PanelContainer/SettingsMenu/VBoxContainer/HBoxContainer2" instance=ExtResource("1_cgyj3")]
 unique_name_in_owner = true
 layout_mode = 2
+theme = SubResource("Theme_12u18")
 text = "Back"

@@ -7,15 +7,15 @@ class PlayerEntry:
 
 	static func from_dict(d: Dictionary) -> PlayerEntry:
 		var p: PlayerEntry = PlayerEntry.new()
-		p.name = String(d.get("username", "guest"))
+		p.name = String(d.get("display_name", ""))
 		p.score = float(d.get("score", 0.0))
 		return p
 # Needs to be in the order they have their content added 
 @onready var leaderboard_containers := [
-	$TabContainer/Global/GlobalContainer,
-	$TabContainer/Friends/FriendsContainer
+	$TabContainer/Global/MarginContainer/GlobalContainer,
+	$TabContainer/Friends/MarginContainer/FriendsContainer
 ]
-@onready var local: VBoxContainer = $TabContainer/Local/LocalContainer
+@onready var local: VBoxContainer = $TabContainer/Local/MarginContainer/LocalContainer
 @onready var tab_container = $TabContainer
 @onready var empty_state_label = $emptyboardlabel
 
@@ -23,7 +23,6 @@ var board_index := 0
 var start_tab := 0
 
 #TODO: hardcoded for now
-var username = "alice"
 var limit = "100"
 var current_mode = "singleplayer" #Default starting board
 var current_period = "dailyscores"
@@ -31,7 +30,7 @@ var current_period = "dailyscores"
 @onready var http_node := $restapi
 
 signal query_done
-var entry_scene: PackedScene = preload("res://menuScenes/leader_board_entry.tscn")
+var entry_scene: PackedScene = preload("res://menuScenes/leaderboard/leaderboardentry/leader_board_entry.tscn")
 
 const LEADBOARDFILEPATH: String = "user://leaderboard.ndjson"
 const MAIN_MENU_SCENE: String = "res://menuScenes/main_menu/mainmenu.tscn"
@@ -60,10 +59,11 @@ func _ready() -> void:
 func load_leaderboards() -> void:
 	 # @see _on_restapi_request_done for usage of boardindex
 	board_index = 0
-	http_node.get_request("http://localhost:8080/leaderboard/"+current_period+"/?mode="+current_mode+"&limit="+limit)
+	http_node.get_request(Globals.backend_ip+"/leaderboard/"+current_period+"/?mode="+current_mode+"&limit="+limit)
+	$Timer.start(5)
 	#TODO: hardcoded mode and table in request
 	await query_done
-	http_node.get_request("http://localhost:8080/leaderboard/friends/?username="+username+"&limit="+limit)
+	http_node.get_request(Globals.backend_ip+"/leaderboard/friends/?username="+Globals.username+"&limit="+limit)
 	#TODO: hardcoded username in request
 	check_for_empty_tab(start_tab)
 
@@ -105,7 +105,7 @@ func load_from_file() -> Array[PlayerEntry]:
 		var parsed: Variant = JSON.parse_string(line)
 		if parsed is Dictionary:
 			var d: Dictionary = parsed as Dictionary
-			if d.has("name") and d.has("score"):
+			if d.has("display_name") and d.has("score"):
 				list.append(PlayerEntry.from_dict(d))
 		list.sort_custom(func(a, b): return a["score"] > b["score"])
 	return list
@@ -113,6 +113,7 @@ func load_from_file() -> Array[PlayerEntry]:
 ##Handle return to main menu
 func _on_return_pressed() -> void:
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
+	
 ##Handles a http request being completed, mainly which boards should receive the acquired data
 func _on_restapi_request_done(data: Variant) -> void:	
 	if typeof(data) != TYPE_ARRAY:
@@ -158,9 +159,16 @@ func _on_tab_container_tab_changed(tab: int) -> void:
 ##Checks if the given tab contains any data, and makes an error message visible if it is
 ##@param tab: the index of the tab 0,1,2 ...
 func check_for_empty_tab(tab: int) -> void:
+	$emptyboardlabel.text = "Loading leaderboard ..."
+	empty_state_label.visible = true
 	var current_tab = tab_container.get_child(tab)
 	# 0 becasue its the scrollcontainers first and only child
-	var vbox = current_tab.get_child(0)
+	var marginContainer = current_tab.get_child(0)
+	var vbox = marginContainer.get_child(0)
 	# Works becasue "visisble" is a bool
 	empty_state_label.visible = vbox.get_child_count() == 0
 	
+
+
+func _on_timer_timeout() -> void:
+	$emptyboardlabel.text = "Error: failed to load leaderboard"

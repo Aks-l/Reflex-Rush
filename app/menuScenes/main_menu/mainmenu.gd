@@ -14,7 +14,7 @@ func _ready() -> void:
 
 
 func _on_leader_board_pressed() -> void:
-	get_tree().change_scene_to_file("res://menuScenes/leader_board.tscn")
+	get_tree().change_scene_to_file("res://menuScenes/leaderboard/leader_board.tscn")
 
 
 func _on_settings_pressed() -> void:
@@ -23,7 +23,6 @@ func _on_settings_pressed() -> void:
 
 func _on_quit_pressed() -> void:
 	get_tree().quit()
-
 
 func _on_single_player_button_pressed() -> void:
 	_match_limiter.record_match(false)
@@ -45,10 +44,12 @@ func _on_multiplayer_pressed() -> void:
 	_match_limiter.record_match(true)  # Temporary: assumes ranked until TODO is fixed
 	get_tree().change_scene_to_file("res://server/multiplayer.tscn")
 
-
 func _on_how_to_play_pressed() -> void:
 	get_tree().change_scene_to_file("res://menuScenes/how_to_play/how_to_play.tscn")
 
+func _on_stats_button_pressed() -> void:
+		get_tree().change_scene_to_file("res://menuScenes/stats/stats.tscn")
+		
 ## Update the limit display label
 func _update_limit_display() -> void:
 	if limit_label:
