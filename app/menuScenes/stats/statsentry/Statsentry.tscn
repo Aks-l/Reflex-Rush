@@ -1,0 +1,23 @@
+[gd_scene load_steps=2 format=3 uid="uid://cafdktabqd83"]
+
+[ext_resource type="Script" uid="uid://blb32sfd1n0kr" path="res://menuScenes/stats/statsentry/statsentry.gd" id="1_8gs8k"]
+
+[node name="Statsentry" type="SplitContainer"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -160.0
+offset_right = 133.0
+offset_bottom = 30.0
+grow_horizontal = 2
+theme_override_constants/separation = 0
+script = ExtResource("1_8gs8k")
+
+[node name="Key" type="Label" parent="."]
+layout_mode = 2
+text = "Total Games played:"
+
+[node name="Value" type="Label" parent="."]
+layout_mode = 2
+text = "0"
+horizontal_alignment = 2

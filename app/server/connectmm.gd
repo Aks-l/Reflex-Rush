@@ -4,6 +4,7 @@ extends Control
 const MM_URL = "ws://localhost:8080/ws/match"
 
 @onready var status = %Status
+@export var mode: String
 
 var ws = MatchContext.ws
 
@@ -39,7 +40,11 @@ func _process(_dt):
 
 	# When socket first becomes OPEN, send queue request once.
 	if st == WebSocketPeer.STATE_OPEN and not _queued_sent:
-		WSHandlers.join_mm(ws, MatchContext.player_id)
+		if mode == "casual":
+			WSHandlers.join_mm_casual(ws, MatchContext.player_id)
+		elif mode == "ranked":
+			WSHandlers.join_mm_ranked(ws, MatchContext.player_id)
+		else: assert(false, "unrecognized game mode")
 		_queued_sent = true
 		status.text = "Queued. Waiting for opponent…"
 
@@ -76,6 +81,13 @@ func _on_ws_msg(msg):
 			MC.seed = int(msg.get("seed", 0))
 			MC.server_ip = str(msg.get("server_ip", "localhost"))
 			MC.server_port = int(msg.get("server_port", 3456))
+			MC.mode = msg.get("mode", "")
+			print(MC.server_ip, MC.server_port, MC.mode)
+
+			# TODO: Record ALL matches (casual + ranked) to limiter here when backend sends "mode" field
+			# var mode = str(msg.get("mode", "casual"))
+			# var is_ranked = (mode == "ranked")
+			# MatchLimiter.new().record_match(is_ranked)
 
 			status.text = "Match found! Joining server…"
 			_connect_to_game_server()

@@ -1,0 +1,55 @@
+[gd_scene load_steps=2 format=3 uid="uid://caikkhcwqyd4k"]
+
+[ext_resource type="Script" uid="uid://bbianyeskxlem" path="res://menuScenes/stats/matchentry/matchentry.gd" id="1_b5mku"]
+
+[node name="Matchentry" type="HBoxContainer"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -139.0
+offset_right = 139.0
+offset_bottom = 81.0
+grow_horizontal = 2
+theme_override_constants/separation = 10
+script = ExtResource("1_b5mku")
+
+[node name="meVBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="name" type="Label" parent="meVBoxContainer"]
+layout_mode = 2
+text = "Playername"
+
+[node name="score" type="Label" parent="meVBoxContainer"]
+layout_mode = 2
+text = "Playerscore"
+
+[node name="result" type="Label" parent="meVBoxContainer"]
+layout_mode = 2
+text = "result"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="vs" type="Label" parent="VBoxContainer"]
+layout_mode = 2
+text = "VS"
+
+[node name="Date" type="Label" parent="VBoxContainer"]
+layout_mode = 2
+text = "matchdate"
+
+[node name="enemyVBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="enemyname" type="Label" parent="enemyVBoxContainer"]
+layout_mode = 2
+text = "Playername"
+
+[node name="enemyscore" type="Label" parent="enemyVBoxContainer"]
+layout_mode = 2
+text = "Playerscore"
+
+[node name="enemyresult" type="Label" parent="enemyVBoxContainer"]
+layout_mode = 2
+text = "result"

@@ -1,7 +1,6 @@
 extends Control
 
 const ScoreManager = preload("res://utils/ScoreManager.gd")
-const APIPATH = "http://localhost:8080/scores/"
 const SingleplayerPauseMenu = preload("res://ui/pause_menu/singleplayer_pause_menu.tscn")
 const MultiplayerPauseMenu = preload("res://ui/pause_menu/multiplayer_pause_menu.tscn")
 const SinglePlayerTopBar = preload("res://ui/top_bar.tscn")
@@ -16,6 +15,9 @@ const GameManager = preload("res://game/gameplay/managers/game_manager.gd")
  # Assign to the TopBar node in the scene (instanced from res://ui/top_bar.tscn)
 @export var base_spawn_wait_time: float = 1.2
 @export var is_multiplayer: bool = false  ##If multiplayeer mode, affects pause menu behaviour
+@export var game_mode: String = MatchContext.mode
+var _game_total_time: int
+var _vs: VersusHandler
 
 ##Seeded gameplay configuration
 @export_group("Seeded Gameplay")
@@ -27,7 +29,7 @@ const GameManager = preload("res://game/gameplay/managers/game_manager.gd")
 @onready var http_node := $restapi
 
 ##Ruleset configuration
-@export_group("Gameplay Ruleset")
+@export_group("Gameplay Ruleset")	
 ##Selected ruleset
 @export var ruleset: GameplayRuleset
 
@@ -38,7 +40,9 @@ const GameManager = preload("res://game/gameplay/managers/game_manager.gd")
 @onready var grid_manager: GridManager = $GridManager
 @onready var spawn_controller: SpawnController = $SpawnController
 @onready var mole_spawner: MoleSpawner = $MoleSpawner
-
+@onready var EmoteButton: Button = $EmoteButton
+@onready var EmoteSelector = $EmoteSelector
+@onready var ResvEmote = $CanvasLayer/ResvEmote
 
 var _score_mgr: ScoreManager
 var _rng := RandomNumberGenerator.new()
@@ -47,16 +51,36 @@ var mole_size: float
 var _pause_menu: BasePauseMenu = null
 var topbar
 
+
 func _set_seed(_seed:int):
 	_rng.seed = _seed
 
 func _ready():
 	if is_multiplayer:
+
+		EmoteButton.connect("pressed", EmoteSelector.toggle_visible)
+		EmoteButton.visible = true
+
+		# Initialize TopBar via interface (NullTopBar absorbs calls if missing)
 		topbar = MultiplayerPlayerTopBar
+
 	else:
 		topbar = SinglePlayerTopBar
+	
 	topbar = topbar.instantiate() as BaseTopBar
+
 	add_child(topbar)
+
+	#Connecting pause menu
+	if topbar is TopBar:
+		(topbar as TopBar).pause_button_pressed.connect(_on_pause_button_pressed)
+
+		#Initialize score manager
+	_score_mgr = ScoreManager.new()
+
+	if MatchContext.mode == "versus":
+			versus_game(MatchContext.seed)
+			return
 
 	if enable_seeded_gameplay:
 		if game_seed == 0:
@@ -77,9 +101,6 @@ func _ready():
 			push_warning("No ruleset assigned, using default_ruleset.tres")
 	
 	var ruleset_display_name = ruleset.ruleset_name if (ruleset and not ruleset.ruleset_name.is_empty()) else "Unnamed"	
-	
-	#Initialize score manager
-	_score_mgr = ScoreManager.new()
 
 	grid_manager.spawn_area = spawn_area
 	grid_manager.initialize(ruleset.initial_grid_x, ruleset.initial_grid_y, _rng)
@@ -93,14 +114,6 @@ func _ready():
 	mole_spawner.possible_moles = possible_moles
 	mole_spawner.max_simultaneous_moles = ruleset.max_simultaneous_moles if ruleset else 0
 	mole_spawner.initialize(_rng, _score_mgr, grid_manager, self)
-
-	topbar.set_score(_score_mgr.score)
-	topbar.set_streak(_score_mgr.streak)
-	topbar.set_time_left(timer.time_left if timer else 0.0)
-
-	#Connecting pause menu
-	if topbar is TopBar:
-		(topbar as TopBar).pause_button_pressed.connect(_on_pause_button_pressed)
 
 	mole_size = grid_manager.get_mole_size()
 
@@ -154,8 +167,20 @@ func _process(_delta: float) -> void:
 		if st == WebSocketPeer.STATE_OPEN or st == WebSocketPeer.STATE_CLOSING:
 			var resp = WSHandlers.recieve_messages(ws)
 			if resp:
-				if resp.type == "score_update":
+
+				if resp.get("type", null) == "emote" and resp.get("emote_id", null) != null:
+					ResvEmote.texture = EmoteHandler.recieve_emote(resp.emote_id)
+					await get_tree().create_timer(1.5).timeout
+					ResvEmote.texture = null
+
+				if resp.get("type", null) == "score_update":
 					topbar.set_opp_score(resp.score)
+				# Remove mole opponent clicked (versus mode)
+				if resp.type == "receive_click":
+					_vs.recieve_opponent_click(resp.coordx, resp.coordy, resp.timestamp)
+	if _vs and _vs.is_active() and timer:
+		var elapsed := (_game_total_time - timer.time_left)
+		_vs.play_until(elapsed)
 
 
 	var new_grid = spawn_controller.check_grid_expansion(grid_manager.get_grid_dimensions())
@@ -171,7 +196,7 @@ func _on_gametimer_timeout() -> void:
 		if is_instance_valid(m):
 			m.queue_free()
 	game_over_ui.call("show_game_over", _score_mgr.score)
-	local_save_game(_score_mgr.score)
+	local_save_game(_score_mgr.score,Globals.username)
 	# TODO: hardcoded
 	
 	send_to_leaderboard()
@@ -237,7 +262,7 @@ func _on_grid_expanded(new_size: Vector2i) -> void:
 func local_save_game(score: float, name: String = "guest") -> void:
 	var path := "user://leaderboard.ndjson"
 	var entry := {
-		"name": name, 
+		"display_name": name, 
 		"score": score,
 		"seed": _actual_seed,
 		"seeded": enable_seeded_gameplay,
@@ -271,13 +296,17 @@ func local_save_game(score: float, name: String = "guest") -> void:
 	f.close()
 
 func send_to_leaderboard():
-	#TODO: fix username and mode
+	print("score sent")
+	var mode: String = "singleplayer"
+	if is_multiplayer:
+		mode = "multiplayer"
+	#TODO: fix username
 	var body = {
-		"username" : "alice",	 
-		"mode": "multiplayer",
+		"username" : Globals.username,	 
+		"mode": mode,
 		"value": _score_mgr.score
 	}
-	http_node.payload_request(APIPATH,body,HTTPClient.METHOD_POST)
+	http_node.payload_request(Globals.backend_ip+"/scores/",body,HTTPClient.METHOD_POST)
 
 
 func _on_restapi_request_done(data: Variant) -> void:
@@ -305,3 +334,64 @@ func _create_pause_menu() -> void:
 func _on_pause_menu_closed() -> void:
 	_pause_menu.queue_free()
 	_pause_menu = null
+
+func versus_game(seed: int) -> void:
+	_actual_seed = seed
+	_rng.seed = seed
+
+	grid_manager.spawn_area = spawn_area
+	grid_manager.initialize(3, 4, _rng)
+
+	mole_spawner.mole_scene = mole_scene
+	mole_spawner.possible_moles = possible_moles
+	mole_spawner.initialize(_rng, _score_mgr, grid_manager, self)
+
+	mole_size = grid_manager.get_mole_size()
+
+	if timer:
+		timer.start()
+		_game_total_time = timer.wait_time
+	else:
+		_game_total_time = 60.0
+
+	## Stop automatic spawning from regular game
+	if is_instance_valid(spawn_timer):
+		spawn_timer.stop()
+	
+	## Disconnect from regular spawner script
+	if spawn_controller and spawn_controller.is_connected("should_spawn_mole", Callable(self, "_on_should_spawn_mole")):
+		spawn_controller.should_spawn_mole.disconnect(_on_should_spawn_mole)
+
+	# create and configure the handler
+	_vs = VersusHandler.new()
+	
+	_vs.spawn_interval = base_spawn_wait_time 
+	_vs.spawn_jitter = 0.0
+	add_child(_vs)
+
+	# forward press/miss to your existing score logic
+	var press_cb := Callable(self, "_vs_on_press")
+	var miss_cb := Callable(self, "_vs_on_miss")
+
+	_vs.initialize(
+		100,
+		_game_total_time,
+		grid_manager,
+		mole_spawner,
+		mole_size,
+		possible_moles,
+		press_cb,
+		miss_cb
+	)
+
+func _vs_on_press(points: float, pos: Vector2) -> void:
+	_score_mgr.on_press(points)
+	_update_score_hud()
+	topbar.set_streak(_score_mgr.streak)
+	if MatchContext.ws:
+		WSHandlers.send_click(MatchContext.ws, MatchContext.player_id, _game_total_time - timer.time_left, pos)
+		WSHandlers.send_score(MatchContext.ws, MatchContext.player_id, _score_mgr.score)
+
+func _vs_on_miss(mt: MoleType) -> void:
+	_score_mgr.on_miss(mt)
+	topbar.set_streak(_score_mgr.streak)

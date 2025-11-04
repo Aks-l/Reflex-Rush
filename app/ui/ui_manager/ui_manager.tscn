@@ -8,6 +8,7 @@ shader = ExtResource("2_jam4f")
 shader_parameter/mode = 0
 
 [node name="UIManager" type="CanvasLayer"]
+layer = 1025
 script = ExtResource("1_5tvr0")
 
 [node name="UIRoot" type="Control" parent="."]

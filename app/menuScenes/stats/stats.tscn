@@ -1,0 +1,167 @@
+[gd_scene load_steps=11 format=3 uid="uid://bcmawebopox6v"]
+
+[ext_resource type="Script" uid="uid://b0moxvepj0eq1" path="res://menuScenes/stats/stats.gd" id="1_nanik"]
+[ext_resource type="PackedScene" uid="uid://bq8vx3h4m5n2p" path="res://menuScenes/components/menu_background/menu_background.tscn" id="2_58p6w"]
+[ext_resource type="PackedScene" uid="uid://bbg04veltw3qx" path="res://api/restapi.tscn" id="3_4qs1c"]
+[ext_resource type="Theme" uid="uid://b8llt17ymeiar" path="res://themes/menuTheme.tres" id="3_fhbex"]
+[ext_resource type="PackedScene" uid="uid://dn7b3d4uuhsug" path="res://menuScenes/components/generic_button/generic_button.tscn" id="4_wa846"]
+[ext_resource type="FontFile" uid="uid://bbkfj5vv8dge6" path="res://themes/fonts/Orbitron-Bold.ttf" id="6_v6jwq"]
+[ext_resource type="StyleBox" uid="uid://bpeb8lms7daue" path="res://themes/button_styles/button_hover.tres" id="7_2dvb8"]
+[ext_resource type="StyleBox" uid="uid://c8sbo6abdrfc" path="res://themes/button_styles/button_normal.tres" id="8_sqhng"]
+[ext_resource type="StyleBox" path="res://themes/button_styles/button_pressed.tres" id="9_maha1"]
+
+[sub_resource type="Theme" id="Theme_qdd36"]
+resource_local_to_scene = true
+Button/colors/font_color = Color(1, 1, 1, 1)
+Button/colors/font_hover_color = Color(1, 1, 1, 1)
+Button/colors/font_pressed_color = Color(0.9, 0.9, 0.9, 1)
+Button/fonts/font = ExtResource("6_v6jwq")
+Button/styles/hover = ExtResource("7_2dvb8")
+Button/styles/normal = ExtResource("8_sqhng")
+Button/styles/pressed = ExtResource("9_maha1")
+PopupMenu/styles/hover = ExtResource("7_2dvb8")
+PopupMenu/styles/panel = ExtResource("8_sqhng")
+
+[node name="stats" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 412.0
+offset_bottom = 742.0
+script = ExtResource("1_nanik")
+
+[node name="MenuBackground" parent="." instance=ExtResource("2_58p6w")]
+layout_mode = 1
+grow_horizontal = 1
+grow_vertical = 1
+
+[node name="Panel" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 28.0
+offset_right = -20.0
+offset_bottom = -340.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 30.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("3_fhbex")
+theme_override_constants/margin_left = 50
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 50
+
+[node name="statslabel" type="Label" parent="Panel/MarginContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Loading Stats . . . "
+
+[node name="ScrollContainer2" type="ScrollContainer" parent="Panel/MarginContainer"]
+layout_mode = 2
+
+[node name="statscontainer" type="VBoxContainer" parent="Panel/MarginContainer/ScrollContainer2"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="restapi" parent="Panel" instance=ExtResource("3_4qs1c")]
+
+[node name="apifailedTimer" type="Timer" parent="Panel"]
+wait_time = 120.0
+
+[node name="topstatsLabel" type="Label" parent="Panel"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -20.0
+offset_top = 6.0
+offset_right = 20.0
+offset_bottom = 29.0
+grow_horizontal = 2
+text = "Stats"
+
+[node name="matchpanel" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -186.5
+offset_top = 59.0
+offset_right = 186.5
+offset_bottom = 284.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="matchpanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 27.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 50
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 50
+theme_override_constants/margin_bottom = 20
+
+[node name="ScrollContainer" type="ScrollContainer" parent="matchpanel/MarginContainer"]
+layout_mode = 2
+
+[node name="matchesVBoxContainer" type="VBoxContainer" parent="matchpanel/MarginContainer/ScrollContainer"]
+layout_mode = 2
+theme_override_constants/separation = 30
+
+[node name="matchlabel" type="Label" parent="matchpanel"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -67.0
+offset_top = -11.5
+offset_right = 67.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 4
+text = "Loading matches. . . "
+
+[node name="historyLabel" type="Label" parent="matchpanel"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -100.0
+offset_top = 4.0
+offset_right = 100.0
+offset_bottom = 27.0
+grow_horizontal = 2
+text = "Multiplayer match history"
+
+[node name="GenericButton" parent="." instance=ExtResource("4_wa846")]
+layout_mode = 1
+anchors_preset = 7
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -76.0
+offset_bottom = -13.0
+grow_vertical = 0
+theme = SubResource("Theme_qdd36")
+text = "Return
+"
+
+[connection signal="request_done" from="Panel/restapi" to="." method="_on_restapi_request_done"]
+[connection signal="timeout" from="Panel/apifailedTimer" to="." method="_on_apifailed_timer_timeout"]
+[connection signal="pressed" from="GenericButton" to="." method="_on_generic_button_pressed"]
