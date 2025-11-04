@@ -5,13 +5,12 @@ extends Control
 
 var stats_row = load("res://menuScenes/Statsentry.tscn")
 var match_row = load("res://menuScenes/matchentry.tscn")
-var current_username = "alice"
 var http = "http://localhost:8080"
 
 ##Runs a get request to get the all stats data and match history
 ##Starts a timer which changes loading message to an error message
 func _ready() -> void:
-	http_node.get_request(Globals.backend_ip+"/profile/"+current_username+"/")
+	http_node.get_request(Globals.backend_ip+"/profile/"+Globals.username+"/")
 	$Panel/apifailedTimer.start(5)
 	
 ##From the received data instantiate stat entries, filling them with data.

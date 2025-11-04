@@ -6,9 +6,9 @@
 [ext_resource type="PackedScene" uid="uid://bq8vx3h4m5n2p" path="res://menuScenes/components/menu_background/menu_background.tscn" id="2_g75fb"]
 [ext_resource type="PackedScene" uid="uid://bbg04veltw3qx" path="res://api/restapi.tscn" id="3_4rx8u"]
 [ext_resource type="FontFile" uid="uid://bbkfj5vv8dge6" path="res://themes/fonts/Orbitron-Bold.ttf" id="5_kevwl"]
-[ext_resource type="StyleBox" path="res://themes/button_styles/button_normal.tres" id="5_qi0hm"]
+[ext_resource type="StyleBox" uid="uid://c8sbo6abdrfc" path="res://themes/button_styles/button_normal.tres" id="5_qi0hm"]
 [ext_resource type="StyleBox" path="res://themes/button_styles/button_pressed.tres" id="6_66ow3"]
-[ext_resource type="StyleBox" path="res://themes/button_styles/button_hover.tres" id="6_275mr"]
+[ext_resource type="StyleBox" uid="uid://bpeb8lms7daue" path="res://themes/button_styles/button_hover.tres" id="6_275mr"]
 [ext_resource type="StyleBox" uid="uid://tnx2ukxcvrc0" path="res://themes/popuppanel.tres" id="9_o1vnq"]
 
 [sub_resource type="Theme" id="Theme_1ldrf"]

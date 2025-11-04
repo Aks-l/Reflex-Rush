@@ -7,7 +7,7 @@ class PlayerEntry:
 
 	static func from_dict(d: Dictionary) -> PlayerEntry:
 		var p: PlayerEntry = PlayerEntry.new()
-		p.name = String(d.get("display_name", "guest"))
+		p.name = String(d.get("display_name", ""))
 		p.score = float(d.get("score", 0.0))
 		return p
 # Needs to be in the order they have their content added 
@@ -23,7 +23,6 @@ var board_index := 0
 var start_tab := 0
 
 #TODO: hardcoded for now
-var username = "alice"
 var limit = "100"
 var current_mode = "singleplayer" #Default starting board
 var current_period = "dailyscores"
@@ -64,7 +63,7 @@ func load_leaderboards() -> void:
 	$Timer.start(5)
 	#TODO: hardcoded mode and table in request
 	await query_done
-	http_node.get_request(Globals.backend_ip+"/leaderboard/friends/?username="+username+"&limit="+limit)
+	http_node.get_request(Globals.backend_ip+"/leaderboard/friends/?username="+Globals.username+"&limit="+limit)
 	#TODO: hardcoded username in request
 	check_for_empty_tab(start_tab)
 
@@ -106,7 +105,7 @@ func load_from_file() -> Array[PlayerEntry]:
 		var parsed: Variant = JSON.parse_string(line)
 		if parsed is Dictionary:
 			var d: Dictionary = parsed as Dictionary
-			if d.has("name") and d.has("score"):
+			if d.has("display_name") and d.has("score"):
 				list.append(PlayerEntry.from_dict(d))
 		list.sort_custom(func(a, b): return a["score"] > b["score"])
 	return list
