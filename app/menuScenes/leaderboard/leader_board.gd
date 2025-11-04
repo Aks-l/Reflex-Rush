@@ -30,7 +30,7 @@ var current_period = "dailyscores"
 @onready var http_node := $restapi
 
 signal query_done
-var entry_scene: PackedScene = preload("res://menuScenes/leader_board_entry.tscn")
+var entry_scene: PackedScene = preload("res://menuScenes/leaderboard/leaderboardentry/leader_board_entry.tscn")
 
 const LEADBOARDFILEPATH: String = "user://leaderboard.ndjson"
 const MAIN_MENU_SCENE: String = "res://menuScenes/main_menu/mainmenu.tscn"

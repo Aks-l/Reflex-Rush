@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://caikkhcwqyd4k"]
 
-[ext_resource type="Script" uid="uid://bbianyeskxlem" path="res://menuScenes/matchentry.gd" id="1_b5mku"]
+[ext_resource type="Script" uid="uid://bbianyeskxlem" path="res://menuScenes/stats/matchentry/matchentry.gd" id="1_b5mku"]
 
 [node name="Matchentry" type="HBoxContainer"]
 anchors_preset = 5

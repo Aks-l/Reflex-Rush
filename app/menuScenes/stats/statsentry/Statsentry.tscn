@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://cafdktabqd83"]
 
-[ext_resource type="Script" uid="uid://blb32sfd1n0kr" path="res://menuScenes/statsentry.gd" id="1_8gs8k"]
+[ext_resource type="Script" uid="uid://blb32sfd1n0kr" path="res://menuScenes/stats/statsentry/statsentry.gd" id="1_8gs8k"]
 
 [node name="Statsentry" type="SplitContainer"]
 anchors_preset = 5

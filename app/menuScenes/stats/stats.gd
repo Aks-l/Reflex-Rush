@@ -3,8 +3,8 @@ extends Control
 @onready var stats_container = $Panel/MarginContainer/ScrollContainer2/statscontainer
 @onready var http_node := $Panel/restapi
 
-var stats_row = load("res://menuScenes/Statsentry.tscn")
-var match_row = load("res://menuScenes/matchentry.tscn")
+var stats_row = load("res://menuScenes/stats/statsentry/Statsentry.tscn")
+var match_row = load("res://menuScenes/stats/matchentry/matchentry.tscn")
 var http = "http://localhost:8080"
 
 ##Runs a get request to get the all stats data and match history
@@ -54,6 +54,7 @@ func create_matches(data):
 func _on_restapi_request_done(data: Variant) -> void:
 		if typeof(data) == TYPE_DICTIONARY:
 			$Panel/MarginContainer/statslabel.visible = false
+			$matchpanel/matchlabel.visible = false
 			if data.has("stats"):
 				create_stats(data["stats"])
 
@@ -66,3 +67,4 @@ func _on_generic_button_pressed() -> void:
 ## always runs, but the text is not visible if the requested data was received  
 func _on_apifailed_timer_timeout() -> void:
 	$Panel/MarginContainer/statslabel.text = "Error: failed to load stats"
+	$matchpanel/matchlabel.text = "Error: failed to load matches"

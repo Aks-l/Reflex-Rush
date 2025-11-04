@@ -14,7 +14,7 @@ func _ready() -> void:
 
 
 func _on_leader_board_pressed() -> void:
-	get_tree().change_scene_to_file("res://menuScenes/leader_board.tscn")
+	get_tree().change_scene_to_file("res://menuScenes/leaderboard/leader_board.tscn")
 
 
 func _on_settings_pressed() -> void:
@@ -48,7 +48,7 @@ func _on_how_to_play_pressed() -> void:
 	get_tree().change_scene_to_file("res://menuScenes/how_to_play/how_to_play.tscn")
 
 func _on_stats_button_pressed() -> void:
-		get_tree().change_scene_to_file("res://menuScenes/stats.tscn")
+		get_tree().change_scene_to_file("res://menuScenes/stats/stats.tscn")
 		
 ## Update the limit display label
 func _update_limit_display() -> void:
