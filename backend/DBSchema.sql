@@ -189,7 +189,7 @@ CREATE TABLE IF NOT EXISTS matchmaking_queue (
     id          BIGSERIAL PRIMARY KEY,
     user_id     BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     queued_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
-    mode        TEXT NOT NULL
+    game_mode   game_mode NOT NULL
 );
 
 CREATE INDEX IF NOT EXISTS queued_at_index ON matchmaking_queue(queued_at);

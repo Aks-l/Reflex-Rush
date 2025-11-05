@@ -11,6 +11,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_c31cy")
+mode = null
 
 [node name="MenuBackground" parent="." instance=ExtResource("2_sxnb7")]
 layout_mode = 0

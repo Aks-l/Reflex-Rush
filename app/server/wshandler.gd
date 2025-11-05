@@ -28,7 +28,7 @@ static func connect_mm(MM_URL: String) -> WebSocketPeer:
 static func join_mm_casual(ws:WebSocketPeer, player_id:int):
 	var req = {
 			"type": "queue_me",
-			"mode": "casual",
+			"game_mode": "casual",
 			"player_id": player_id,
 		}
 	var payload = JSON.stringify(req)
@@ -38,7 +38,7 @@ static func join_mm_casual(ws:WebSocketPeer, player_id:int):
 static func join_mm_ranked(ws:WebSocketPeer, player_id:int):
 	var req = {
 			"type": "queue_me",
-			"mode": "versus",
+			"game_mode": "versus",
 			"player_id": player_id,
 		}
 	var payload = JSON.stringify(req)

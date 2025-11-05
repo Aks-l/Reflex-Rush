@@ -20,7 +20,7 @@ type wsIn struct {
 	// General fields
 	Type      string  `json:"type"`
 	PlayerID  int64   `json:"player_id,omitempty"`
-	Mode      string  `json:"mode,omitempty"`
+	Mode      string  `json:"game_mode,omitempty"`
 
 	// General multiplayer fields
 	NewScore  float32 `json:"new_score,omitempty"`
@@ -36,7 +36,7 @@ type wsOut struct {
 	Type       string  `json:"type"`
 	Info       string  `json:"info,omitempty"`
 
-	Mode       string  `json:"mode,omitempty"`
+	Mode       string  `json:"game_mode,omitempty"`
 
 	// match_found
 	GameID     int64   `json:"game_id,omitempty"`

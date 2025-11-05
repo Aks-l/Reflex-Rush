@@ -21,5 +21,3 @@ func join_mm(_mode: String):
 	CasualButton.queue_free()
 	RankedButton.queue_free()
 	add_child(mm)
-	
-	
