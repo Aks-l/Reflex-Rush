@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3 uid="uid://bcmawebopox6v"]
+[gd_scene load_steps=11 format=3 uid="uid://b4js8ndn83cot"]
 
 [ext_resource type="Script" uid="uid://b0moxvepj0eq1" path="res://menuScenes/stats/stats.gd" id="1_nanik"]
 [ext_resource type="PackedScene" uid="uid://bq8vx3h4m5n2p" path="res://menuScenes/components/menu_background/menu_background.tscn" id="2_58p6w"]
@@ -40,9 +40,9 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 20.0
-offset_top = 28.0
+offset_top = 81.0
 offset_right = -20.0
-offset_bottom = -340.0
+offset_bottom = -328.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -162,6 +162,23 @@ theme = SubResource("Theme_qdd36")
 text = "Return
 "
 
+[node name="searchMarginContainer" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -138.5
+offset_right = 138.5
+offset_bottom = 66.0
+grow_horizontal = 2
+theme_override_constants/margin_top = 20
+
+[node name="FriendsOptions" type="OptionButton" parent="searchMarginContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme = ExtResource("3_fhbex")
+
 [connection signal="request_done" from="Panel/restapi" to="." method="_on_restapi_request_done"]
 [connection signal="timeout" from="Panel/apifailedTimer" to="." method="_on_apifailed_timer_timeout"]
 [connection signal="pressed" from="GenericButton" to="." method="_on_generic_button_pressed"]
+[connection signal="item_selected" from="searchMarginContainer/FriendsOptions" to="." method="_on_friends_options_item_selected"]

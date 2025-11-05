@@ -1,20 +1,28 @@
 extends Control
 
 @onready var stats_container = $Panel/MarginContainer/ScrollContainer2/statscontainer
+@onready var match_container = $matchpanel/MarginContainer/ScrollContainer/matchesVBoxContainer
 @onready var http_node := $Panel/restapi
+@onready var friend_button := $%FriendsOptions
 
 var stats_row = load("res://menuScenes/stats/statsentry/Statsentry.tscn")
 var match_row = load("res://menuScenes/stats/matchentry/matchentry.tscn")
 var http = "http://localhost:8080"
+var friends = ["alice","charlie","bob"]
 
 ##Runs a get request to get the all stats data and match history
 ##Starts a timer which changes loading message to an error message
 func _ready() -> void:
+	populate_options()
 	http_node.get_request(Globals.backend_ip+"/profile/"+Globals.username+"/")
 	$Panel/apifailedTimer.start(5)
 	
 ##From the received data instantiate stat entries, filling them with data.
 func create_stats(data):
+		#clearing out any data in the container
+	for child in stats_container.get_children():
+		child.queue_free()
+		
 	if typeof(data) == TYPE_DICTIONARY:
 		for key in data.keys():
 			var row = stats_row.instantiate()	
@@ -32,6 +40,10 @@ func create_stats(data):
 			
 ##Instantiate match entries, populating its fields with received data
 func create_matches(data):
+	#clearing out any data in the container
+	for child in match_container.get_children():
+		child.queue_free()
+		
 	if typeof(data) == TYPE_ARRAY:
 		for match_data in data:
 			var row = match_row.instantiate()
@@ -48,7 +60,7 @@ func create_matches(data):
 				enemy_result = "loss"
 				
 			row.set_data(display_name,opponent,score,opponent_score,result,enemy_result,date)
-			$matchpanel/MarginContainer/ScrollContainer/matchesVBoxContainer.add_child(row)
+			match_container.add_child(row)
 			
 ##Handled finished api request, sending its data to appropriate functions. 
 func _on_restapi_request_done(data: Variant) -> void:
@@ -68,3 +80,13 @@ func _on_generic_button_pressed() -> void:
 func _on_apifailed_timer_timeout() -> void:
 	$Panel/MarginContainer/statslabel.text = "Error: failed to load stats"
 	$matchpanel/matchlabel.text = "Error: failed to load matches"
+
+func _on_friends_options_item_selected(index: int) -> void:
+	var text = friend_button.get_item_text(index)
+	http_node.get_request(Globals.backend_ip+"/profile/"+text+"/")
+	
+func populate_options():
+	for x in friends:
+		friend_button.add_item(x)
+		
+	
