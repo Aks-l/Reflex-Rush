@@ -60,10 +60,13 @@ func load_leaderboards() -> void:
 	 # @see _on_restapi_request_done for usage of boardindex
 	board_index = 0
 	http_node.get_request(Globals.backend_ip+"/leaderboard/"+current_period+"/?mode="+current_mode+"&limit="+limit)
+	$emptyboardlabel.text = "Loading leaderboard ..."
+	empty_state_label.visible = true
 	$Timer.start(5)
 	#TODO: hardcoded mode and table in request
 	await query_done
-	http_node.get_request(Globals.backend_ip+"/leaderboard/friends/?username="+Globals.username+"&limit="+limit)
+	http_node.get_request(
+		Globals.backend_ip+"/leaderboard/"+current_period+"/?mode="+current_mode+"&username="+Globals.username+"&limit="+limit)
 	#TODO: hardcoded username in request
 	check_for_empty_tab(start_tab)
 
@@ -165,10 +168,10 @@ func check_for_empty_tab(tab: int) -> void:
 	# 0 becasue its the scrollcontainers first and only child
 	var marginContainer = current_tab.get_child(0)
 	var vbox = marginContainer.get_child(0)
-	# Works becasue "visisble" is a bool
+	# Works becasue "visible" is a bool
 	empty_state_label.visible = vbox.get_child_count() == 0
 	
 
 
 func _on_timer_timeout() -> void:
-	$emptyboardlabel.text = "Error: failed to load leaderboard"
+	$emptyboardlabel.text = "Error: found no data to display"

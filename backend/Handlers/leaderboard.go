@@ -91,19 +91,15 @@ func parseLeaderboardParams(r *http.Request) (*models.LeaderboardParams, error) 
 		limit = 100
 	}
 
-	if table != "friends" {
-		validModes := map[string]bool{"singleplayer": true, "multiplayer": true, "custom": true}
-
-		if !validModes[mode] {
-			return nil, fmt.Errorf("invalid mode")
-		}
-
+	validModes := map[string]bool{"singleplayer": true, "multiplayer": true, "custom": true}
+	if !validModes[mode] {
+		return nil, fmt.Errorf("invalid mode : %s", mode)
 	}
+
 	validTables := map[string]string{
 		"dailyscores":   "dailyscores",
 		"monthlyscores": "monthlyscores",
 		"yearlyscores":  "yearlyscores",
-		"friends":       "friends",
 	}
 
 	table, ok := validTables[table]
@@ -121,21 +117,23 @@ func parseLeaderboardParams(r *http.Request) (*models.LeaderboardParams, error) 
 }
 
 // BuildLeaderboardQuery: generates SQL query string for the leaderboard
-func buildLeaderboardQuery(joinType string) (string, error) {
-	switch joinType {
-	case "friends":
-		// Join with "friends" table
-		return `
-			SELECT COALESCE(u.display_name, s.username) as display_name, s.value, s.mode
-			FROM scores s
-			JOIN friends f ON f.friendname = s.username
-			JOIN users u ON u.username = s.username
-			WHERE f.username = $1
-			AND ($2::float8 IS NULL OR s.value < $2::float8)
-			ORDER BY s.value DESC
-			LIMIT $3;
-			`, nil
-	case "dailyscores", "monthlyscores", "yearlyscores":
+func buildLeaderboardQuery(joinType string, is_friends bool) (string, error) {
+	switch is_friends {
+	case true:
+		// Join with "friends" table and period table
+		return fmt.Sprintf(`
+				SELECT COALESCE(u.display_name, s.username) as display_name, s.value, s.mode
+				FROM scores s
+				JOIN %s p ON s.id = p.score_id        
+				JOIN friends f ON f.friendname = s.username     
+				JOIN users u ON u.username = s.username
+				WHERE f.username = $1                           
+				AND s.mode = $2
+				AND ($3::float8 IS NULL OR s.value < $3::float8)
+				ORDER BY s.value DESC
+				LIMIT $4;
+			`, joinType), nil
+	case false:
 		// Join with "period" table
 		return fmt.Sprintf(`
 			SELECT COALESCE(u.display_name, s.username) as display_name, s.value, s.mode
@@ -177,18 +175,18 @@ func getLeaderboard(db *sql.DB, tabletype string, mode string, limit int, cursor
 	var query string
 	var err error
 	var rows *sql.Rows
-	if (username != "") && (tabletype == "friends") {
-		query, err = buildLeaderboardQuery("friends")
+	if username != "" {
+		query, err = buildLeaderboardQuery(tabletype, true)
 		if err != nil {
 			return nil, fmt.Errorf("build query failed: %w", err)
 		}
-		rows, err = db.Query(query, username, cursor, limit)
+		rows, err = db.Query(query, username, mode, cursor, limit)
 		if err != nil {
 			return nil, fmt.Errorf("query failed: %w", err)
 		}
 
 	} else if (tabletype == "dailyscores") || (tabletype == "monthlyscores") || (tabletype == "yearlyscores") {
-		query, err = buildLeaderboardQuery(tabletype)
+		query, err = buildLeaderboardQuery(tabletype, false)
 		if err != nil {
 			return nil, fmt.Errorf("build query failed: %w", err)
 		}
