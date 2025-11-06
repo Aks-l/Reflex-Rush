@@ -308,6 +308,21 @@ func WSMux(db *sql.DB) http.HandlerFunc {
 					})
 				}
 
+			case "dequeue":
+				if thisPlayer == 0 {
+					_ = c.sendJSON(wsOut{Type: "error", Info: "not_identified"})
+					continue
+				}
+				if isWaiting {
+					unregisterWaiting(thisPlayer, c)
+					isWaiting = false
+					if err := mm.Dequeue(ctx, db, thisPlayer); err != nil {
+						_ = c.sendJSON(wsOut{Type: "error", Info: "dequeue_failed"})
+						return
+					}
+				}
+				_ = c.sendJSON(wsOut{Type: "dequeued"})
+
 			default:
 				_ = c.sendJSON(wsOut{Type: "error", Info: "unknown_type"})
 			}
