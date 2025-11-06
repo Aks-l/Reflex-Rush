@@ -93,6 +93,17 @@ static func recieve_messages(ws:WebSocketPeer) -> Dictionary:
 		return v
 	return {}
 
+static func dequeue(ws:WebSocketPeer, playerid: int):
+	var req = {
+		"type": "dequeue",
+		"player_id": playerid
+	}
+	var payload = JSON.stringify(req)
+	if ws:
+		ws.send_text(payload)
+		print("WS -> ", payload)
+	
+
 static func close_connection(ws:WebSocketPeer) -> WebSocketPeer:
 	if ws and  ws.get_ready_state() != WebSocketPeer.STATE_CLOSED:
 		ws.close()
