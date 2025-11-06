@@ -163,7 +163,7 @@ func _spawn_event_index(idx: int, remaining_life: float) -> void:
 	ev.spawned = true
 
 	var pressed_cb := Callable(self, "_on_mole_pressed").bind(idx)
-	var missed_cb := Callable(self, "_on_mole_missed").bind(idx, ev.mole_type)
+	var missed_cb := Callable(self, "_on_mole_missed").bind(idx)
 
 	var mole := _spawner.spawn_mole_at(
 		ev.pos,
@@ -182,7 +182,7 @@ func _on_mole_pressed(points: float, idx: int) -> void:
 	_advance_head()
 
 
-func _on_mole_missed(idx: int, mt: MoleType) -> void:
+func _on_mole_missed(mt: MoleType, idx: int) -> void:
 	if idx >= 0 and idx < _events.size():
 		_events[idx].resolved = true
 	if _on_miss_user.is_valid():
