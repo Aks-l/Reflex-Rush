@@ -34,7 +34,7 @@ var ErrValidation = errors.New("validation error")
 //   - validation errors (invalid email format, username constraints, country code format, password strength)
 //   - email or username already exists
 //   - database errors during insertion
-func RegisterUser(ctx context.Context, db *sql.DB, u models.NewUserStruct) (models.User, error) {
+func RegisterUser(ctx context.Context, db DBExecutor, u models.NewUserStruct) (models.User, error) {
 	if u.Username == "" || u.Email == "" || u.Password == "" {
 		return models.User{}, fmt.Errorf("%w: missing required fields: username, email, and password", ErrValidation)
 	}
@@ -115,7 +115,7 @@ func RegisterUser(ctx context.Context, db *sql.DB, u models.NewUserStruct) (mode
 // Possible errors:
 //   - sql.ErrNoRows if user with given ID does not exist
 //   - database errors during query
-func getUserByID(ctx context.Context, db *sql.DB, id int64) (models.User, error) {
+func getUserByID(ctx context.Context, db DBExecutor, id int64) (models.User, error) {
 	var row models.UserRow
 	if err := db.QueryRowContext(ctx, `
 		SELECT id, email, username, display_name, country_code, created_at
@@ -137,6 +137,13 @@ func getUserByID(ctx context.Context, db *sql.DB, id int64) (models.User, error)
 // @Failure 500 {object} utilities.ErrorResponse "Internal server error"
 // @Router /users/count [get]
 func CountUsers(db *sql.DB) http.HandlerFunc {
+	// Wrap the *sql.DB in an adapter to satisfy the DBExecutor interface
+	dbExec := &SQLDBAdapter{DB: db}
+	return CountUsersWithExecutor(dbExec)
+}
+
+// CountUsersWithExecutor is the testable version that accepts a DBExecutor interface
+func CountUsersWithExecutor(db DBExecutor) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet {
 			util.LogInfo(fmt.Sprintf("CountUsers: method not allowed: %s", r.Method))
@@ -163,7 +170,7 @@ func CountUsers(db *sql.DB) http.HandlerFunc {
 //   - validation errors for provided fields
 //   - user with given ID does not exist
 //   - database errors during update
-func UpdateUser(ctx context.Context, db *sql.DB, id int64, updates map[string]interface{}) (models.User, error) {
+func UpdateUser(ctx context.Context, db DBExecutor, id int64, updates map[string]interface{}) (models.User, error) {
 
 	if len(updates) == 0 {
 		return models.User{}, fmt.Errorf("no fields to update")
@@ -255,7 +262,7 @@ func UpdateUser(ctx context.Context, db *sql.DB, id int64, updates map[string]in
 // Returns nil on success or an error
 // Possible errors:
 //   - database errors during deletion
-func DeleteUser(ctx context.Context, db *sql.DB, id int64) error {
+func DeleteUser(ctx context.Context, db DBExecutor, id int64) error {
 	res, err := db.ExecContext(ctx, "DELETE FROM users WHERE id = $1", id)
 	if err != nil {
 		return err
@@ -304,6 +311,11 @@ func validateID(id string) (int64, error) {
 // @Failure 500 {object} utilities.ErrorResponse "Internal server error"
 // @Router /users [get]
 func getUserHandler(db *sql.DB) http.HandlerFunc {
+	dbExec := &SQLDBAdapter{DB: db}
+	return getUserHandlerWithExecutor(dbExec)
+}
+
+func getUserHandlerWithExecutor(db DBExecutor) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Get userdata by ID
 		id := r.URL.Query().Get("id")
@@ -352,6 +364,11 @@ func getUserHandler(db *sql.DB) http.HandlerFunc {
 // @Failure 500 {object} utilities.ErrorResponse "Internal server error"
 // @Router /users [post]
 func postUserHandler(db *sql.DB) http.HandlerFunc {
+	dbExec := &SQLDBAdapter{DB: db}
+	return postUserHandlerWithExecutor(dbExec)
+}
+
+func postUserHandlerWithExecutor(db DBExecutor) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Register a new user
 		var user models.NewUserStruct
@@ -407,6 +424,11 @@ func postUserHandler(db *sql.DB) http.HandlerFunc {
 // @Failure 500 {object} utilities.ErrorResponse "Internal server error"
 // @Router /users [delete]
 func deleteUserHandler(db *sql.DB) http.HandlerFunc {
+	dbExec := &SQLDBAdapter{DB: db}
+	return deleteUserHandlerWithExecutor(dbExec)
+}
+
+func deleteUserHandlerWithExecutor(db DBExecutor) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Delete user
 		idStr := r.URL.Query().Get("id")
@@ -457,6 +479,11 @@ func deleteUserHandler(db *sql.DB) http.HandlerFunc {
 // @Failure 500 {object} utilities.ErrorResponse "Internal server error"
 // @Router /users [put]
 func putUserHandler(db *sql.DB) http.HandlerFunc {
+	dbExec := &SQLDBAdapter{DB: db}
+	return putUserHandlerWithExecutor(dbExec)
+}
+
+func putUserHandlerWithExecutor(db DBExecutor) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Update user
 		idStr := r.URL.Query().Get("id")
@@ -533,28 +560,38 @@ func putUserHandler(db *sql.DB) http.HandlerFunc {
 // @Failure 500 {object} utilities.ErrorResponse "Internal server error"
 // @Router /users [patch]
 func patchUserHandler(db *sql.DB) http.HandlerFunc {
+	dbExec := &SQLDBAdapter{DB: db}
+	return patchUserHandlerWithExecutor(dbExec)
+}
+
+func patchUserHandlerWithExecutor(db DBExecutor) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Update user (same as PUT)
-		putUserHandler(db)(w, r)
+		putUserHandlerWithExecutor(db)(w, r)
 	}
 }
 
 // UserHandler routes HTTP requests for user-related operations based on the request method.
 // All responses are returned as JSON with appropriate status codes.
 func UserHandler(db *sql.DB) http.HandlerFunc {
+	dbExec := &SQLDBAdapter{DB: db}
+	return UserHandlerWithExecutor(dbExec)
+}
+
+func UserHandlerWithExecutor(db DBExecutor) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		util.LogInfo(fmt.Sprintf("Request received by UserHandler: %s %s", r.Method, r.URL.Path))
 		switch r.Method {
 		case http.MethodGet:
-			getUserHandler(db)(w, r)
+			getUserHandlerWithExecutor(db)(w, r)
 		case http.MethodPost:
-			postUserHandler(db)(w, r)
+			postUserHandlerWithExecutor(db)(w, r)
 		case http.MethodDelete:
-			deleteUserHandler(db)(w, r)
+			deleteUserHandlerWithExecutor(db)(w, r)
 		case http.MethodPut:
-			putUserHandler(db)(w, r)
+			putUserHandlerWithExecutor(db)(w, r)
 		case http.MethodPatch:
-			patchUserHandler(db)(w, r)
+			patchUserHandlerWithExecutor(db)(w, r)
 		default:
 			util.LogInfo(fmt.Sprintf("UserHandler: method not allowed: %s", r.Method))
 			util.WriteJSONError(w, "method not allowed", http.StatusMethodNotAllowed)

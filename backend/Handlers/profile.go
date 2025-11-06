@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	util "backend-API/Utils"
 )
 
 // ProfileHandler: returns an HTTP handler function that serves the profile endpoint.
@@ -19,7 +20,7 @@ func ProfileHandler(db *sql.DB) http.HandlerFunc {
 
 		default:
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
-			log.Printf("Profile: method not allowed: %s", r.Method)
+			util.LogInfo(fmt.Sprintf("Profile: method not allowed: %s", r.Method))
 		}
 
 	}
@@ -36,7 +37,7 @@ func getProfile(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 
 	stats, err := getUserStats(db, username)
 	if err != nil {
-		log.Printf("Error fetching stats for user %s: %v", username, err)
+		util.LogError(err, fmt.Sprintf("Error fetching stats for user %s:", username))
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
 	}
