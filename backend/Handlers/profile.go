@@ -2,10 +2,9 @@ package handlers
 
 import (
 	models "backend-API/Models"
+	util "backend-API/Utils"
 	"database/sql"
-	"encoding/json"
 	"fmt"
-	"log"
 	"net/http"
 )
 
@@ -18,8 +17,8 @@ func ProfileHandler(db *sql.DB) http.HandlerFunc {
 			getProfile(w, r, db)
 
 		default:
-			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
-			log.Printf("Profile: method not allowed: %s", r.Method)
+			util.LogInfo(fmt.Sprintf("Profile: method not allowed: %s", r.Method))
+			util.WriteJSONError(w, "method not allowed", http.StatusMethodNotAllowed)
 		}
 
 	}
@@ -30,21 +29,22 @@ func ProfileHandler(db *sql.DB) http.HandlerFunc {
 func getProfile(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 	username := r.PathValue("username")
 	if username == "" {
-		http.Error(w, "username is required", http.StatusBadRequest)
+		util.LogInfo("Profile: missing username in path")
+		util.WriteJSONError(w, "username is required", http.StatusBadRequest)
 		return
 	}
 
 	stats, err := getUserStats(db, username)
 	if err != nil {
-		log.Printf("Error fetching stats for user %s: %v", username, err)
-		http.Error(w, "internal server error", http.StatusInternalServerError)
+		util.LogError(err, fmt.Sprintf("Profile: error fetching stats for user %s", username))
+		util.WriteJSONError(w, "failed to fetch user stats", http.StatusInternalServerError)
 		return
 	}
 
 	matches, err := getMatches(db, username)
 	if err != nil {
-		log.Printf("Error fetching matches for user %s: %v", username, err)
-		http.Error(w, "internal server error", http.StatusInternalServerError)
+		util.LogError(err, fmt.Sprintf("Profile: error fetching matches for user %s", username))
+		util.WriteJSONError(w, "failed to fetch user matches", http.StatusInternalServerError)
 		return
 	}
 
@@ -53,12 +53,7 @@ func getProfile(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 		Matches: matches,
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	if err := json.NewEncoder(w).Encode(profile); err != nil {
-		log.Printf("Error encoding profile response: %v", err)
-		http.Error(w, "internal server error", http.StatusInternalServerError)
-		return
-	}
+	util.WriteJSONResponse(w, profile, http.StatusOK)
 }
 
 // Gets the last 10 matches the user played from the database, and returns them as a slice of Match structs.
