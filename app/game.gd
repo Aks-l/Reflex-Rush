@@ -358,7 +358,7 @@ func versus_game(seed: int) -> void:
 	if is_instance_valid(spawn_timer):
 		spawn_timer.stop()
 	
-	## Disconnect from regular spawner script
+	## Disconnect from regular spawner scriptf
 	if spawn_controller and spawn_controller.is_connected("should_spawn_mole", Callable(self, "_on_should_spawn_mole")):
 		spawn_controller.should_spawn_mole.disconnect(_on_should_spawn_mole)
 
