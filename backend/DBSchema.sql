@@ -204,6 +204,7 @@ CREATE TABLE IF NOT EXISTS matches (
     winner_id   BIGINT REFERENCES users(id) ON DELETE SET NULL
 );
 
+CREATE INDEX IF NOT EXISTS date_index ON matches(date_added); 
 -- Insert matches between alice (id=1) and charlie (id=3)
 INSERT INTO matches (player1_id, player2_id, seed, game_mode, date_added, winner_id) VALUES
 (1, 3, 123456, 'versus', now() - INTERVAL '10 days', 1),  -- Alice wins

@@ -107,8 +107,6 @@ func populate_options():
 	friends_display_name.push_front(Globals.username)
 	for friend in friends_display_name:
 		friend_button.add_item(friend)
-	print(friends_display_name)
-	print(friends_user_name)
 func set_labels(label,text: String):
 	label.text = text
 	label.visible = true
