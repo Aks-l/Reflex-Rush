@@ -73,9 +73,6 @@ theme_override_constants/separation = 4
 
 [node name="restapi" parent="Panel" instance=ExtResource("3_4qs1c")]
 
-[node name="apifailedTimer" type="Timer" parent="Panel"]
-wait_time = 120.0
-
 [node name="topstatsLabel" type="Label" parent="Panel"]
 layout_mode = 1
 anchors_preset = 5
@@ -179,6 +176,5 @@ layout_mode = 2
 theme = ExtResource("3_fhbex")
 
 [connection signal="request_done" from="Panel/restapi" to="." method="_on_restapi_request_done"]
-[connection signal="timeout" from="Panel/apifailedTimer" to="." method="_on_apifailed_timer_timeout"]
 [connection signal="pressed" from="GenericButton" to="." method="_on_generic_button_pressed"]
 [connection signal="item_selected" from="searchMarginContainer/FriendsOptions" to="." method="_on_friends_options_item_selected"]

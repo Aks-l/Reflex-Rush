@@ -159,10 +159,6 @@ popup/item_1/id = 1
 popup/item_2/text = "Yearly"
 popup/item_2/id = 2
 
-[node name="Timer" type="Timer" parent="."]
-wait_time = 8.0
-one_shot = true
-
 [node name="emptyboardlabel" type="RichTextLabel" parent="."]
 z_index = 4000
 z_as_relative = false
@@ -187,4 +183,3 @@ horizontal_alignment = 1
 [connection signal="request_done" from="restapi" to="." method="_on_restapi_request_done"]
 [connection signal="item_selected" from="Modecontainer/OptionButton" to="." method="_on_option_button_item_selected"]
 [connection signal="item_selected" from="periodContainer/PeriodOptionButton" to="." method="_on_period_option_button_item_selected"]
-[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]

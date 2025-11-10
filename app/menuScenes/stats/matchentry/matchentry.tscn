@@ -20,10 +20,6 @@ layout_mode = 2
 layout_mode = 2
 text = "Playername"
 
-[node name="score" type="Label" parent="meVBoxContainer"]
-layout_mode = 2
-text = "Playerscore"
-
 [node name="result" type="Label" parent="meVBoxContainer"]
 layout_mode = 2
 text = "result"
@@ -39,16 +35,16 @@ text = "VS"
 layout_mode = 2
 text = "matchdate"
 
+[node name="gamemode" type="Label" parent="VBoxContainer"]
+layout_mode = 2
+text = "gamemode"
+
 [node name="enemyVBoxContainer" type="VBoxContainer" parent="."]
 layout_mode = 2
 
 [node name="enemyname" type="Label" parent="enemyVBoxContainer"]
 layout_mode = 2
 text = "Playername"
-
-[node name="enemyscore" type="Label" parent="enemyVBoxContainer"]
-layout_mode = 2
-text = "Playerscore"
 
 [node name="enemyresult" type="Label" parent="enemyVBoxContainer"]
 layout_mode = 2

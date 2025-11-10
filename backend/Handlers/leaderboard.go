@@ -55,6 +55,11 @@ func LeaderboardHandler(db *sql.DB) http.HandlerFunc {
 			return
 		}
 
+		if len(results) == 0 {
+			util.WriteJSONResponse(w, map[string]interface{}{"status": "no data found"}, http.StatusOK)
+			return
+		}
+
 		util.WriteJSONResponse(w, results, http.StatusOK)
 	}
 }
@@ -178,24 +183,24 @@ func getLeaderboard(db *sql.DB, tabletype string, mode string, limit int, cursor
 	if username != "" {
 		query, err = buildLeaderboardQuery(tabletype, true)
 		if err != nil {
-			return nil, fmt.Errorf("build query failed: %w", err)
+			return []models.LeaderboardEntry{}, fmt.Errorf("build query failed: %w", err)
 		}
 		rows, err = db.Query(query, username, mode, cursor, limit)
 		if err != nil {
-			return nil, fmt.Errorf("query failed: %w", err)
+			return []models.LeaderboardEntry{}, fmt.Errorf("query failed: %w", err)
 		}
 
 	} else if (tabletype == "dailyscores") || (tabletype == "monthlyscores") || (tabletype == "yearlyscores") {
 		query, err = buildLeaderboardQuery(tabletype, false)
 		if err != nil {
-			return nil, fmt.Errorf("build query failed: %w", err)
+			return []models.LeaderboardEntry{}, fmt.Errorf("build query failed: %w", err)
 		}
 		rows, err = db.Query(query, mode, cursor, limit)
 		if err != nil {
-			return nil, fmt.Errorf("query failed: %w", err)
+			return []models.LeaderboardEntry{}, fmt.Errorf("query failed: %w", err)
 		}
 	} else {
-		return nil, fmt.Errorf("No valid query available")
+		return []models.LeaderboardEntry{}, fmt.Errorf("No valid query available")
 	}
 
 	defer rows.Close()
@@ -204,9 +209,15 @@ func getLeaderboard(db *sql.DB, tabletype string, mode string, limit int, cursor
 	for rows.Next() {
 		var entry models.LeaderboardEntry
 		if err := rows.Scan(&entry.Displayname, &entry.Score, &entry.Mode); err != nil {
-			return nil, fmt.Errorf("scan failed: %w", err)
+			return []models.LeaderboardEntry{}, fmt.Errorf("scan failed: %w", err)
 		}
 		results = append(results, entry)
 	}
+
+	// Check for any errors encountered during iteration
+	if err = rows.Err(); err != nil {
+		return []models.LeaderboardEntry{}, fmt.Errorf("row iteration failed: %w", err)
+	}
+
 	return results, nil
 }

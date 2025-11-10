@@ -87,8 +87,7 @@ type Stats struct {
 type Match struct {
 	DisplayName1 string `json:"display_name"`
 	DisplayName2 string `json:"opponent_display_name"`
-	Score1       string `json:"score"`
-	Score2       string `json:"opponent_score"`
+	GameMode     string `json:"game_mode"`
 	Result       string `json:"result"` // "win", "loss", "draw"
 	Date         string `json:"date"`   // ISO 8601 format
 }

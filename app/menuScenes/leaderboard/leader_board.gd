@@ -21,6 +21,7 @@ class PlayerEntry:
 
 var board_index := 0
 var start_tab := 0
+var current_tab := 0
 
 #TODO: hardcoded for now
 var limit = "100"
@@ -48,26 +49,25 @@ func _ready() -> void:
 		return_button.pressed.connect(_on_return_pressed)
 
 	var data: Array[PlayerEntry] = load_from_file()
-	
+
 	clear_leaderboard()
 	#Load in leaderboards from database, optional check here if user has internet connection
 	load_leaderboards()
 	#load in local leaderboard
-	populate_leaderboard(data,local)
+	if data.size() == 0:
+		set_label("no data found")
+	else:
+		populate_leaderboard(data,local)
 
 ##Loads in external leaderboards from the database
 func load_leaderboards() -> void:
 	 # @see _on_restapi_request_done for usage of boardindex
 	board_index = 0
+	#set_label("Loading leaderboard ...")
 	http_node.get_request(Globals.backend_ip+"/leaderboard/"+current_period+"/?mode="+current_mode+"&limit="+limit)
-	$emptyboardlabel.text = "Loading leaderboard ..."
-	empty_state_label.visible = true
-	$Timer.start(5)
-	#TODO: hardcoded mode and table in request
 	await query_done
 	http_node.get_request(
-		Globals.backend_ip+"/leaderboard/"+current_period+"/?mode="+current_mode+"&username="+Globals.username+"&limit="+limit)
-	#TODO: hardcoded username in request
+	Globals.backend_ip+"/leaderboard/"+current_period+"/?mode="+current_mode+"&username="+Globals.username+"&limit="+limit)
 	check_for_empty_tab(start_tab)
 
 ##Populate the leaderboard UI with player data
@@ -118,10 +118,17 @@ func _on_return_pressed() -> void:
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
 	
 ##Handles a http request being completed, mainly which boards should receive the acquired data
-func _on_restapi_request_done(data: Variant) -> void:	
+func _on_restapi_request_done(data: Variant, error: bool) -> void:	
 	if typeof(data) != TYPE_ARRAY:
-		push_error("Unexpected data format: $s" % typeof(data))
+		if typeof(data) == TYPE_DICTIONARY:
+			set_label("Error: "+data["status"])
+			push_error("API Error for board_index ", board_index, ": ", data)
+		else :
+			push_error("Unexpected data format: %s" % typeof(data))
+		board_index += 1
+		emit_signal("query_done")
 		return
+	
 	var entries: Array[PlayerEntry] = []
 	for x in data:
 		var entry = PlayerEntry.from_dict(x)
@@ -135,7 +142,8 @@ func _on_restapi_request_done(data: Variant) -> void:
 func clear_leaderboard():
 	for board in leaderboard_containers:
 		for child in board.get_children():
-			child.queue_free()
+			board.remove_child(child)  # Remove immediately from scene tree
+			child.queue_free()  # Then schedule for deletion
 
 ##Handles a new mode being selected and reload the board
 func _on_option_button_item_selected(index: int) -> void:
@@ -157,21 +165,19 @@ func _on_period_option_button_item_selected(index: int) -> void:
 
 ##Occurs if user switches tabs
 func _on_tab_container_tab_changed(tab: int) -> void:
-	check_for_empty_tab(tab)
+	current_tab = tab
+	check_for_empty_tab(current_tab)
 
 ##Checks if the given tab contains any data, and makes an error message visible if it is
 ##@param tab: the index of the tab 0,1,2 ...
 func check_for_empty_tab(tab: int) -> void:
-	$emptyboardlabel.text = "Loading leaderboard ..."
-	empty_state_label.visible = true
 	var current_tab = tab_container.get_child(tab)
 	# 0 becasue its the scrollcontainers first and only child
 	var marginContainer = current_tab.get_child(0)
 	var vbox = marginContainer.get_child(0)
 	# Works becasue "visible" is a bool
 	empty_state_label.visible = vbox.get_child_count() == 0
-	
-
-
-func _on_timer_timeout() -> void:
-	$emptyboardlabel.text = "Error: found no data to display"
+##Sets the received text as the "error" labels text and checks if it should be visible or not
+func set_label(text: String):
+	empty_state_label.text = text
+	check_for_empty_tab(current_tab)
