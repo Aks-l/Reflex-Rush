@@ -88,9 +88,9 @@ func RegisterUser(ctx context.Context, db *sql.DB, u models.NewUserStruct) (mode
 	}
 
 	if _, err := tx.ExecContext(ctx, `
-		INSERT INTO login_details (user_id, password_hash)
+		INSERT INTO login_details (username, password_hash)
 		VALUES ($1, $2)
-	`, id, string(hash)); err != nil {
+	`, u.Username, string(hash)); err != nil {
 		return models.User{}, err
 	}
 
