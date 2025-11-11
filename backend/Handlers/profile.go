@@ -34,6 +34,19 @@ func getProfile(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 		return
 	}
 
+	// Check if user exists
+	var exists bool
+	err := db.QueryRow("SELECT EXISTS(SELECT 1 FROM users WHERE username = $1)", username).Scan(&exists)
+	if err != nil {
+		log.Printf("Error checking if user exists %s: %v", username, err)
+		http.Error(w, "internal server error", http.StatusInternalServerError)
+		return
+	}
+	if !exists {
+		http.Error(w, "user not found", http.StatusNotFound)
+		return
+	}
+
 	stats, err := getUserStats(db, username)
 	if err != nil {
 		log.Printf("Error fetching stats for user %s: %v", username, err)
