@@ -79,7 +79,6 @@ func _on_restapi_request_done(data: Variant, error: bool) -> void:
 			for friends in data["friends"]:
 				friends_display_name.push_front(friends["display_name"])
 				friends_user_name.push_front(friends["username"])
-				print("test")
 			emit_signal("query_done")
 		else:
 			clear_container(stats_container)
@@ -103,6 +102,7 @@ func _on_restapi_request_done(data: Variant, error: bool) -> void:
 		set_labels(match_label,"Error: "+data["status"])
 	
 func populate_options():
+	#the user themself are in their own "friendlist" so their name can be picked
 	friends_user_name.push_front(Globals.username)
 	friends_display_name.push_front(Globals.username)
 	for friend in friends_display_name:

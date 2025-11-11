@@ -9,6 +9,10 @@ import (
 )
 
 // ProfileHandler: returns an HTTP handler function that serves the profile endpoint.
+// Either returns user stats and recent matches, or the user's friends list.
+
+// @param db *sql.DB: Database connection pool
+// @return http.HandlerFunc: HTTP handler function for profile endpoint
 func ProfileHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		switch r.Method {
