@@ -99,9 +99,22 @@ static func end_game(ws:WebSocketPeer, player_id:int):
 		"player_id": player_id
 	}
 	var payload = JSON.stringify(req)
-	if ws:
-		ws.send_text(payload)
-		print("WS -> ", payload)
+	if not ws:
+		print("WS end_game: no websocket")
+		return
+
+	# Ensure socket is open; poll a few times and retry send if necessary
+	var attempts := 0
+	while attempts < 3:
+		ws.poll()
+		if ws.get_ready_state() == WebSocketPeer.STATE_OPEN:
+			var err = ws.send_text(payload)
+			print("WS -> ", payload, " (err=", err, ")")
+			return
+		attempts += 1
+		OS.delay_msec(50)
+
+	print("WS end_game: failed to send payload after retries: ", payload)
 
 static func dequeue(ws:WebSocketPeer, playerid: int):
 	var req = {

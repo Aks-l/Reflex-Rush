@@ -50,6 +50,7 @@ var _actual_seed: int = 0
 var mole_size: float
 var _pause_menu: BasePauseMenu = null
 var topbar
+var oppscore: int
 
 
 func _set_seed(_seed:int):
@@ -174,10 +175,13 @@ func _process(_delta: float) -> void:
 					ResvEmote.texture = null
 
 				if resp.get("type", null) == "score_update":
-					topbar.set_opp_score(resp.score)
+					oppscore = resp.score
+					topbar.set_opp_score(oppscore)
 				# Remove mole opponent clicked (versus mode)
 				if resp.type == "receive_click":
 					_vs.recieve_opponent_click(resp.coordx, resp.coordy, resp.timestamp)
+				if resp.type == "ended":
+					_on_gametimer_timeout()
 	if _vs and _vs.is_active() and timer:
 		var elapsed := (_game_total_time - timer.time_left)
 		_vs.play_until(elapsed)
@@ -200,7 +204,8 @@ func _on_gametimer_timeout() -> void:
 	# TODO: hardcoded
 	
 	send_to_leaderboard()
-	
+	var winner = MatchContext.player_id if _score_mgr.score > oppscore else MatchContext.opponent_id 
+	await WSHandlers.end_game(MatchContext.ws, winner)
 	MatchContext.ws = WSHandlers.close_connection(MatchContext.ws)
 
 
