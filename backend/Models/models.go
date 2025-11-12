@@ -69,8 +69,8 @@ type UserDataStruct struct {
 
 type LeaderboardEntry struct {
 	Score       *float64 `json:"score"`
-	Displayname *string  `json:"display_name"`
-	Mode        *string  `json:"mode"` // TODO possibly change to enum
+	Displayname *string  `json:"display_name" validate:"omitempty,min=8,max=30,alphanum"`
+	Mode        *string  `json:"mode"`
 }
 
 type Stats struct {

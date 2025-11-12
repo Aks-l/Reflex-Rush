@@ -309,8 +309,9 @@ func send_to_leaderboard():
 	http_node.payload_request(Globals.backend_ip+"/scores/",body,HTTPClient.METHOD_POST)
 
 
-func _on_restapi_request_done(data: Variant) -> void:
+func _on_restapi_request_done(data: Variant,error: bool) -> void:
 	print(data)
+	print(error)
 	#TODO: handle putting something more here ?
 ##Creates pause menu if none exists, then shows it
 func _on_pause_button_pressed() -> void:

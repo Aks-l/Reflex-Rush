@@ -1,8 +1,10 @@
 package handlers
 
 import (
+	globals "backend-API/Globals"
 	models "backend-API/Models"
 	util "backend-API/Utils"
+
 	"database/sql"
 	"fmt"
 	"net/http"
@@ -10,9 +12,19 @@ import (
 
 // ProfileHandler: returns an HTTP handler function that serves the profile endpoint.
 // Either returns user stats and recent matches, or the user's friends list.
-
-// @param db *sql.DB: Database connection pool
-// @return http.HandlerFunc: HTTP handler function for profile endpoint
+//
+// @Summary Get user profile or friends list
+// @Description Retrieves user profile with stats and match history, or friends list based on path
+// @Tags profile
+// @Produce json
+// @Param username path string true "Username"
+// @Success 200 {object} models.Profile "User profile with stats and matches"
+// @Success 200 {object} map[string]interface{} "Friends list with username and friends array"
+// @Failure 400 {object} map[string]interface{} "Missing username"
+// @Failure 404 {object} map[string]interface{} "User not found"
+// @Failure 405 {object} map[string]interface{} "Method not allowed"
+// @Failure 500 {object} map[string]interface{} "Internal server error"
+// @Router /profile/{username} [get]
 func ProfileHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		switch r.Method {
@@ -32,6 +44,11 @@ func ProfileHandler(db *sql.DB) http.HandlerFunc {
 }
 
 // Gets the friends list for a user from the database and writes them as JSON to the response.
+//
+// Possible errors:
+//   - Failed to fetch friends
+//   - Failed to process friends data
+//   - Failed to iterate over friends
 func getFriends(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 	username := r.PathValue("username")
 	if username == "" {
@@ -90,6 +107,12 @@ func getFriends(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 
 // Gets the stats for a user from the database and writes them as JSON to the response.
 // Then also returns the last 10 matches played by the user in the json response.
+//
+// Possible errors:
+//   - Missing username
+//   - User not found
+//   - Failed to fetch user stats
+//   - Failed to fetch user matches
 func getProfile(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 	username := r.PathValue("username")
 	if username == "" {
@@ -126,6 +149,9 @@ func getProfile(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 }
 
 // Gets the last 10 matches the user played from the database, and returns them as a slice of Match structs.
+//
+// Possible errors:
+//   - Failed to fetch matches
 func getMatches(db *sql.DB, username string) ([]models.Match, error) {
 	query := `
 		SELECT 
@@ -185,12 +211,13 @@ func getMatches(db *sql.DB, username string) ([]models.Match, error) {
 		match.GameMode = gameMode
 
 		// Determine result
+		var result = globals.NewMatchResult()
 		if !winnerID.Valid {
-			match.Result = "draw"
+			match.Result = result.UNDECIDED
 		} else if (isPlayer1 && winnerID.Int64 == currentUserID) || (!isPlayer1 && winnerID.Int64 == currentUserID) {
-			match.Result = "win"
+			match.Result = result.WIN
 		} else {
-			match.Result = "loss"
+			match.Result = result.LOSS
 		}
 
 		match.Date = dateAdded
@@ -206,6 +233,11 @@ func getMatches(db *sql.DB, username string) ([]models.Match, error) {
 }
 
 // Gets the stats for a user from the database.
+//
+// Possible errors:
+//   - Failed to fetch user stats
+//
+// Returns a Stats struct pointer and and possibly error
 func getUserStats(db *sql.DB, username string) (*models.Stats, error) {
 	stats := &models.Stats{}
 

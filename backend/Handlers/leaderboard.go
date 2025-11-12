@@ -66,7 +66,11 @@ func LeaderboardHandler(db *sql.DB) http.HandlerFunc {
 
 // ParseLeaderboardParams: parses and validates the query parameters for the leaderboard endpoint.
 // It reads "mode", "period", "cursor", and optional "limit" from the request URL query.
-// Returns a LeaderboardParams struct if valid, or an error if any required parameter is missing or invalid.
+// Returns a LeaderboardParams struct if all goes well
+// Possible errors:
+//   - invalid cursor
+//   - invalid mode
+//   - invalid period
 func parseLeaderboardParams(r *http.Request) (*models.LeaderboardParams, error) {
 	table := r.PathValue("period")
 	mode := r.URL.Query().Get("mode")
@@ -122,6 +126,9 @@ func parseLeaderboardParams(r *http.Request) (*models.LeaderboardParams, error) 
 }
 
 // BuildLeaderboardQuery: generates SQL query string for the leaderboard
+//
+// Possible errors:
+//   - invalid join type
 func buildLeaderboardQuery(joinType string, is_friends bool) (string, error) {
 	switch is_friends {
 	case true:

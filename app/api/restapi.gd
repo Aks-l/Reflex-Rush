@@ -4,8 +4,6 @@ extends Node
 # paramters: a json body and a bool indicating if there where any errors
 signal request_done(data)
 
-
-
 func get_request(url: String) -> void:
 	var err = http.request(url)
 	if err != OK:
