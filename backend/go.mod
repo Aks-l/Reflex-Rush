@@ -2,7 +2,10 @@ module backend-API
 
 go 1.25.1
 
+replace authmodule => ./authmodule
+
 require (
+	authmodule v1.0.0
 	github.com/MarceloPetrucio/go-scalar-api-reference v0.0.0-20240521013641-ce5d2efe0e06
 	github.com/go-playground/validator/v10 v10.27.0
 	github.com/lib/pq v1.10.9

@@ -8,6 +8,7 @@ RUN apk add --no-cache git ca-certificates
 #Get dependencies
 ENV GOTOOLCHAIN=auto
 COPY go.mod ./
+COPY authmodule ./authmodule
 RUN go mod download
 
 #Install swag for doc generation
