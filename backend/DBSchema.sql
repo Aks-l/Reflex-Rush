@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS users (
     username        TEXT UNIQUE,
     display_name    TEXT,
     country_code    CHAR(2),
+    is_admin        BOOLEAN NOT NULL DEFAULT false,
     created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -23,6 +24,15 @@ CREATE TABLE IF NOT EXISTS login_details (
     password_hash   TEXT NOT NULL, -- store Argon2id/BCrypt hash, never plaintext
     updated_at      TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- AUTHENTICATION TOKENS (authmodule)
+CREATE TABLE IF NOT EXISTS refresh_tokens (
+    token           VARCHAR(255) PRIMARY KEY,
+    username        TEXT NOT NULL REFERENCES users(username) ON DELETE CASCADE,
+    expires_at      TIMESTAMPTZ NOT NULL,
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_refresh_expires ON refresh_tokens(expires_at);
 
 
 CREATE INDEX country_index ON users(country_code); --Index to speed up search by country
