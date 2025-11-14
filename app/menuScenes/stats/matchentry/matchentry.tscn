@@ -3,35 +3,44 @@
 [ext_resource type="Script" uid="uid://bbianyeskxlem" path="res://menuScenes/stats/matchentry/matchentry.gd" id="1_b5mku"]
 
 [node name="Matchentry" type="HBoxContainer"]
+custom_minimum_size = Vector2(300, 0)
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -139.0
-offset_right = 139.0
-offset_bottom = 81.0
+offset_left = -175.0
+offset_right = 175.0
+offset_bottom = 87.0
 grow_horizontal = 2
 theme_override_constants/separation = 10
+alignment = 1
 script = ExtResource("1_b5mku")
 
 [node name="meVBoxContainer" type="VBoxContainer" parent="."]
 layout_mode = 2
 
 [node name="name" type="Label" parent="meVBoxContainer"]
+clip_contents = true
+custom_minimum_size = Vector2(110, 0)
 layout_mode = 2
-text = "Playername"
+text = "Playernamelon"
+autowrap_mode = 3
 
 [node name="result" type="Label" parent="meVBoxContainer"]
+clip_contents = true
 layout_mode = 2
-text = "result"
+text = "undecided"
 
 [node name="VBoxContainer" type="VBoxContainer" parent="."]
+custom_minimum_size = Vector2(80, 0)
 layout_mode = 2
 
 [node name="vs" type="Label" parent="VBoxContainer"]
+custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 text = "VS"
 
 [node name="Date" type="Label" parent="VBoxContainer"]
+custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 text = "matchdate"
 
@@ -43,9 +52,14 @@ text = "gamemode"
 layout_mode = 2
 
 [node name="enemyname" type="Label" parent="enemyVBoxContainer"]
+clip_contents = true
+custom_minimum_size = Vector2(110, 0)
 layout_mode = 2
-text = "Playername"
+text = "Playernamedd"
+autowrap_mode = 3
 
 [node name="enemyresult" type="Label" parent="enemyVBoxContainer"]
+clip_contents = true
+custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 text = "result"

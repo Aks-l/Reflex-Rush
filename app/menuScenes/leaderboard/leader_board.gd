@@ -22,6 +22,7 @@ class PlayerEntry:
 var board_index := 0
 var start_tab := 0
 var current_tab := 0
+var cursor := 0
 
 #TODO: hardcoded for now
 var limit = "100"

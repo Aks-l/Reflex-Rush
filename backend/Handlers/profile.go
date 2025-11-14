@@ -13,18 +13,18 @@ import (
 // ProfileHandler: returns an HTTP handler function that serves the profile endpoint.
 // Either returns user stats and recent matches, or the user's friends list.
 //
-// @Summary Get user profile or friends list
-// @Description Retrieves user profile with stats and match history, or friends list based on path
-// @Tags profile
-// @Produce json
-// @Param username path string true "Username"
-// @Success 200 {object} models.Profile "User profile with stats and matches"
-// @Success 200 {object} map[string]interface{} "Friends list with username and friends array"
-// @Failure 400 {object} map[string]interface{} "Missing username"
-// @Failure 404 {object} map[string]interface{} "User not found"
-// @Failure 405 {object} map[string]interface{} "Method not allowed"
-// @Failure 500 {object} map[string]interface{} "Internal server error"
-// @Router /profile/{username} [get]
+//	@Summary Get user profile or friends list
+//	@Description Retrieves user profile with stats and match history, or friends list based on path
+//	@Tags profile
+//	@Produce json
+//	@Param username path string true "Username"
+//	@Success 200 {object} models.Profile "User profile with stats and matches"
+//	@Success 200 {object} map[string]interface{} "Friends list with username and friends array"
+//	@Failure 400 {object} map[string]interface{} "Missing username"
+//	@Failure 404 {object} map[string]interface{} "User not found"
+//	@Failure 405 {object} map[string]interface{} "Method not allowed"
+//	@Failure 500 {object} map[string]interface{} "Internal server error"
+//	@Router /profile/{username} [get]
 func ProfileHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		switch r.Method {
@@ -125,12 +125,13 @@ func getProfile(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 	var exists bool
 	err := db.QueryRow("SELECT EXISTS(SELECT 1 FROM users WHERE username = $1)", username).Scan(&exists)
 	if err != nil {
-		log.Printf("Error checking if user exists %s: %v", username, err)
+		util.LogError(err, fmt.Sprintf("Error checking if user exists %s: %v", username))
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
 	}
+
 	if !exists {
-		http.Error(w, "user not found", http.StatusNotFound)
+		util.WriteJSONResponse(w, map[string]interface{}{"status": "user not found"}, http.StatusOK)
 		return
 	}
 
@@ -242,6 +243,9 @@ func getMatches(db *sql.DB, username string) ([]models.Match, error) {
 		return []models.Match{}, err
 	}
 
+	if matches == nil {
+		matches = []models.Match{}
+	}
 	return matches, nil
 }
 

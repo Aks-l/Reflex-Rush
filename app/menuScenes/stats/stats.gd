@@ -15,6 +15,7 @@ var http = "http://localhost:8080"
 var friends_display_name = []
 var friends_user_name = []
 
+
 signal query_done
 
 ##Runs a get request to get the all stats data and match history
@@ -63,12 +64,16 @@ func create_matches(data):
 			var result = match_data.get("result", "")
 			var date = match_data.get("date", "")
 			
-			var enemy_result = "win"
-			if result == "win":
+			var enemy_result = "WIN"
+			if result == "WIN":
 				enemy_result = "loss"
-			elif result == "draw":
-				enemy_result = "draw"
-				
+				result = "win"
+			elif result == "LOSS":
+				result = "loss"
+				enemy_result = "win"
+			else:
+				result = "Undecided"
+				enemy_result = result
 			row.set_data(display_name,opponent,result,enemy_result,gamemode,date)
 			match_container.add_child(row)
 			
@@ -85,13 +90,13 @@ func _on_restapi_request_done(data: Variant, error: bool) -> void:
 			clear_container(match_container)
 			if data.has("stats"):
 				if data["stats"] == null:
-					set_labels(stats_label,"Error: no stats to display" )
+					set_labels(stats_label,"Error: found no stats to display" )
 				else:
 					stats_label.visible = false
 					create_stats(data["stats"])
 			if data.has("matches"):
-				if data["matches"] == null:
-					set_labels(match_label,"Error: no matches to display" )
+				if data["matches"].size() == 0:
+					set_labels(match_label,"Error: found no matches to display" )
 				else:
 					match_label.visible = false
 					create_matches(data["matches"])
