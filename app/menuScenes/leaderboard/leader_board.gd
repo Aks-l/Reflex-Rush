@@ -4,11 +4,12 @@ class PlayerEntry:
 	extends RefCounted
 	var name: String
 	var score: float
-
+	var country_code: String
 	static func from_dict(d: Dictionary) -> PlayerEntry:
 		var p: PlayerEntry = PlayerEntry.new()
 		p.name = String(d.get("display_name", ""))
 		p.score = float(d.get("score", 0.0))
+		p.country_code = String(d.get("country_code","US"))
 		return p
 # Needs to be in the order they have their content added 
 @onready var leaderboard_containers := [
@@ -81,13 +82,12 @@ func populate_leaderboard(players_data: Array[PlayerEntry],board: VBoxContainer)
 		var name_lbl: Label = entry.get_node("PlayerName") as Label
 		var score_lbl: Label = entry.get_node("Score") as Label
 		var country_lbl: Label = entry.get_node("Country/CountryLabel") as Label
-		var country_icon: TextureRect = entry.get_node("Country/CountryIcon") as TextureRect
+
 
 		rank_lbl.text = str(i + 1)
 		name_lbl.text = player.name
 		score_lbl.text = "%.2f" % player.score
-		country_lbl.text = "Norway"	# hardcoded for now
-		country_icon.texture = load("res://moles/moleBLUE.png") as Texture2D	# hardcoded for now
+		country_lbl.text = country_code_to_flag(player.country_code)
 		if (board != null):
 			board.add_child(entry)
 		i += 1
@@ -145,6 +145,21 @@ func clear_leaderboard():
 		for child in board.get_children():
 			board.remove_child(child)  # Remove immediately from scene tree
 			child.queue_free()  # Then schedule for deletion
+			
+## converts a string into unicode
+func country_code_to_flag(code: String) -> String:
+	code = code.to_upper()
+	var flag := ""
+	
+	for i in code:
+		var letter_codepoint := i.unicode_at(0)
+		var base := 0x1F1E6
+		var offset := letter_codepoint - "A".unicode_at(0)
+		flag += String.chr(base + offset)
+	
+	return flag
+
+
 
 ##Handles a new mode being selected and reload the board
 func _on_option_button_item_selected(index: int) -> void:
@@ -182,3 +197,5 @@ func check_for_empty_tab(tab: int) -> void:
 func set_label(text: String):
 	empty_state_label.text = text
 	check_for_empty_tab(current_tab)
+	
+	

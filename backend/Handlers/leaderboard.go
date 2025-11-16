@@ -136,7 +136,7 @@ func buildLeaderboardQuery(joinType string, is_friends bool) (string, error) {
 	case true:
 		// Join with "friends" table and period table
 		return fmt.Sprintf(`
-				SELECT COALESCE(u.display_name, s.username) as display_name, s.value, s.mode
+				SELECT COALESCE(u.display_name, s.username) as display_name, s.value, s.mode, u.country_code
 				FROM scores s
 				JOIN %s p ON s.id = p.score_id        
 				JOIN friends f ON f.friendname = s.username     
@@ -150,7 +150,7 @@ func buildLeaderboardQuery(joinType string, is_friends bool) (string, error) {
 	case false:
 		// Join with "period" table
 		return fmt.Sprintf(`
-			SELECT COALESCE(u.display_name, s.username) as display_name, s.value, s.mode
+			SELECT COALESCE(u.display_name, s.username) as display_name, s.value, s.mode, u.country_code
 			FROM scores s
 			JOIN %s p ON s.id = p.score_id
 			JOIN users u ON u.username = s.username
@@ -224,7 +224,7 @@ func getLeaderboard(db *sql.DB, tabletype string, mode string, limit int, cursor
 	var results []models.LeaderboardEntry
 	for rows.Next() {
 		var entry models.LeaderboardEntry
-		if err := rows.Scan(&entry.Displayname, &entry.Score, &entry.Mode); err != nil {
+		if err := rows.Scan(&entry.Displayname, &entry.Score, &entry.Mode, &entry.CountryCode); err != nil {
 			return []models.LeaderboardEntry{}, fmt.Errorf("scan failed: %w", err)
 		}
 		results = append(results, entry)
