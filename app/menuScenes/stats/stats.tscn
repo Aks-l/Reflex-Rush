@@ -1,10 +1,9 @@
-[gd_scene load_steps=12 format=3 uid="uid://b4js8ndn83cot"]
+[gd_scene load_steps=11 format=3 uid="uid://b4js8ndn83cot"]
 
 [ext_resource type="Script" uid="uid://b0moxvepj0eq1" path="res://menuScenes/stats/stats.gd" id="1_nanik"]
 [ext_resource type="PackedScene" uid="uid://bq8vx3h4m5n2p" path="res://menuScenes/components/menu_background/menu_background.tscn" id="2_58p6w"]
 [ext_resource type="PackedScene" uid="uid://bbg04veltw3qx" path="res://api/restapi.tscn" id="3_4qs1c"]
 [ext_resource type="Theme" uid="uid://b8llt17ymeiar" path="res://themes/menuTheme.tres" id="3_fhbex"]
-[ext_resource type="PackedScene" uid="uid://cafdktabqd83" path="res://menuScenes/stats/statsentry/Statsentry.tscn" id="4_mgak2"]
 [ext_resource type="PackedScene" uid="uid://dn7b3d4uuhsug" path="res://menuScenes/components/generic_button/generic_button.tscn" id="4_wa846"]
 [ext_resource type="FontFile" uid="uid://bbkfj5vv8dge6" path="res://themes/fonts/Orbitron-Bold.ttf" id="6_v6jwq"]
 [ext_resource type="StyleBox" uid="uid://bpeb8lms7daue" path="res://themes/button_styles/button_hover.tres" id="7_2dvb8"]
@@ -72,9 +71,6 @@ layout_mode = 2
 layout_mode = 2
 theme_override_constants/separation = 4
 alignment = 1
-
-[node name="Statsentry" parent="Panel/MarginContainer/ScrollContainer2/statscontainer" instance=ExtResource("4_mgak2")]
-layout_mode = 2
 
 [node name="restapi" parent="Panel" instance=ExtResource("3_4qs1c")]
 
@@ -170,10 +166,11 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -138.5
+offset_top = 27.0
 offset_right = 138.5
-offset_bottom = 66.0
+offset_bottom = 65.0
 grow_horizontal = 2
-theme_override_constants/margin_top = 20
+theme_override_constants/margin_top = 0
 
 [node name="FriendsOptions" type="OptionButton" parent="searchMarginContainer"]
 unique_name_in_owner = true

@@ -126,12 +126,12 @@ func getProfile(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 	err := db.QueryRow("SELECT EXISTS(SELECT 1 FROM users WHERE username = $1)", username).Scan(&exists)
 	if err != nil {
 		util.LogError(err, fmt.Sprintf("Error checking if user exists %s: %v", username))
-		http.Error(w, "internal server error", http.StatusInternalServerError)
+		util.WriteJSONError(w, "internal server error", http.StatusNotFound)
 		return
 	}
 
 	if !exists {
-		util.WriteJSONResponse(w, map[string]interface{}{"status": "user not found"}, http.StatusOK)
+		util.WriteJSONError(w, "failed to find user", http.StatusNotFound)
 		return
 	}
 

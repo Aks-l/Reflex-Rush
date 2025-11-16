@@ -14,15 +14,18 @@ var match_row = load("res://menuScenes/stats/matchentry/matchentry.tscn")
 var http = "http://localhost:8080"
 var friends_display_name = []
 var friends_user_name = []
-
+enum REQUEST_TYPE {FRIENDS,STATS} 
+var current_request = REQUEST_TYPE.FRIENDS
 
 signal query_done
 
 ##Runs a get request to get the all stats data and match history
 ##Starts a timer which changes loading message to an error message
 func _ready() -> void:
+	current_request = REQUEST_TYPE.FRIENDS
 	http_node.get_request(Globals.backend_ip+"/profile/"+Globals.username+"/friends")
 	await query_done
+	current_request = REQUEST_TYPE.STATS
 	populate_options()
 	http_node.get_request(Globals.backend_ip+"/profile/"+Globals.username+"/")
 	
@@ -64,7 +67,7 @@ func create_matches(data):
 			var result = match_data.get("result", "")
 			var date = match_data.get("date", "")
 			
-			var enemy_result = "WIN"
+			var enemy_result
 			if result == "WIN":
 				enemy_result = "loss"
 				result = "win"
@@ -100,11 +103,13 @@ func _on_restapi_request_done(data: Variant, error: bool) -> void:
 				else:
 					match_label.visible = false
 					create_matches(data["matches"])
-			else:
-				set_labels(stats_label,"Error: ")
 	else:
-		set_labels(stats_label,"Error: "+data["status"])
-		set_labels(match_label,"Error: "+data["status"])
+		if current_request == REQUEST_TYPE.FRIENDS:
+			emit_signal("query_done")
+		elif current_request == REQUEST_TYPE.STATS:
+			set_labels(stats_label,"Error: "+data["error"])
+			set_labels(match_label,"Error: "+data["error"])
+			
 	
 func populate_options():
 	#the user themself are in their own "friendlist" so their name can be picked
@@ -112,6 +117,7 @@ func populate_options():
 	friends_display_name.push_front(Globals.username)
 	for friend in friends_display_name:
 		friend_button.add_item(friend)
+		
 func set_labels(label,text: String):
 	label.text = text
 	label.visible = true
@@ -125,6 +131,7 @@ func _on_generic_button_pressed() -> void:
 	get_tree().change_scene_to_file("res://menuScenes/main_menu/mainmenu.tscn")
 
 func _on_friends_options_item_selected(index: int) -> void:
+	current_request = REQUEST_TYPE.STATS
 	var text = friends_user_name[index]
 	http_node.get_request(Globals.backend_ip+"/profile/"+text+"/")
 
