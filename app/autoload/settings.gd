@@ -5,8 +5,8 @@ const CFG_PATH := "user://settings.cfg"
 signal style_changed(style: String)
 signal cb_mode_changed(mode: String)
 
-var audio := {"master": 0.9, "music": 0.8, "sfx": 0.9}
-var ui := {"style": "light", "cb_mode": "none", "haptics": true}
+var audio := {"master": 1.0, "music": 1.0, "sfx": 1.0}
+var ui := {"style": "light", "cb_mode": "none", "haptics": true, "lightning_effects": true}
 
 ##Loads settings from file and applies them
 func _ready() -> void:
