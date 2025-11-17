@@ -11,6 +11,7 @@ extends PanelContainer
 @onready var style_btn 		:= %StyleButton as Button
 @onready var cb_dropdown 	:= %CBDropdown
 @onready var haptics   		:= %HapticsCheck as CheckBox
+@onready var lightning_effects := %LightningEffectsCheck as CheckBox
 
 #Misc buttons
 @onready var reset_btn := %ResetButton as Button
@@ -53,6 +54,7 @@ func _connect_audio_signals() -> void:
 func _connect_style_signals() -> void:
 	style_btn.pressed.connect(_on_style_pressed)
 	haptics.toggled.connect(_on_haptics_toggled)
+	lightning_effects.toggled.connect(_on_lightning_effects_toggled)
 
 
 ##Connect action button signals (reset, close)
@@ -71,6 +73,7 @@ func _refresh_from_settings() -> void:
 	#UI controls
 	style_btn.text = _format_style_label(s.ui.style)
 	haptics.button_pressed = s.ui.haptics
+	lightning_effects.button_pressed = s.ui.lightning_effects
 
 
 ##Get index for colorblind mode
@@ -149,10 +152,17 @@ func _on_haptics_toggled(enabled: bool) -> void:
 		s.buzz()
 
 
+##Handle lightning effects checkbox toggle
+func _on_lightning_effects_toggled(enabled: bool) -> void:
+	s.ui.lightning_effects = enabled
+	s.save_settings()
+	s.buzz()
+
+
 ##Reset all settings to default values
 func _on_reset_pressed() -> void:
-	s.audio = { "master": 0.9, "music": 0.8, "sfx": 0.9 }
-	s.ui = { "style": "light", "cb_mode": "none", "haptics": true }
+	s.audio = { "master": 1.0, "music": 1.0, "sfx": 1.0 }
+	s.ui = { "style": "light", "cb_mode": "none", "haptics": true, "lightning_effects": true }
 	_refresh_from_settings()
 	s.apply_all()
 	s.save_settings()

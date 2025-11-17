@@ -12,6 +12,9 @@ func _ready() -> void:
 	_update_limit_display()
 	_update_button_states()
 
+	# Play menu music
+	SoundManager.play_menu_music()
+
 
 func _on_leader_board_pressed() -> void:
 	get_tree().change_scene_to_file("res://menuScenes/leaderboard/leader_board.tscn")
@@ -55,7 +58,7 @@ func _update_limit_display() -> void:
 	if limit_label:
 		var total_left := _match_limiter.get_total_remaining()
 		var ranked_left := _match_limiter.get_ranked_remaining()
-		limit_label.text = "Daily matches left: %d\nRanked matches left: %d" % [total_left, ranked_left]
+		limit_label.text = "Total daily games left: %d\nRanked matches left: %d" % [total_left, ranked_left]
 
 ## Update button enabled/disabled states
 func _update_button_states() -> void:
