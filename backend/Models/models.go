@@ -53,8 +53,8 @@ func (r UserRow) ToModel() User {
 // NewUser is the payload for registering a new user
 type NewUserStruct struct {
 	Email       string  `json:"email" validate:"required,email"`
-	Username    string  `json:"username" validate:"required,min=8,max=30,alphanum"`
-	DisplayName *string `json:"display_name,omitempty" validate:"omitempty,min=8,max=30,alphanum"`
+	Username    string  `json:"username" validate:"required,min=0,max=12,alphanum"`
+	DisplayName *string `json:"display_name,omitempty" validate:"omitempty,min=0,max=12,alphanum"`
 	CountryCode *string `json:"country_code,omitempty" validate:"required,iso3166_1_alpha2"`
 	Password    string  `json:"password" validate:"required,min=8,max=40"` //Should be hashed before storage
 }
@@ -62,14 +62,14 @@ type NewUserStruct struct {
 // UserData supports partial updates; nil fields are not modified
 type UserDataStruct struct {
 	Email       *string `json:"email,omitempty" validate:"omitempty,email"`
-	Username    *string `json:"username,omitempty" validate:"omgit staitempty,min=8,max=30,alphanum"`
-	DisplayName *string `json:"display_name,omitempty" validate:"omitempty,min=8,max=30,alphanum"`
+	Username    *string `json:"username,omitempty" validate:"omgit staitempty,min=0,max=12,alphanum"`
+	DisplayName *string `json:"display_name,omitempty" validate:"omitempty,min=0,max=12,alphanum"`
 	CountryCode *string `json:"country_code,omitempty" validate:"omitempty,iso3166_1_alpha2"`
 }
 
 type LeaderboardEntry struct {
 	Score       *float64 `json:"score"`
-	Displayname *string  `json:"display_name" validate:"omitempty,min=8,max=30,alphanum"`
+	Displayname *string  `json:"display_name" validate:"omitempty,min=0,max=12,alphanum"`
 	Mode        *string  `json:"mode"`
 	CountryCode *string  `json:"country_code" `
 }
