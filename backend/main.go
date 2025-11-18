@@ -38,25 +38,25 @@ func main() {
 	database.ApplyPool(db, dbCfg)
 
 	// Health routes
-	mux.HandleFunc("/health", handlers.Health())
-	mux.HandleFunc("/db/health", handlers.DBPing(db))
+	mux.HandleFunc("/v1/health", handlers.Health())
+	mux.HandleFunc("/v1/db/health", handlers.DBPing(db))
 
 	// API Documentation
-	mux.HandleFunc("/docs", handlers.ScalarHandler())
-
+	mux.HandleFunc("/v1/docs", handlers.ScalarHandler())
 	// User routes
-	mux.HandleFunc("/users/count", handlers.CountUsers(db))
-	mux.HandleFunc("/users", handlers.UserHandler(db))
+	mux.HandleFunc("/v1/users/count", handlers.CountUsers(db))
+	mux.HandleFunc("/v1/users", handlers.UserHandler(db))
 
 	// Matchmaking routes
-	mux.HandleFunc("/ws/match", handlers.WSMux(db))
+	mux.HandleFunc("/v1/ws/match", handlers.WSMux(db))
 
-	mux.HandleFunc("/leaderboard", handlers.LeaderboardHandler(db))
-	mux.HandleFunc("/leaderboard/{period}/", handlers.LeaderboardHandler(db))
-	mux.HandleFunc("/scores/", handlers.ScoreHandler(db))
-	mux.HandleFunc("/scores/{id}/", handlers.ScoreHandler(db))
+	mux.HandleFunc("/v1/leaderboard/", handlers.LeaderboardHandler(db))
+	mux.HandleFunc("/v1/leaderboard/{period}/", handlers.LeaderboardHandler(db))
+	mux.HandleFunc("/v1/scores/", handlers.ScoreHandler(db))
+	mux.HandleFunc("/v1/scores/{id}/", handlers.ScoreHandler(db))
 
-	mux.HandleFunc("/profile/{username}/", handlers.ProfileHandler(db))
+	mux.HandleFunc("/v1/profile/{username}/", handlers.ProfileHandler(db))
+	mux.HandleFunc("/v1/profile/{username}/{friends}/", handlers.ProfileHandler(db))
 	log.Println("Server listening on :8080")
 	if err := http.ListenAndServe(":8080", mux); err != nil {
 		log.Fatalf("server error: %v", err)

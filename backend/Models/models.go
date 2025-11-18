@@ -9,8 +9,8 @@ import (
 type User struct {
 	ID          int64     `json:"id"`
 	Email       *string   `json:"email,omitempty" validate:"omitempty,email"`
-	Username    *string   `json:"username,omitempty" validate:"omitempty,min=8,max=30,alphanum"`
-	DisplayName *string   `json:"display_name,omitempty" validate:"omitempty,min=8,max=30,alphanum"`
+	Username    *string   `json:"username,omitempty" validate:"omitempty,min=0,max=12,alphanum"`
+	DisplayName *string   `json:"display_name,omitempty" validate:"omitempty,min=0,max=12,alphanum"`
 	CountryCode *string   `json:"country_code,omitempty" validate:"omitempty,iso3166_1_alpha2"`
 	CreatedAt   time.Time `json:"created_at"`
 }
@@ -53,8 +53,8 @@ func (r UserRow) ToModel() User {
 // NewUser is the payload for registering a new user
 type NewUserStruct struct {
 	Email       string  `json:"email" validate:"required,email"`
-	Username    string  `json:"username" validate:"required,min=8,max=30,alphanum"`
-	DisplayName *string `json:"display_name,omitempty" validate:"omitempty,min=8,max=30,alphanum"`
+	Username    string  `json:"username" validate:"required,min=0,max=12,alphanum"`
+	DisplayName *string `json:"display_name,omitempty" validate:"omitempty,min=0,max=12,alphanum"`
 	CountryCode *string `json:"country_code,omitempty" validate:"required,iso3166_1_alpha2"`
 	Password    string  `json:"password" validate:"required,min=8,max=40"` //Should be hashed before storage
 }
@@ -62,33 +62,33 @@ type NewUserStruct struct {
 // UserData supports partial updates; nil fields are not modified
 type UserDataStruct struct {
 	Email       *string `json:"email,omitempty" validate:"omitempty,email"`
-	Username    *string `json:"username,omitempty" validate:"omgit staitempty,min=8,max=30,alphanum"`
-	DisplayName *string `json:"display_name,omitempty" validate:"omitempty,min=8,max=30,alphanum"`
+	Username    *string `json:"username,omitempty" validate:"omgit staitempty,min=0,max=12,alphanum"`
+	DisplayName *string `json:"display_name,omitempty" validate:"omitempty,min=0,max=12,alphanum"`
 	CountryCode *string `json:"country_code,omitempty" validate:"omitempty,iso3166_1_alpha2"`
 }
 
 type LeaderboardEntry struct {
 	Score       *float64 `json:"score"`
-	Displayname *string  `json:"display_name"`
-	Mode        *string  `json:"mode"` // TODO possibly change to enum
+	Displayname *string  `json:"display_name" validate:"omitempty,min=0,max=12,alphanum"`
+	Mode        *string  `json:"mode"`
+	CountryCode *string  `json:"country_code" `
 }
 
 type Stats struct {
-	GamesPlayed       int64   `json:"Games played"`
+	GamesPlayed       int64   `json:"Total Games played"`
 	TopScore          float64 `json:"Top score"`
 	AverageScore      float64 `json:"Average score"`
 	MultiplayerScore  float64 `json:"Top multiplayer score"`
 	SingleplayerScore float64 `json:"Top singleplayer score"`
 	CustomScore       float64 `json:"Top custom score"`
-	TotalWins         int64   `json:"Total wins"`
-	TotalLosses       int64   `json:"Total losses"`
+	TotalWins         int64   `json:"Total Monthly wins"`
+	TotalLosses       int64   `json:"Total Monthly losses"`
 }
 
 type Match struct {
 	DisplayName1 string `json:"display_name"`
 	DisplayName2 string `json:"opponent_display_name"`
-	Score1       string `json:"score"`
-	Score2       string `json:"opponent_score"`
+	GameMode     string `json:"game_mode"`
 	Result       string `json:"result"` // "win", "loss", "draw"
 	Date         string `json:"date"`   // ISO 8601 format
 }

@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://dugvc1k0o8hy0"]
 
-[ext_resource type="Texture2D" uid="uid://bil8a44apke1q" path="res://images/icon.svg" id="1_4wnwj"]
+[ext_resource type="FontFile" uid="uid://id5euv5tb73b" path="res://themes/fonts/NotoColorEmoji-Regular.ttf" id="1_7jaqj"]
 
 [node name="LeaderBoardEntry" type="HBoxContainer"]
 anchors_preset = 5
@@ -10,7 +10,7 @@ offset_left = -161.0
 offset_right = 203.0
 offset_bottom = 40.0
 grow_horizontal = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 30
 
 [node name="Rank" type="Label" parent="."]
 custom_minimum_size = Vector2(20, 0)
@@ -26,15 +26,11 @@ text_overrun_behavior = 1
 [node name="Country" type="HBoxContainer" parent="."]
 layout_mode = 2
 
-[node name="CountryIcon" type="TextureRect" parent="Country"]
-layout_mode = 2
-texture = ExtResource("1_4wnwj")
-expand_mode = 2
-
 [node name="CountryLabel" type="Label" parent="Country"]
 custom_minimum_size = Vector2(80, 0)
 layout_mode = 2
-text = "Nepal"
+theme_override_fonts/font = ExtResource("1_7jaqj")
+text = "NO"
 
 [node name="Score" type="Label" parent="."]
 custom_minimum_size = Vector2(50, 0)

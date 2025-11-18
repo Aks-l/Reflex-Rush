@@ -1,36 +1,123 @@
 package handlers
 
 import (
+	globals "backend-API/Globals"
 	models "backend-API/Models"
+	util "backend-API/Utils"
+
 	"database/sql"
-	"encoding/json"
 	"fmt"
-	"log"
 	"net/http"
 )
 
 // ProfileHandler: returns an HTTP handler function that serves the profile endpoint.
+// Either returns user stats and recent matches, or the user's friends list.
+//
+//	@Summary Get user profile or friends list
+//	@Description Retrieves user profile with stats and match history, or friends list based on path
+//	@Tags profile
+//	@Produce json
+//	@Param username path string true "Username"
+//	@Success 200 {object} models.Profile "User profile with stats and matches"
+//	@Success 200 {object} map[string]interface{} "Friends list with username and friends array"
+//	@Failure 400 {object} map[string]interface{} "Missing username"
+//	@Failure 404 {object} map[string]interface{} "User not found"
+//	@Failure 405 {object} map[string]interface{} "Method not allowed"
+//	@Failure 500 {object} map[string]interface{} "Internal server error"
+//	@Router /profile/{username} [get]
 func ProfileHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-
 		switch r.Method {
 		case http.MethodGet:
-			getProfile(w, r, db)
+			if r.PathValue("friends") != "" {
+				getFriends(w, r, db)
+			} else {
+				getProfile(w, r, db)
+			}
 
 		default:
-			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
-			log.Printf("Profile: method not allowed: %s", r.Method)
+			util.LogInfo(fmt.Sprintf("Profile: method not allowed: %s", r.Method))
+			util.WriteJSONError(w, "method not allowed", http.StatusMethodNotAllowed)
 		}
 
 	}
 }
 
+// Gets the friends list for a user from the database and writes them as JSON to the response.
+//
+// Possible errors:
+//   - Failed to fetch friends
+//   - Failed to process friends data
+//   - Failed to iterate over friends
+func getFriends(w http.ResponseWriter, r *http.Request, db *sql.DB) {
+	username := r.PathValue("username")
+	if username == "" {
+		util.LogInfo("Profile: missing username in path")
+		util.WriteJSONError(w, "username is required", http.StatusBadRequest)
+		return
+	}
+
+	query := `
+		SELECT u.username, COALESCE(u.display_name, u.username) as display_name
+		FROM friends f
+		JOIN users u ON f.friendname = u.username
+		WHERE f.username = $1
+		ORDER BY u.display_name 
+	`
+
+	rows, err := db.Query(query, username)
+	if err != nil {
+		util.LogError(err, fmt.Sprintf("Profile: error fetching friends for user %s", username))
+		util.WriteJSONError(w, "failed to fetch friends", http.StatusInternalServerError)
+		return
+	}
+	defer rows.Close()
+
+	var friends []map[string]string
+	for rows.Next() {
+		var friendUsername, displayName string
+		err := rows.Scan(&friendUsername, &displayName)
+		if err != nil {
+			util.LogError(err, fmt.Sprintf("Profile: error scanning friend for user %s", username))
+			util.WriteJSONError(w, "failed to process friends data", http.StatusInternalServerError)
+			return
+		}
+		friends = append(friends, map[string]string{
+			"username":     friendUsername,
+			"display_name": displayName,
+		})
+	}
+
+	if err = rows.Err(); err != nil {
+		util.LogError(err, fmt.Sprintf("Profile: error iterating friends for user %s", username))
+		util.WriteJSONError(w, "failed to retrieve friends", http.StatusInternalServerError)
+		return
+	}
+
+	// Return empty array if no friends found
+	if friends == nil {
+		friends = []map[string]string{}
+	}
+
+	util.WriteJSONResponse(w, map[string]interface{}{
+		"username": username,
+		"friends":  friends,
+	}, http.StatusOK)
+}
+
 // Gets the stats for a user from the database and writes them as JSON to the response.
 // Then also returns the last 10 matches played by the user in the json response.
+//
+// Possible errors:
+//   - Missing username
+//   - User not found
+//   - Failed to fetch user stats
+//   - Failed to fetch user matches
 func getProfile(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 	username := r.PathValue("username")
 	if username == "" {
-		http.Error(w, "username is required", http.StatusBadRequest)
+		util.LogInfo("Profile: missing username in path")
+		util.WriteJSONError(w, "username is required", http.StatusBadRequest)
 		return
 	}
 
@@ -38,26 +125,32 @@ func getProfile(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 	var exists bool
 	err := db.QueryRow("SELECT EXISTS(SELECT 1 FROM users WHERE username = $1)", username).Scan(&exists)
 	if err != nil {
-		log.Printf("Error checking if user exists %s: %v", username, err)
-		http.Error(w, "internal server error", http.StatusInternalServerError)
+		util.LogError(err, fmt.Sprintf("Error checking if user exists %s: %v", username))
+		util.WriteJSONError(w, "internal server error", http.StatusNotFound)
 		return
 	}
+
 	if !exists {
-		http.Error(w, "user not found", http.StatusNotFound)
+		util.WriteJSONError(w, "failed to find user", http.StatusNotFound)
 		return
 	}
 
 	stats, err := getUserStats(db, username)
 	if err != nil {
-		log.Printf("Error fetching stats for user %s: %v", username, err)
-		http.Error(w, "internal server error", http.StatusInternalServerError)
+		if err == sql.ErrNoRows {
+			util.LogError(err, fmt.Sprintf("Profile: user not found: %s", username))
+			util.WriteJSONError(w, "user not found", http.StatusNotFound)
+			return
+		}
+		util.LogError(err, fmt.Sprintf("Profile: error fetching stats for user %s", username))
+		util.WriteJSONError(w, "failed to fetch user stats", http.StatusInternalServerError)
 		return
 	}
 
 	matches, err := getMatches(db, username)
 	if err != nil {
-		log.Printf("Error fetching matches for user %s: %v", username, err)
-		http.Error(w, "internal server error", http.StatusInternalServerError)
+		util.LogError(err, fmt.Sprintf("Profile: error fetching matches for user %s", username))
+		util.WriteJSONError(w, "failed to fetch user matches", http.StatusInternalServerError)
 		return
 	}
 
@@ -66,15 +159,13 @@ func getProfile(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 		Matches: matches,
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	if err := json.NewEncoder(w).Encode(profile); err != nil {
-		log.Printf("Error encoding profile response: %v", err)
-		http.Error(w, "internal server error", http.StatusInternalServerError)
-		return
-	}
+	util.WriteJSONResponse(w, profile, http.StatusOK)
 }
 
 // Gets the last 10 matches the user played from the database, and returns them as a slice of Match structs.
+//
+// Possible errors:
+//   - Failed to fetch matches
 func getMatches(db *sql.DB, username string) ([]models.Match, error) {
 	query := `
 		SELECT 
@@ -82,8 +173,7 @@ func getMatches(db *sql.DB, username string) ([]models.Match, error) {
 			u2.username as username2,
 			COALESCE(u1.display_name, u1.username) as display_name1,
 			COALESCE(u2.display_name, u2.username) as display_name2,
-			COALESCE(s1.value, 0) as score1,
-			COALESCE(s2.value, 0) as score2,
+			m.game_mode,
 			m.winner_id,
 			u_current.id as current_user_id,
 			m.date_added
@@ -91,14 +181,6 @@ func getMatches(db *sql.DB, username string) ([]models.Match, error) {
 		JOIN users u1 ON m.player1_id = u1.id
 		JOIN users u2 ON m.player2_id = u2.id
 		JOIN users u_current ON u_current.username = $1
-		LEFT JOIN scores s1 ON s1.username = u1.username 
-			AND s1.mode = 'multiplayer' 
-			AND s1.recorded_at >= m.date_added 
-			AND s1.recorded_at < m.date_added + INTERVAL '1 hour'
-		LEFT JOIN scores s2 ON s2.username = u2.username 
-			AND s2.mode = 'multiplayer' 
-			AND s2.recorded_at >= m.date_added 
-			AND s2.recorded_at < m.date_added + INTERVAL '1 hour'
 		WHERE u1.username = $1 OR u2.username = $1
 		ORDER BY m.date_added DESC
 		LIMIT 10
@@ -106,7 +188,7 @@ func getMatches(db *sql.DB, username string) ([]models.Match, error) {
 
 	rows, err := db.Query(query, username)
 	if err != nil {
-		return nil, err
+		return []models.Match{}, err
 	}
 	defer rows.Close()
 
@@ -117,16 +199,15 @@ func getMatches(db *sql.DB, username string) ([]models.Match, error) {
 			username2     string
 			displayName1  string
 			displayName2  string
-			score1        float64
-			score2        float64
+			gameMode      string
 			winnerID      sql.NullInt64
 			currentUserID int64
 			dateAdded     string
 		)
 
-		err := rows.Scan(&username1, &username2, &displayName1, &displayName2, &score1, &score2, &winnerID, &currentUserID, &dateAdded)
+		err := rows.Scan(&username1, &username2, &displayName1, &displayName2, &gameMode, &winnerID, &currentUserID, &dateAdded)
 		if err != nil {
-			return nil, err
+			return []models.Match{}, err
 		}
 
 		// Determine if current user is player1 or player2
@@ -136,22 +217,21 @@ func getMatches(db *sql.DB, username string) ([]models.Match, error) {
 		if isPlayer1 {
 			match.DisplayName1 = displayName1
 			match.DisplayName2 = displayName2
-			match.Score1 = formatScore(score1)
-			match.Score2 = formatScore(score2)
 		} else {
 			match.DisplayName1 = displayName2
 			match.DisplayName2 = displayName1
-			match.Score1 = formatScore(score2)
-			match.Score2 = formatScore(score1)
 		}
 
+		match.GameMode = gameMode
+
 		// Determine result
+		var result = globals.NewMatchResult()
 		if !winnerID.Valid {
-			match.Result = "draw"
+			match.Result = result.UNDECIDED
 		} else if (isPlayer1 && winnerID.Int64 == currentUserID) || (!isPlayer1 && winnerID.Int64 == currentUserID) {
-			match.Result = "win"
+			match.Result = result.WIN
 		} else {
-			match.Result = "loss"
+			match.Result = result.LOSS
 		}
 
 		match.Date = dateAdded
@@ -160,18 +240,21 @@ func getMatches(db *sql.DB, username string) ([]models.Match, error) {
 	}
 
 	if err = rows.Err(); err != nil {
-		return nil, err
+		return []models.Match{}, err
 	}
 
+	if matches == nil {
+		matches = []models.Match{}
+	}
 	return matches, nil
 }
 
-// Formats a float64 score to a string with two decimal places.
-func formatScore(score float64) string {
-	return fmt.Sprintf("%.2f", score)
-}
-
 // Gets the stats for a user from the database.
+//
+// Possible errors:
+//   - Failed to fetch user stats
+//
+// Returns a Stats struct pointer and and possibly error
 func getUserStats(db *sql.DB, username string) (*models.Stats, error) {
 	stats := &models.Stats{}
 
@@ -182,7 +265,7 @@ func getUserStats(db *sql.DB, username string) (*models.Stats, error) {
 		WHERE username = $1
 	`, username).Scan(&stats.GamesPlayed)
 	if err != nil {
-		return nil, err
+		return &models.Stats{}, err
 	}
 
 	// Query for total score, average score, and mode-specific scores
@@ -203,7 +286,7 @@ func getUserStats(db *sql.DB, username string) (*models.Stats, error) {
 		&stats.CustomScore,
 	)
 	if err != nil {
-		return nil, err
+		return &models.Stats{}, err
 	}
 
 	// Query for total wins
@@ -214,7 +297,7 @@ func getUserStats(db *sql.DB, username string) (*models.Stats, error) {
 		WHERE u.username = $1
 	`, username).Scan(&stats.TotalWins)
 	if err != nil {
-		return nil, err
+		return &models.Stats{}, err
 	}
 
 	// Query for total losses (matches where user participated but didn't win)
@@ -227,7 +310,7 @@ func getUserStats(db *sql.DB, username string) (*models.Stats, error) {
 		AND m.winner_id != u.id
 	`, username).Scan(&stats.TotalLosses)
 	if err != nil {
-		return nil, err
+		return &models.Stats{}, err
 	}
 
 	return stats, nil
