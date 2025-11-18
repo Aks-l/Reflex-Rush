@@ -22,9 +22,9 @@ func _on_http_request_request_completed(result: int, response_code: int, _header
 	if result != HTTPRequest.RESULT_SUCCESS:
 		match result:
 			HTTPRequest.RESULT_TIMEOUT:
-				emit_signal("request_done",{"status": " Internal server error"},true)
+				emit_signal("request_done",{"error": " Internal server error"},true)
 			_:
-				emit_signal("request_done",{"status": " Unresolved error"},true)
+				emit_signal("request_done",{"error": " Unresolved error"},true)
 				push_error()
 		push_error("Request failed with result: %s" % result)
 
@@ -38,7 +38,7 @@ func _on_http_request_request_completed(result: int, response_code: int, _header
 			200: 
 				if json == null:
 					push_error("Failed to parse JSON: %s" % body_text)
-					emit_signal("request_done",{"status": " Internal server error"},true)			
+					emit_signal("request_done",{"error": " Internal server error"},true)			
 				else:
 					emit_signal("request_done", json,false)
 			# Everything else handles as "error" 

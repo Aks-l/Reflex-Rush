@@ -58,7 +58,7 @@ func LeaderboardHandler(db *sql.DB) http.HandlerFunc {
 		}
 
 		if len(results) == 0 {
-			util.WriteJSONResponse(w, map[string]interface{}{"status": "no data found"}, http.StatusOK)
+			util.WriteJSONResponse(w, map[string]interface{}{"error": "no data found"}, http.StatusOK)
 			return
 		}
 

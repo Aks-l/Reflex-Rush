@@ -93,6 +93,7 @@ func populate_leaderboard(players_data: Array[PlayerEntry],board: VBoxContainer)
 		if (board != null):
 			board.add_child(entry)
 		i += 1
+		
 
 ##Load player data from file, return empty array if file missing or error
 func load_from_file() -> Array[PlayerEntry]:
@@ -121,7 +122,7 @@ func _on_return_pressed() -> void:
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
 	
 ##Handles a http request being completed, mainly which boards should receive the acquired data
-func _on_restapi_request_done(data: Variant, error: bool) -> void:	
+func _on_restapi_request_done(data: Variant, _error: bool) -> void:	
 	if typeof(data) != TYPE_ARRAY:
 		if typeof(data) == TYPE_DICTIONARY:
 			set_label("Error: "+data["error"])
