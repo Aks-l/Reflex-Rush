@@ -11,7 +11,6 @@ extends Control
 
 var stats_row = load("res://menuScenes/stats/statsentry/Statsentry.tscn")
 var match_row = load("res://menuScenes/stats/matchentry/matchentry.tscn")
-var http = "http://localhost:8080"
 var friends_display_name = []
 var friends_user_name = []
 enum REQUEST_TYPE {FRIENDS,STATS} 

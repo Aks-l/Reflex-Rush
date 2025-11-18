@@ -23,7 +23,11 @@ func _on_http_request_request_completed(result: int, response_code: int, _header
 		match result:
 			HTTPRequest.RESULT_TIMEOUT:
 				emit_signal("request_done",{"status": " Internal server error"},true)
+			_:
+				emit_signal("request_done",{"status": " Unresolved error"},true)
+				push_error()
 		push_error("Request failed with result: %s" % result)
+
 	else:
 		var body_text = body.get_string_from_utf8()
 		var json = JSON.parse_string(body_text)
