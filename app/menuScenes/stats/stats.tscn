@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3 uid="uid://b4js8ndn83cot"]
+[gd_scene load_steps=11 format=3 uid="uid://bcmawebopox6v"]
 
 [ext_resource type="Script" uid="uid://b0moxvepj0eq1" path="res://menuScenes/stats/stats.gd" id="1_nanik"]
 [ext_resource type="PackedScene" uid="uid://bq8vx3h4m5n2p" path="res://menuScenes/components/menu_background/menu_background.tscn" id="2_58p6w"]

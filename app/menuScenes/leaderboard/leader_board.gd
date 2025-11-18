@@ -124,7 +124,7 @@ func _on_return_pressed() -> void:
 func _on_restapi_request_done(data: Variant, error: bool) -> void:	
 	if typeof(data) != TYPE_ARRAY:
 		if typeof(data) == TYPE_DICTIONARY:
-			set_label("Error: "+data["status"])
+			set_label("Error: "+data["error"])
 			push_error("API Error for board_index ", board_index, ": ", data)
 		else :
 			push_error("Unexpected data format: %s" % typeof(data))

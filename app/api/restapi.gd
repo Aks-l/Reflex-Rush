@@ -29,17 +29,22 @@ func _on_http_request_request_completed(result: int, response_code: int, _header
 		push_error("Request failed with result: %s" % result)
 
 	else:
+
 		var body_text = body.get_string_from_utf8()
+
 		var json = JSON.parse_string(body_text)
 		match response_code:
 			# response code OK
 			200: 
-
 				if json == null:
 					push_error("Failed to parse JSON: %s" % body_text)
 					emit_signal("request_done",{"status": " Internal server error"},true)			
 				else:
 					emit_signal("request_done", json,false)
-			# Everything else handles has "error" 
+			# Everything else handles as "error" 
 			_: 
-				emit_signal("request_done", json,true)
+				if json == null:
+					push_error("Failed to parse JSON: %s" % body_text)
+					emit_signal("request_done",{"error": " Internal server error"},true)	
+				else:
+					emit_signal("request_done", json,true)

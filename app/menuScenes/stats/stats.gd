@@ -81,6 +81,7 @@ func create_matches(data):
 			
 ##Handled finished api request, sending its data to appropriate functions. 
 func _on_restapi_request_done(data: Variant, error: bool) -> void:
+
 	if typeof(data) == TYPE_DICTIONARY && error == false:
 		if data.has("friends"):
 			for friends in data["friends"]:
@@ -102,12 +103,15 @@ func _on_restapi_request_done(data: Variant, error: bool) -> void:
 				else:
 					match_label.visible = false
 					create_matches(data["matches"])
+			
 	else:
+		
 		if current_request == REQUEST_TYPE.FRIENDS:
 			emit_signal("query_done")
 		elif current_request == REQUEST_TYPE.STATS:
-			set_labels(stats_label,"Error: "+data["error"])
-			set_labels(match_label,"Error: "+data["error"])
+			if data != null:
+				set_labels(stats_label,"Error: "+data["error"])
+				set_labels(match_label,"Error: "+data["error"])
 			
 	
 func populate_options():
