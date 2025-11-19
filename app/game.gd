@@ -226,7 +226,7 @@ func _on_mole_pressed(points:float) -> void:
 	print("mole pressed")
 	if MatchContext.ws:
 		print("sending msg")
-		WSHandlers.send_score(MatchContext.ws, MatchContext.player_id, _score_mgr.score)
+		WSHandlers.send_score(MatchContext.ws, _score_mgr.score)
 
 ##Called when a mole is missed (times out)
 func _on_mole_missed(mole_type: MoleType) -> void:
@@ -389,8 +389,8 @@ func _vs_on_press(points: float, pos: Vector2) -> void:
 	_update_score_hud()
 	topbar.set_streak(_score_mgr.streak)
 	if MatchContext.ws:
-		WSHandlers.send_click(MatchContext.ws, MatchContext.player_id, _game_total_time - timer.time_left, pos)
-		WSHandlers.send_score(MatchContext.ws, MatchContext.player_id, _score_mgr.score)
+		WSHandlers.send_click(MatchContext.ws, _game_total_time - timer.time_left, pos)
+		WSHandlers.send_score(MatchContext.ws, _score_mgr.score)
 
 func _vs_on_miss(mt: MoleType) -> void:
 	_score_mgr.on_miss(mt)

@@ -4,15 +4,28 @@ extends Node
 
 signal request_done(data)
 
-
+# Build headers with authentication if available
+func _build_headers(additional_headers: Array = []) -> Array:
+	var headers = []
+	
+	# Add authentication header if user is logged in
+	if Globals.is_authenticated():
+		headers.append("Authorization: Bearer " + Globals.session_token)
+	
+	# Add any additional headers
+	for header in additional_headers:
+		headers.append(header)
+	
+	return headers
 
 func get_request(url: String) -> void:
-	var err = http.request(url)
+	var headers = _build_headers()
+	var err = http.request(url, headers)
 	if err != OK:
 		push_error("Failed to send request: %s" % err)
 		
-func payload_request (url: String,data: Dictionary, method: HTTPClient.Method) -> void:
-	var headers = ["Content-Type: application/json"]
+func payload_request(url: String, data: Dictionary, method: HTTPClient.Method) -> void:
+	var headers = _build_headers(["Content-Type: application/json"])
 	var body = JSON.stringify(data)
 	var err = http.request(url, headers, method, body)
 	if err != OK:
