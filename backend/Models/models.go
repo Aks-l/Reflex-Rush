@@ -9,8 +9,8 @@ import (
 type User struct {
 	ID          int64     `json:"id"`
 	Email       *string   `json:"email,omitempty" validate:"omitempty,email"`
-	Username    *string   `json:"username,omitempty" validate:"omitempty,min=8,max=30,alphanum"`
-	DisplayName *string   `json:"display_name,omitempty" validate:"omitempty,min=8,max=30,alphanum"`
+	Username    *string   `json:"username,omitempty" validate:"omitempty,min=8,max=12,alphanum"`
+	DisplayName *string   `json:"display_name,omitempty" validate:"omitempty,min=4,max=12,alphanum"`
 	CountryCode *string   `json:"country_code,omitempty" validate:"omitempty,iso3166_1_alpha2"`
 	CreatedAt   time.Time `json:"created_at"`
 }

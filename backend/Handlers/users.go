@@ -38,6 +38,11 @@ func RegisterUser(ctx context.Context, db *sql.DB, u models.NewUserStruct) (mode
 	if u.Username == "" || u.Email == "" || u.Password == "" {
 		return models.User{}, fmt.Errorf("%w: missing required fields: username, email, and password", ErrValidation)
 	}
+
+	if len(u.Password) < 8 {
+		return models.User{}, fmt.Errorf("%w: password must be at least 8 characters", ErrValidation)
+	}
+
 	// Validate fields based on struct tags
 	validate := validator.New()
 	if err := validate.Struct(u); err != nil {
