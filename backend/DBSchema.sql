@@ -197,7 +197,7 @@ INSERT INTO scores (username, mode, value) VALUES
 -- MATCHMAKING
 CREATE TABLE IF NOT EXISTS matchmaking_queue (
     id          BIGSERIAL PRIMARY KEY,
-    user_id     BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    username    TEXT NOT NULL REFERENCES users(username) ON DELETE CASCADE,
     queued_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
     game_mode   game_mode NOT NULL
 );
@@ -205,29 +205,29 @@ CREATE TABLE IF NOT EXISTS matchmaking_queue (
 CREATE INDEX IF NOT EXISTS queued_at_index ON matchmaking_queue(queued_at);
 
 CREATE TABLE IF NOT EXISTS matches (
-    id          BIGSERIAL PRIMARY KEY,
-    player1_id  BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    player2_id  BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    seed        BIGINT NOT NULL,
-    game_mode   game_mode NOT NULL,
-    date_added  TIMESTAMPTZ NOT NULL DEFAULT now(),
-    winner_id   BIGINT REFERENCES users(id) ON DELETE SET NULL
+    id                BIGSERIAL PRIMARY KEY,
+    player1_username  TEXT NOT NULL REFERENCES users(username) ON DELETE CASCADE,
+    player2_username  TEXT NOT NULL REFERENCES users(username) ON DELETE CASCADE,
+    seed              BIGINT NOT NULL,
+    game_mode         game_mode NOT NULL,
+    date_added        TIMESTAMPTZ NOT NULL DEFAULT now(),
+    winner_username   TEXT REFERENCES users(username) ON DELETE SET NULL
 );
 
--- Insert matches between alice (id=1) and charlie (id=3)
-INSERT INTO matches (player1_id, player2_id, seed, game_mode, date_added, winner_id) VALUES
-(1, 3, 123456, 'versus', now() - INTERVAL '10 days', 1),  -- Alice wins
-(3, 1, 234567, 'versus', now() - INTERVAL '9 days', 3),   -- Charlie wins
-(1, 3, 345678, 'casual', now() - INTERVAL '8 days', 1),   -- Alice wins
-(1, 3, 456789, 'versus', now() - INTERVAL '7 days', 3),   -- Charlie wins
-(3, 1, 567890, 'casual', now() - INTERVAL '6 days', 1),   -- Alice wins
-(1, 3, 678901, 'versus', now() - INTERVAL '5 days', NULL),-- Draw
-(3, 1, 789012, 'casual', now() - INTERVAL '4 days', 3),   -- Charlie wins
-(1, 3, 890123, 'versus', now() - INTERVAL '3 days', 1),   -- Alice wins
-(3, 1, 901234, 'casual', now() - INTERVAL '2 days', 1),   -- Alice wins
-(1, 3, 112345, 'versus', now() - INTERVAL '1 day', 3),    -- Charlie wins
-(3, 1, 223456, 'casual', now() - INTERVAL '12 hours', 1), -- Alice wins
-(1, 3, 334567, 'versus', now() - INTERVAL '6 hours', 3);  -- Charlie wins
+-- Insert matches between alice and charlie
+INSERT INTO matches (player1_username, player2_username, seed, game_mode, date_added, winner_username) VALUES
+('alice', 'charlie', 123456, 'versus', now() - INTERVAL '10 days', 'alice'),  -- Alice wins
+('charlie', 'alice', 234567, 'versus', now() - INTERVAL '9 days', 'charlie'),   -- Charlie wins
+('alice', 'charlie', 345678, 'casual', now() - INTERVAL '8 days', 'alice'),   -- Alice wins
+('alice', 'charlie', 456789, 'versus', now() - INTERVAL '7 days', 'charlie'),   -- Charlie wins
+('charlie', 'alice', 567890, 'casual', now() - INTERVAL '6 days', 'alice'),   -- Alice wins
+('alice', 'charlie', 678901, 'versus', now() - INTERVAL '5 days', NULL),-- Draw
+('charlie', 'alice', 789012, 'casual', now() - INTERVAL '4 days', 'charlie'),   -- Charlie wins
+('alice', 'charlie', 890123, 'versus', now() - INTERVAL '3 days', 'alice'),   -- Alice wins
+('charlie', 'alice', 901234, 'casual', now() - INTERVAL '2 days', 'alice'),   -- Alice wins
+('alice', 'charlie', 112345, 'versus', now() - INTERVAL '1 day', 'charlie'),    -- Charlie wins
+('charlie', 'alice', 223456, 'casual', now() - INTERVAL '12 hours', 'alice'), -- Alice wins
+('alice', 'charlie', 334567, 'versus', now() - INTERVAL '6 hours', 'charlie');  -- Charlie wins
 
 -- Insert multiplayer scores above
 INSERT INTO scores (username, mode, value, recorded_at) VALUES

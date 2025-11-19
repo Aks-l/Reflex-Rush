@@ -9,6 +9,7 @@ import (
 	"sync"
 	"time"
 
+	"authmodule/pkg/authmodule"
 	"nhooyr.io/websocket"
 
 	mm "backend-API/matchmaking"
@@ -19,7 +20,6 @@ import (
 type wsIn struct {
 	// General fields
 	Type      string  `json:"type"`
-	PlayerID  int64   `json:"player_id,omitempty"`
 	Mode      string  `json:"game_mode,omitempty"`
 
 	// General multiplayer fields
@@ -27,8 +27,8 @@ type wsIn struct {
 
 	// Versus mode fields
 	Timestamp float64 `json:"timestamp,omitempty"`
-	CoordX    float64     `json:"coordx,omitempty"`
-	CoordY    float64     `json:"coordy,omitempty"`
+	CoordX    float64 `json:"coordx,omitempty"`
+	CoordY    float64 `json:"coordy,omitempty"`
 	EmoteID   int64   `json:"emote_id,omitempty"`
 }
 
@@ -39,19 +39,19 @@ type wsOut struct {
 	Mode       string  `json:"game_mode,omitempty"`
 
 	// match_found
-	GameID     int64   `json:"game_id,omitempty"`
-	Player1ID  int64   `json:"player1_id,omitempty"`
-	Player2ID  int64   `json:"player2_id,omitempty"`
-	Seed       int64   `json:"seed,omitempty"`
+	GameID         int64  `json:"game_id,omitempty"`
+	Player1Username string `json:"player1_username,omitempty"`
+	Player2Username string `json:"player2_username,omitempty"`
+	Seed           int64  `json:"seed,omitempty"`
 
 	// score_update fanout
-	FromID     int64   `json:"from_id,omitempty"`
-	Score      float32 `json:"score,omitempty"`
+	FromUsername string  `json:"from_username,omitempty"`
+	Score        float32 `json:"score,omitempty"`
 
 	// Versus mode fields
 	Timestamp float64 `json:"timestamp,omitempty"`
-	CoordX    float64     `json:"coordx,omitempty"`
-	CoordY    float64     `json:"coordy,omitempty"`
+	CoordX    float64 `json:"coordx,omitempty"`
+	CoordY    float64 `json:"coordy,omitempty"`
 	// emotes
 	EmoteID   int64   `json:"emote_id,omitempty"`
 }
@@ -72,45 +72,45 @@ func (c *client) sendJSON(v any) error {
 	return c.ws.Write(ctx, websocket.MessageText, data)
 }
 
-// players waiting to be matched (player_id -> conn)
+// players waiting to be matched (username -> conn)
 var waiting = struct {
 	sync.Mutex
-	m map[int64]*client
-}{m: make(map[int64]*client)}
+	m map[string]*client
+}{m: make(map[string]*client)}
 
-// active in-game connections (player_id -> conn)
+// active in-game connections (username -> conn)
 var ingame = struct {
 	sync.Mutex
-	m map[int64]*client
-}{m: make(map[int64]*client)}
+	m map[string]*client
+}{m: make(map[string]*client)}
 
-// opponent lookup once in game (player_id -> opponent_id)
+// opponent lookup once in game (username -> opponent_username)
 var opponent = struct {
 	sync.Mutex
-	m map[int64]int64
-}{m: make(map[int64]int64)}
+	m map[string]string
+}{m: make(map[string]string)}
 
-func registerWaiting(id int64,  c *client) {
+func registerWaiting(username string, c *client) {
 	waiting.Lock()
 	// replace any old socket for same player
-	if prev := waiting.m[id]; prev != nil && prev != c {
+	if prev := waiting.m[username]; prev != nil && prev != c {
 		_ = prev.ws.Close(websocket.StatusNormalClosure, "replaced")
 	}
-	waiting.m[id] = c
+	waiting.m[username] = c
 	waiting.Unlock()
-	log.Printf("wait: +%d", id)
+	log.Printf("wait: +%s", username)
 }
 
-func unregisterWaiting(id int64, c *client) {
+func unregisterWaiting(username string, c *client) {
 	waiting.Lock()
-	if waiting.m[id] == c {
-		delete(waiting.m, id)
+	if waiting.m[username] == c {
+		delete(waiting.m, username)
 	}
 	waiting.Unlock()
-	log.Printf("wait: -%d", id)
+	log.Printf("wait: -%s", username)
 }
 
-func registerInGame(p1, p2 int64, c1, c2 *client) {
+func registerInGame(p1, p2 string, c1, c2 *client) {
 	ingame.Lock()
 	if c1 != nil { ingame.m[p1] = c1 }
 	if c2 != nil { ingame.m[p2] = c2 }
@@ -121,15 +121,16 @@ func registerInGame(p1, p2 int64, c1, c2 *client) {
 	opponent.m[p2] = p1
 	opponent.Unlock()
 }
-func unregisterInGame(id int64, c *client) {
+
+func unregisterInGame(username string, c *client) {
 	ingame.Lock()
-	if ingame.m[id] == c {
-		delete(ingame.m, id)
+	if ingame.m[username] == c {
+		delete(ingame.m, username)
 	}
 	ingame.Unlock()
 
 	opponent.Lock()
-	delete(opponent.m, id)
+	delete(opponent.m, username)
 	opponent.Unlock()
 }
 
@@ -141,6 +142,14 @@ func unregisterInGame(id int64, c *client) {
 //  - "update_score": relays to the opponent if in a match (and can update DB if you want)
 func WSMux(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		// Authenticate user from context (set by AuthMiddleware)
+		thisUsername, _, ok := authmodule.GetUserFromContext(r)
+		if !ok {
+			log.Printf("WebSocket: authentication required")
+			http.Error(w, "authentication required", http.StatusUnauthorized)
+			return
+		}
+
 		ws, err := websocket.Accept(w, r, &websocket.AcceptOptions{
 			OriginPatterns: []string{"*"}, // tighten in prod
 		})
@@ -152,19 +161,18 @@ func WSMux(db *sql.DB) http.HandlerFunc {
 		ctx := r.Context()
 		c := &client{ws: ws}
 
-		// Track this connection's player (once known) for cleanup
-		var thisPlayer int64
+		// Track this connection's player for cleanup
 		var isWaiting bool
 		var isInGame bool
 
 		defer func() {
 			if isWaiting {
-				unregisterWaiting(thisPlayer, c)
+				unregisterWaiting(thisUsername, c)
 				// also remove from DB queue
-				_ = mm.Dequeue(context.Background(), db, thisPlayer)
+				_ = mm.Dequeue(context.Background(), db, thisUsername)
 			}
 			if isInGame {
-				unregisterInGame(thisPlayer, c)
+				unregisterInGame(thisUsername, c)
 			}
 		}()
 
@@ -183,23 +191,16 @@ func WSMux(db *sql.DB) http.HandlerFunc {
 			switch in.Type {
 
 			case "queue_me":
-				// require id once
-				if in.PlayerID == 0 {
-					_ = c.sendJSON(wsOut{Type: "error", Info: "missing_player_id"})
-					continue
-				}
-				thisPlayer = in.PlayerID
-
 				// require existing game mode
 				if in.Mode != "versus" && in.Mode != "casual" {
 					_ = c.sendJSON(wsOut{Type: "error", Info: "invalid_mode"})
 					continue
 				}
 
-				// register as waiting and enqueue in DB
-				registerWaiting(in.PlayerID, c)
+				// register as waiting and enqueue in DB using authenticated username
+				registerWaiting(thisUsername, c)
 				isWaiting = true
-				if err := mm.Enqueue(ctx, db, in.PlayerID, in.Mode); err != nil {
+				if err := mm.Enqueue(ctx, db, thisUsername, in.Mode); err != nil {
 					_ = c.sendJSON(wsOut{Type: "error", Info: "enqueue_failed"})
 					return
 				}
@@ -212,7 +213,7 @@ func WSMux(db *sql.DB) http.HandlerFunc {
 					case game == nil:
 					    log.Print("GetMatch: no match available (nil, nil)")
 					default:
-					    log.Printf("GetMatch: matched %d vs %d (mode=%s)", game.Player1ID, game.Player2ID, game.Mode)
+					    log.Printf("GetMatch: matched %s vs %s (mode=%s)", game.Player1Username, game.Player2Username, game.Mode)
 					}
 				if err != nil {
 					_ = c.sendJSON(wsOut{Type: "error", Info: "match_failed"})
@@ -227,84 +228,68 @@ func WSMux(db *sql.DB) http.HandlerFunc {
 				}
 
 			case "update_score":
-				// must already be in-game to relay
-				if thisPlayer == 0 {
-					_ = c.sendJSON(wsOut{Type: "error", Info: "not_identified"})
-					continue
-				}
 				// lookup opponent
 				opponent.Lock()
-				oppID, ok := opponent.m[thisPlayer]
+				oppUsername, ok := opponent.m[thisUsername]
 				opponent.Unlock()
-				if !ok || oppID == 0 {
+				if !ok || oppUsername == "" {
 					_ = c.sendJSON(wsOut{Type: "error", Info: "not_in_match"})
 					continue
 				}
 				// send to opponent if connected
 				ingame.Lock()
-				oppConn := ingame.m[oppID]
+				oppConn := ingame.m[oppUsername]
 				ingame.Unlock()
 				if oppConn != nil {
 					_ = oppConn.sendJSON(wsOut{
-						Type:   "score_update",
-						FromID: thisPlayer,
-						Score:  in.NewScore,
+						Type:         "score_update",
+						FromUsername: thisUsername,
+						Score:        in.NewScore,
 					})
 				}
 			case "send_click":
-
-
-				if thisPlayer == 0 {
-					_ = c.sendJSON(wsOut{Type: "error", Info: "not_identified"})
-					continue
-				}
 				// lookup opponent
 				opponent.Lock()
-				oppID, ok := opponent.m[thisPlayer]
+				oppUsername, ok := opponent.m[thisUsername]
 				opponent.Unlock()
-				if !ok || oppID == 0 {
+				if !ok || oppUsername == "" {
 					_ = c.sendJSON(wsOut{Type: "error", Info: "not_in_match"})
 					continue
 				}
 
 				// send to opponent if connected
 				ingame.Lock()
-				oppConn := ingame.m[oppID]
+				oppConn := ingame.m[oppUsername]
 				ingame.Unlock()
 				if oppConn != nil {
 					_ = oppConn.sendJSON(wsOut{
-						Type:       "receive_click",
-						Timestamp:  in.Timestamp,
-						CoordX:    in.CoordX,
-						CoordY:    in.CoordY,
+						Type:         "receive_click",
+						FromUsername: thisUsername,
+						Timestamp:    in.Timestamp,
+						CoordX:       in.CoordX,
+						CoordY:       in.CoordY,
 					})
 				}
-				// _ = mm.UpdateScore(ctx, db, thisPlayer, in.NewScore)
 			
 
 			case "emote":
-				if thisPlayer == 0 {
-					_ = c.sendJSON(wsOut{Type: "error", Info: "not_identified"})
-					continue
-				}
 				// lookup opponent
 				opponent.Lock()
-				oppID, ok := opponent.m[thisPlayer]
+				oppUsername, ok := opponent.m[thisUsername]
 				opponent.Unlock()
-				if !ok || oppID == 0 {
+				if !ok || oppUsername == "" {
 					_ = c.sendJSON(wsOut{Type: "error", Info: "not_in_match"})
 					continue
 				}
 
 				ingame.Lock()
-				oppConn := ingame.m[oppID]
+				oppConn := ingame.m[oppUsername]
 				ingame.Unlock()
 				if oppConn != nil {
 					_ = oppConn.sendJSON(wsOut{
-
-						Type:    "emote",
-						FromID:  thisPlayer,
-						EmoteID: in.EmoteID,
+						Type:         "emote",
+						FromUsername: thisUsername,
+						EmoteID:      in.EmoteID,
 					})
 				}
 
@@ -313,11 +298,11 @@ func WSMux(db *sql.DB) http.HandlerFunc {
 			}
 
 			// mark state change to in-game for this connection once matched
-			if !isInGame && isPlayerInGame(thisPlayer) {
+			if !isInGame && isPlayerInGame(thisUsername) {
 				isInGame = true
 				// if they were waiting, clear waiting state
 				if isWaiting {
-					unregisterWaiting(thisPlayer, c)
+					unregisterWaiting(thisUsername, c)
 					isWaiting = false
 				}
 			}
@@ -328,20 +313,20 @@ func WSMux(db *sql.DB) http.HandlerFunc {
 // notifyBoth now also moves both connections into in-game maps.
 func notifyBoth(g *mm.Game) {
 	waiting.Lock()
-	c1 := waiting.m[g.Player1ID]
-	c2 := waiting.m[g.Player2ID]
+	c1 := waiting.m[g.Player1Username]
+	c2 := waiting.m[g.Player2Username]
 	waiting.Unlock()
 
 	msg := wsOut{
-		Type:      "match_found",
-		Mode: 	   g.Mode,
-		GameID:    g.ID,
-		Player1ID: g.Player1ID,
-		Player2ID: g.Player2ID,
-		Seed:      g.Seed,
+		Type:            "match_found",
+		Mode:            g.Mode,
+		GameID:          g.ID,
+		Player1Username: g.Player1Username,
+		Player2Username: g.Player2Username,
+		Seed:            g.Seed,
 	}
 
-	log.Printf("match: p1=%d p2=%d game=%d", g.Player1ID, g.Player2ID, g.ID)
+	log.Printf("match: %s vs %s game=%d", g.Player1Username, g.Player2Username, g.ID)
 
 	if c1 != nil {
 		_ = c1.sendJSON(msg)
@@ -350,14 +335,14 @@ func notifyBoth(g *mm.Game) {
 		_ = c2.sendJSON(msg)
 	}
 	// move both to in-game registry for relays (score updates, etc.)
-	registerInGame(g.Player1ID, g.Player2ID, c1, c2)
+	registerInGame(g.Player1Username, g.Player2Username, c1, c2)
 }
 
 // helper: is a player currently in ingame map?
-func isPlayerInGame(pid int64) bool {
-	if pid == 0 { return false }
+func isPlayerInGame(username string) bool {
+	if username == "" { return false }
 	ingame.Lock()
-	_, ok := ingame.m[pid]
+	_, ok := ingame.m[username]
 	ingame.Unlock()
 	return ok
 }

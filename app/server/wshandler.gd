@@ -1,9 +1,15 @@
 extends Node
 class_name WSHandlers
 
+##Connect to matchmaking server via WebSocket
 static func connect_mm(MM_URL: String) -> WebSocketPeer:
 	var ws = WebSocketPeer.new()
-	var err = ws.connect_to_url(MM_URL)
+	
+	var headers = PackedStringArray([])
+	if Globals.is_authenticated():
+		headers.append("Authorization: Bearer " + Globals.session_token)
+	
+	var err = ws.connect_to_url(MM_URL, headers)
 	if err != OK:
 		print("WebSocket connect_to_url failed with error: ", err)
 		return null
@@ -25,40 +31,40 @@ static func connect_mm(MM_URL: String) -> WebSocketPeer:
 		
 	return ws
 
-static func join_mm_casual(ws:WebSocketPeer, player_id:int):
+##Join casual matchmaking queue
+static func join_mm_casual(ws:WebSocketPeer):
 	var req = {
 			"type": "queue_me",
 			"game_mode": "casual",
-			"player_id": player_id,
 		}
 	var payload = JSON.stringify(req)
 	print("WS -> ", payload)
 	ws.send_text(payload)
 
-static func join_mm_ranked(ws:WebSocketPeer, player_id:int):
+##Join ranked matchmaking queue
+static func join_mm_ranked(ws:WebSocketPeer):
 	var req = {
 			"type": "queue_me",
 			"game_mode": "versus",
-			"player_id": player_id,
 		}
 	var payload = JSON.stringify(req)
 	print("WS -> ", payload)
 	ws.send_text(payload)
 
-static func send_score(ws:WebSocketPeer, player_id: int, new_score: float):
+##Send updated score to server
+static func send_score(ws:WebSocketPeer, new_score: float):
 	var req = {
 			"type": "update_score",
-			"player_id": player_id,
 			"new_score": new_score
 	}
 	var payload = JSON.stringify(req)
 	ws.send_text(payload)
 	print("WS -> ", payload)
 
-static func send_click(ws:WebSocketPeer, player_id: int, timestamp: float, coordinate: Vector2):
+##Send click event to server
+static func send_click(ws:WebSocketPeer, timestamp: float, coordinate: Vector2):
 	var req = {
 		"type": "send_click",
-		"player_id": player_id,
 		"timestamp": timestamp,
 		"coordx": coordinate.x,
 		"coordy": coordinate.y
@@ -68,10 +74,10 @@ static func send_click(ws:WebSocketPeer, player_id: int, timestamp: float, coord
 		ws.send_text(payload)
 		print("WS -> ", payload)
 
-static func send_emote(ws:WebSocketPeer, player_id: int, emote: int):
+##Send emote to server
+static func send_emote(ws:WebSocketPeer, emote: int):
 	var req = {
 		"type": "emote",
-		"player_id": player_id,
 		"emote_id": emote
 	}
 	var payload = JSON.stringify(req)
@@ -79,6 +85,7 @@ static func send_emote(ws:WebSocketPeer, player_id: int, emote: int):
 		ws.send_text(payload)
 		print("WS -> ", payload)
 
+##Receive incoming messages from server
 static func recieve_messages(ws:WebSocketPeer) -> Dictionary:
 	while ws.get_available_packet_count() > 0:
 		var bytes = ws.get_packet()
@@ -93,6 +100,7 @@ static func recieve_messages(ws:WebSocketPeer) -> Dictionary:
 		return v
 	return {}
 
+##Close WebSocket connection
 static func close_connection(ws:WebSocketPeer) -> WebSocketPeer:
 	if ws and  ws.get_ready_state() != WebSocketPeer.STATE_CLOSED:
 		ws.close()
