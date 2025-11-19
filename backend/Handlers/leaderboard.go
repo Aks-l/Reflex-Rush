@@ -197,7 +197,7 @@ func getLeaderboard(db *sql.DB, tabletype string, mode string, limit int, cursor
 			return nil, fmt.Errorf("query failed: %w", err)
 		}
 	} else {
-		return nil, fmt.Errorf("No valid query available")
+		return nil, fmt.Errorf("no valid query available")
 	}
 
 	defer rows.Close()
