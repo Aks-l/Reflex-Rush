@@ -88,9 +88,13 @@ func main() {
 	mux.HandleFunc("/profile/{username}/", handlers.ProfileHandler(db))
 
 	// Protected API routes (auth required)
-	// Score submission requires auth, but PUT/DELETE require admin
+	// Score submission requires auth and ownership verification, PUT/DELETE require admin
 	mux.HandleFunc("/scores/", func(w http.ResponseWriter, r *http.Request) {
-		if r.Method == http.MethodPost || r.Method == http.MethodGet {
+		if r.Method == http.MethodPost {
+			// POST requires auth + user must submit their own score
+			auth.AuthMiddlewareWithErrorHandler(authErrorHandler,
+				middleware.VerifyUsernameOwnership(handlers.ScoreHandler(db))).ServeHTTP(w, r)
+		} else if r.Method == http.MethodGet {
 			auth.AuthMiddlewareWithErrorHandler(authErrorHandler, handlers.ScoreHandler(db)).ServeHTTP(w, r)
 		} else {
 			// PUT, DELETE require admin
