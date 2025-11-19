@@ -1,15 +1,15 @@
 extends Control
 
-# API Configuration
+#API Configuration
 const API_URL = "http://localhost:8080"
 
-# Node references - Login
+#Node references Login
 @onready var username_input = $VBoxContainer/TabContainer/Login/VBoxContainer/username_input
 @onready var password_input = $VBoxContainer/TabContainer/Login/VBoxContainer/password_input
 @onready var login_button = $VBoxContainer/TabContainer/Login/VBoxContainer/login_button
 @onready var login_error_label = $VBoxContainer/TabContainer/Login/VBoxContainer/login_error_label
 
-# Node references - Register
+#Node references Register
 @onready var register_username_input = $VBoxContainer/TabContainer/Register/VBoxContainer/register_username_input
 @onready var register_email_input = $VBoxContainer/TabContainer/Register/VBoxContainer/register_email_input
 @onready var register_displayname_input = $VBoxContainer/TabContainer/Register/VBoxContainer/register_displayname_input
@@ -18,33 +18,34 @@ const API_URL = "http://localhost:8080"
 @onready var register_confirm_input = $VBoxContainer/TabContainer/Register/VBoxContainer/register_confirm_input
 @onready var register_button = $VBoxContainer/TabContainer/Register/VBoxContainer/register_button
 @onready var register_error_label = $VBoxContainer/TabContainer/Register/VBoxContainer/register_error_label
+@onready var close_button = get_node_or_null("CloseButton")
 
 func _ready():
-	# Connect button signals
+	#Connect button signals
 	login_button.pressed.connect(_on_login_pressed)
 	register_button.pressed.connect(_on_register_pressed)
 	
-	# Allow Enter key to submit
-	username_input.text_submitted.connect(func(_text): _on_login_pressed())
-	password_input.text_submitted.connect(func(_text): _on_login_pressed())
-	register_confirm_input.text_submitted.connect(func(_text): _on_register_pressed())
+	if close_button:
+		close_button.pressed.connect(_on_close_pressed)
 
+func _on_close_pressed() -> void:
+	queue_free()
+
+##Handle login button press
 func _on_login_pressed():
 	login_error_label.text = ""
 	
 	var username = username_input.text.strip_edges()
 	var password = password_input.text
 	
-	# Validation
 	if username.is_empty() or password.is_empty():
 		login_error_label.text = "Username and password required"
 		return
 	
-	# Disable button during request
+	#Disable button during request
 	login_button.disabled = true
 	login_button.text = "Logging in..."
 	
-	# Make login request
 	var http_request = HTTPRequest.new()
 	add_child(http_request)
 	http_request.request_completed.connect(_on_login_completed)
@@ -63,24 +64,26 @@ func _on_login_pressed():
 		login_button.text = "Login"
 		http_request.queue_free()
 
+##Handle login response
 func _on_login_completed(result, response_code, headers, body):
 	var http_request = get_node(^"HTTPRequest")
 	http_request.queue_free()
-	
+
+	#Disable button during request
 	login_button.disabled = false
 	login_button.text = "Login"
 	
 	if response_code == 200:
 		var json = JSON.parse_string(body.get_string_from_utf8())
 		if json:
-			# Store session token and user info
+			#Store session token and user info
 			Globals.session_token = json.get("sessionToken", "")
 			Globals.username = json.get("username", "")
 			Globals.is_admin = json.get("isAdmin", false)
 			
 			print("Login successful! Token: ", Globals.session_token)
 			
-			# Navigate to main menu
+			#Navigate to main menu
 			get_tree().change_scene_to_file("res://menuScenes/main_menu/main_menu.tscn")
 		else:
 			login_error_label.text = "Invalid response from server"
@@ -91,6 +94,7 @@ func _on_login_completed(result, response_code, headers, body):
 			error_message = json["error"]
 		login_error_label.text = error_message
 
+##Handle register button press
 func _on_register_pressed():
 	register_error_label.text = ""
 	
@@ -138,11 +142,11 @@ func _on_register_pressed():
 		register_error_label.text = "Passwords do not match"
 		return
 	
-	# Disable button during request
+	#Disable button during request
 	register_button.disabled = true
 	register_button.text = "Registering..."
 	
-	# Make registration request
+	#Make registration request
 	var http_request = HTTPRequest.new()
 	add_child(http_request)
 	http_request.request_completed.connect(_on_register_completed)
@@ -164,6 +168,7 @@ func _on_register_pressed():
 		register_button.text = "Register"
 		http_request.queue_free()
 
+##Handle register response
 func _on_register_completed(result, response_code, headers, body):
 	var http_request = get_node(^"HTTPRequest")
 	http_request.queue_free()
@@ -172,11 +177,11 @@ func _on_register_completed(result, response_code, headers, body):
 	register_button.text = "Register"
 	
 	if response_code == 201:
-		# Registration successful, now auto-login
+		#Registration successful -> login automatically
 		register_error_label.modulate = Color.GREEN
 		register_error_label.text = "Registration successful! Logging in..."
 		
-		# Auto-login with the registered credentials
+		
 		await get_tree().create_timer(1.0).timeout
 		username_input.text = register_username_input.text
 		password_input.text = register_password_input.text
