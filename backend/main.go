@@ -1,11 +1,14 @@
 package main
 
 import (
-	"log"
-	"net/http"
-
 	database "backend-API/Database"
 	handlers "backend-API/Handlers"
+	middleware "backend-API/middleware"
+	"log"
+	"net/http"
+	"os"
+
+	"authmodule/pkg/authmodule"
 )
 
 // @title Backend API
@@ -36,6 +39,18 @@ func main() {
 
 	// apply pool settings from JSON config
 	database.ApplyPool(db, dbCfg)
+	sessionStore := authmodule.NewInMemorySessionStore()
+	refreshStore := authmodule.NewSQLRefreshTokenStore(db)
+	userStore := &handlers.UserStore{DB: db}
+
+	auth := &authmodule.AuthModule{
+		Sessions:      sessionStore,
+		RefreshTokens: refreshStore,
+		Users:         userStore,
+	}
+
+	// Auth logging
+	authmodule.Logger = log.New(os.Stdout, "[AUTH] ", log.LstdFlags)
 
 	// Health routes
 	mux.HandleFunc("/health", handlers.Health())
@@ -44,19 +59,58 @@ func main() {
 	// API Documentation
 	mux.HandleFunc("/docs", handlers.ScalarHandler())
 
-	// User routes
+	// Auth endpoints
+	mux.HandleFunc("/auth/login", auth.LoginHandler)
+	mux.HandleFunc("/auth/refresh", auth.RefreshHandler)
+	mux.HandleFunc("/auth/logout", auth.LogoutHandler)
+
+	// Auth error handler for protected routes
+	authErrorHandler := middleware.SimpleAuthErrorHandler{}
+
+	// Public API routes (no auth required)
+	mux.HandleFunc("/users", func(w http.ResponseWriter, r *http.Request) {
+		// POST (registration) is public, GET requires auth, DELETE/PUT/PATCH require admin
+		switch r.Method {
+		case http.MethodPost:
+			handlers.UserHandler(db)(w, r)
+		case http.MethodGet:
+			auth.AuthMiddlewareWithErrorHandler(authErrorHandler, handlers.UserHandler(db)).ServeHTTP(w, r)
+		default:
+			// DELETE, PUT, PATCH require admin
+			auth.AuthMiddlewareWithErrorHandler(authErrorHandler,
+				middleware.AdminMiddleware(handlers.UserHandler(db))).ServeHTTP(w, r)
+		}
+	})
+
 	mux.HandleFunc("/users/count", handlers.CountUsers(db))
-	mux.HandleFunc("/users", handlers.UserHandler(db))
-
-	// Matchmaking routes
-	mux.HandleFunc("/ws/match", handlers.WSMux(db))
-
 	mux.HandleFunc("/leaderboard", handlers.LeaderboardHandler(db))
 	mux.HandleFunc("/leaderboard/{period}/", handlers.LeaderboardHandler(db))
-	mux.HandleFunc("/scores/", handlers.ScoreHandler(db))
-	mux.HandleFunc("/scores/{id}/", handlers.ScoreHandler(db))
-
 	mux.HandleFunc("/profile/{username}/", handlers.ProfileHandler(db))
+
+	// Protected API routes (auth required)
+	// Score submission requires auth, but PUT/DELETE require admin
+	mux.HandleFunc("/scores/", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodPost || r.Method == http.MethodGet {
+			auth.AuthMiddlewareWithErrorHandler(authErrorHandler, handlers.ScoreHandler(db)).ServeHTTP(w, r)
+		} else {
+			// PUT, DELETE require admin
+			auth.AuthMiddlewareWithErrorHandler(authErrorHandler,
+				middleware.AdminMiddleware(handlers.ScoreHandler(db))).ServeHTTP(w, r)
+		}
+	})
+
+	mux.HandleFunc("/scores/{id}/", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet {
+			auth.AuthMiddlewareWithErrorHandler(authErrorHandler, handlers.ScoreHandler(db)).ServeHTTP(w, r)
+		} else {
+			// DELETE requires admin
+			auth.AuthMiddlewareWithErrorHandler(authErrorHandler,
+				middleware.AdminMiddleware(handlers.ScoreHandler(db))).ServeHTTP(w, r)
+		}
+	})
+
+	mux.Handle("/ws/match", auth.AuthMiddlewareWithErrorHandler(authErrorHandler, http.HandlerFunc(handlers.WSMux(db))))
+
 	log.Println("Server listening on :8080")
 	if err := http.ListenAndServe(":8080", mux); err != nil {
 		log.Fatalf("server error: %v", err)
