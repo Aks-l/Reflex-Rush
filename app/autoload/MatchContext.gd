@@ -5,7 +5,6 @@ var ws: WebSocketPeer
 
 var player_id:int = 1
 var elo:int = 1200
-
 var game_id:int = 0
 var opponent_id:int = 0
 var server_ip:String = ""

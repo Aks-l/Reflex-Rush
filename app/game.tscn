@@ -93,6 +93,20 @@ grow_vertical = 0
 [node name="EmoteSelector" parent="." instance=ExtResource("15_80cx4")]
 visible = false
 
+[node name="FlashLayer" type="CanvasLayer" parent="."]
+layer = 100
+
+[node name="FlashOverlay" type="ColorRect" parent="FlashLayer"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 1)
+
 [connection signal="timeout" from="SpawnTimer" to="." method="_on_spawntimer_timeout"]
 [connection signal="timeout" from="GlobalTimer" to="." method="_on_gametimer_timeout"]
 [connection signal="request_done" from="restapi" to="." method="_on_restapi_request_done"]

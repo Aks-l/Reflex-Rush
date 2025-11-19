@@ -1,0 +1,25 @@
+#Configuration for OpenStack deployment
+#Copy this file to config.sh and fill in your values
+
+#Project root (auto-detected, don't change unless repo structure changes)
+CURRENT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+export CONFIG_PATH="$CURRENT_DIR/config.sh"
+export PROJECT_ROOT="$(cd "$CURRENT_DIR/.." && pwd)"
+export BACKEND_DIR="$PROJECT_ROOT/backend"
+export SCRIPT_DIR="$PROJECT_ROOT/deploy/scripts"
+
+
+#Private IPs (will be set after running create-instances.sh)
+export DB_IP=""
+export API_IP=""
+export LB_IP=""
+
+#Public IP (will be set after running create-instances.sh)
+export LB_PUBLIC_IP=""
+
+#SSH Key path (update to your key location)
+export SSH_KEY="$HOME/.ssh/openstack-key"
+
+#Database password
+export DB_PASSWORD="postgres"

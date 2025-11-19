@@ -43,6 +43,7 @@ var _vs: VersusHandler
 @onready var EmoteButton: Button = $EmoteButton
 @onready var EmoteSelector = $EmoteSelector
 @onready var ResvEmote = $CanvasLayer/ResvEmote
+@onready var flash_overlay: ColorRect = %FlashOverlay
 
 var _score_mgr: ScoreManager
 var _rng := RandomNumberGenerator.new()
@@ -125,6 +126,9 @@ func _ready():
 	if spawn_timer:
 		spawn_timer.wait_time = spawn_controller.get_next_spawn_delay()
 		spawn_timer.start()
+
+	# Play gameplay music
+	SoundManager.play_gameplay_music()
 
 
 ##Get the seed being used for this game
@@ -314,8 +318,9 @@ func send_to_leaderboard():
 	http_node.payload_request(Globals.backend_ip+"/scores/",body,HTTPClient.METHOD_POST)
 
 
-func _on_restapi_request_done(data: Variant) -> void:
+func _on_restapi_request_done(data: Variant,error: bool) -> void:
 	print(data)
+	print(error)
 	#TODO: handle putting something more here ?
 ##Creates pause menu if none exists, then shows it
 func _on_pause_button_pressed() -> void:
@@ -389,6 +394,9 @@ func versus_game(seed: int) -> void:
 		miss_cb
 	)
 
+	# Play gameplay music
+	SoundManager.play_gameplay_music()
+
 func _vs_on_press(points: float, pos: Vector2) -> void:
 	_score_mgr.on_press(points)
 	_update_score_hud()
@@ -400,3 +408,16 @@ func _vs_on_press(points: float, pos: Vector2) -> void:
 func _vs_on_miss(mt: MoleType) -> void:
 	_score_mgr.on_miss(mt)
 	topbar.set_streak(_score_mgr.streak)
+
+## Flash the screen white briefly (for blue mole lightning effect)
+func flash_screen() -> void:
+	if not flash_overlay or not Settings.ui.lightning_effects:
+		return
+
+	# Start fully opaque white (100%) and fade to transparent (0%)
+	flash_overlay.visible = true
+	flash_overlay.modulate = Color(1, 1, 1, 1)  # Full white, full opacity
+
+	var tween := create_tween()
+	tween.tween_property(flash_overlay, "modulate:a", 0.0, 0.15)
+	tween.tween_callback(func(): flash_overlay.visible = false)

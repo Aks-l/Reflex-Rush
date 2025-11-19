@@ -73,6 +73,18 @@ func createScore(db *sql.DB) http.HandlerFunc {
 				return
 			}
 
+			// Check required fields
+			if body.Username == "" || body.Mode == "" {
+				util.WriteJSONError(w, "username and mode are required", http.StatusBadRequest)
+				return
+			}
+
+			// Check if value is negative
+			if body.Value < 0 {
+				util.WriteJSONError(w, "value must be non-negative", http.StatusBadRequest)
+				return
+			}
+
 			tx, err := db.BeginTx(r.Context(), nil)
 			if err != nil {
 				util.WriteJSONError(w, "transaction Failedd", http.StatusInternalServerError)
@@ -105,7 +117,7 @@ func createScore(db *sql.DB) http.HandlerFunc {
 				return
 			}
 
-			util.WriteJSONResponse(w, map[string]string{"status": "score created"}, http.StatusCreated)
+			util.WriteJSONResponse(w, map[string]string{"status": "score created", "id": fmt.Sprintf("%d", scoreID)}, http.StatusCreated)
 
 		default:
 			util.WriteJSONError(w, "method not allowed", http.StatusMethodNotAllowed)

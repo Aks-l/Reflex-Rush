@@ -55,6 +55,19 @@ func _on_timeout():
 
 func _on_click_mole(_viewport: Node, event: InputEvent, _shape_idx: int) -> void:
 	if (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) or (event is InputEventScreenTouch and event.pressed):
+		# Play appropriate sound based on mole type
+		if type and type.points < 0:
+			# Blue moles (negative points): thunder sound + screen flash
+			SoundManager.play_thunder()
+
+			# Trigger screen flash effect
+			var game_node = get_parent()
+			if game_node and game_node.has_method("flash_screen"):
+				game_node.flash_screen()
+		else:
+			# All other moles: click sound
+			SoundManager.play_mole_click()
+
 		var scoring = type.scoring
 		var score: float
 		if scoring and scoring.has_method("compute_score"):
