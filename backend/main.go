@@ -38,11 +38,11 @@ func main() {
 	database.ApplyPool(db, dbCfg)
 
 	// Health routes
-	mux.HandleFunc("/v1/health", handlers.Health())
-	mux.HandleFunc("/v1/db/health", handlers.DBPing(db))
+	mux.HandleFunc("/health", handlers.Health())
+	mux.HandleFunc("/db/health", handlers.DBPing(db))
 
 	// API Documentation
-	mux.HandleFunc("/v1/docs", handlers.ScalarHandler())
+	mux.HandleFunc("/docs", handlers.ScalarHandler())
 	// User routes
 	mux.HandleFunc("/v1/users/count", handlers.CountUsers(db))
 	mux.HandleFunc("/v1/users", handlers.UserHandler(db))
