@@ -81,6 +81,18 @@ func createScore(db DBExecutor) http.HandlerFunc {
 				return
 			}
 
+			// Check required fields
+			if body.Username == "" || body.Mode == "" {
+				util.WriteJSONError(w, "username and mode are required", http.StatusBadRequest)
+				return
+			}
+
+			// Check if value is negative
+			if body.Value < 0 {
+				util.WriteJSONError(w, "value must be non-negative", http.StatusBadRequest)
+				return
+			}
+
 			tx, err := db.BeginTx(r.Context(), nil)
 			if err != nil {
 				util.WriteJSONError(w, "transaction Failedd", http.StatusInternalServerError)

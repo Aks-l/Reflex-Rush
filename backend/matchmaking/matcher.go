@@ -10,7 +10,7 @@ import (
 
 // Adds a user to the matchmaking queue
 func Enqueue(ctx context.Context, db *sql.DB, userID int64, mode string) error {
-	_, err := db.ExecContext(ctx, "INSERT INTO matchmaking_queue (user_id, queued_at, mode) VALUES ($1, now(), $2)", userID, mode)
+	_, err := db.ExecContext(ctx, "INSERT INTO matchmaking_queue (user_id, queued_at, game_mode) VALUES ($1, now(), $2)", userID, mode)
 	return err
 }
 
@@ -44,12 +44,12 @@ func GetMatch(ctx context.Context, db *sql.DB) (*Game, error) {
 	err = tx.QueryRowContext(ctx, `
         WITH per_mode AS (
             SELECT
-                mode,
+                game_mode,
                 (array_agg(queued_at ORDER BY queued_at))[2] AS second_queued_at
             FROM matchmaking_queue
-            GROUP BY mode
+            GROUP BY game_mode
         )
-        SELECT mode
+        SELECT game_mode
         FROM per_mode
         WHERE second_queued_at IS NOT NULL
         ORDER BY second_queued_at
@@ -67,7 +67,7 @@ func GetMatch(ctx context.Context, db *sql.DB) (*Game, error) {
 	rows, err := tx.QueryContext(ctx, `
         SELECT id, user_id
         FROM matchmaking_queue
-        WHERE mode = $1
+        WHERE game_mode = $1
         ORDER BY queued_at
         FOR UPDATE SKIP LOCKED
         LIMIT 2
@@ -103,7 +103,7 @@ func GetMatch(ctx context.Context, db *sql.DB) (*Game, error) {
 	seed := rand.Int63()
 	g := &Game{Player1ID: users[0], Player2ID: users[1], Seed: seed, Mode: mode.String}
 	if err := tx.QueryRowContext(ctx, `
-        INSERT INTO matches (player1_id, player2_id, seed, mode)
+        INSERT INTO matches (player1_id, player2_id, seed, game_mode)
         VALUES ($1,$2,$3,$4)
         RETURNING id
     `, users[0], users[1], seed, mode.String).Scan(&g.ID); err != nil {

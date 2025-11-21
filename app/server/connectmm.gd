@@ -1,7 +1,7 @@
 # res://ui/MultiplayerMenu.gd
 extends Control
 
-const MM_URL = "ws://localhost:8080/ws/match"
+const MM_URL = Globals.ws_ip
 
 @onready var status = %Status
 @export var mode: String
@@ -81,7 +81,7 @@ func _on_ws_msg(msg):
 			MC.seed = int(msg.get("seed", 0))
 			MC.server_ip = str(msg.get("server_ip", "localhost"))
 			MC.server_port = int(msg.get("server_port", 3456))
-			MC.mode = msg.get("mode", "")
+			MC.mode = msg.get("game_mode", "")
 			print(MC.server_ip, MC.server_port, MC.mode)
 
 			# TODO: Record ALL matches (casual + ranked) to limiter here when backend sends "mode" field
