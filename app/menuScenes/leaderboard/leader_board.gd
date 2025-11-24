@@ -185,7 +185,7 @@ func check_for_empty_tab(tab: int) -> void:
 		else:
 			next_button.visible = false
 	#special case for local tab, to never have visible buttons
-	if tab == 2:
+	if tab == 1:
 		next_button.visible = false
 		$BackButton.visible = false
 ##Sets the received text as the "error" labels text and checks if it should be visible or not
