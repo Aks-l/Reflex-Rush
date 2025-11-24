@@ -110,6 +110,9 @@ func _on_login_button_pressed() -> void:
 		auth_screen_instance = auth_scene.instantiate()
 		add_child(auth_screen_instance)
 		auth_screen_instance.tree_exited.connect(_on_auth_screen_closed)
+	else:
+		auth_screen_instance.queue_free()
+		auth_screen_instance = null
 
 ##Called when auth screen is closed
 func _on_auth_screen_closed() -> void:
