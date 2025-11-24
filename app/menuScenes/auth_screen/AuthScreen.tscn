@@ -1,6 +1,14 @@
-[gd_scene load_steps=3 format=3 uid="uid://b32imtnxfdiug"]
+[gd_scene load_steps=6 format=3 uid="uid://b32imtnxfdiug"]
 
 [sub_resource type="Theme" id="Theme_wdqeh"]
+
+[sub_resource type="Theme" id="Theme_y3was"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_em4he"]
+bg_color = Color(0.15847227, 0.15847233, 0.15847221, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_b7xwc"]
+bg_color = Color(0.15686275, 0.15686275, 0.15686275, 1)
 
 [sub_resource type="Theme" id="Theme_b7xwc"]
 
@@ -11,6 +19,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 
 [node name="VBoxContainer" type="VBoxContainer" parent="."]
 custom_minimum_size = Vector2(350, 500)
@@ -26,11 +35,15 @@ offset_right = 20.0
 offset_bottom = 20.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 0
 theme = SubResource("Theme_wdqeh")
 
 [node name="TabContainer" type="TabContainer" parent="VBoxContainer"]
 layout_mode = 2
+theme = SubResource("Theme_y3was")
 theme_override_constants/side_margin = 8
+theme_override_styles/panel = SubResource("StyleBoxFlat_em4he")
+theme_override_styles/tabbar_background = SubResource("StyleBoxFlat_b7xwc")
 current_tab = 0
 
 [node name="Login" type="MarginContainer" parent="VBoxContainer/TabContainer"]
