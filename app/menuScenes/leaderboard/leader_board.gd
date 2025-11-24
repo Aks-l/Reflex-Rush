@@ -167,37 +167,8 @@ func country_code_to_flag(code: String) -> String:
 		flag += String.chr(base + offset)
 	
 	return flag
-
-
-
-##Handles a new mode being selected and reload the board
-func _on_option_button_item_selected(index: int) -> void:
-	match index:
-		0:  current_mode = "singleplayer"
-		1:  current_mode = "multiplayer"
-		2:  current_mode = "custom"
-	clear_leaderboard()
-	load_leaderboards()
-
-##Handles a new mode being selected and reload the board
-func _on_period_option_button_item_selected(index: int) -> void:
-	match index:
-		0:  current_period = "dailyscores"
-		1:  current_period = "monthlyscores"
-		2:  current_period = "yearlyscores"
-	clear_leaderboard()
-	load_leaderboards()
-
-##Occurs if user switches tabs
-func _on_tab_container_tab_changed(tab: int) -> void:
-	current_tab = tab
-	if cursor != 0:
-		cursor = 0
-		$BackButton.visible = false
-		clear_leaderboard()
-		load_leaderboards()
-	check_for_empty_tab(current_tab)
-
+	
+	
 ##Checks if the given tab contains any data, and makes an error message visible if it is
 ##@param tab: the index of the tab 0,1,2 ...
 func check_for_empty_tab(tab: int) -> void:
@@ -213,7 +184,7 @@ func check_for_empty_tab(tab: int) -> void:
 			next_button.visible = true
 		else:
 			next_button.visible = false
-	# special case for local tab, to never have visible buttons
+	#special case for local tab, to never have visible buttons
 	if tab == 2:
 		next_button.visible = false
 		$BackButton.visible = false
@@ -221,6 +192,37 @@ func check_for_empty_tab(tab: int) -> void:
 func set_label(text: String):
 	empty_state_label.text = text
 	check_for_empty_tab(current_tab)
+	
+func clear():
+	cursor = 0;
+	clear_leaderboard()
+	load_leaderboards()
+
+##Handles a new mode being selected and reload the board
+func _on_option_button_item_selected(index: int) -> void:
+	match index:
+		0:  current_mode = "singleplayer"
+		1:  current_mode = "multiplayer"
+		2:  current_mode = "custom"
+	clear()
+
+##Handles a new mode being selected and reload the board
+func _on_period_option_button_item_selected(index: int) -> void:
+	match index:
+		0:  current_period = "dailyscores"
+		1:  current_period = "monthlyscores"
+		2:  current_period = "yearlyscores"
+	clear()
+	
+
+##Occurs if user switches tabs
+func _on_tab_container_tab_changed(tab: int) -> void:
+	current_tab = tab
+	if cursor != 0:
+		$BackButton.visible = false
+		clear()
+	check_for_empty_tab(current_tab)
+
 	
 func _on_next_button_pressed() -> void:
 	$BackButton.visible = true
