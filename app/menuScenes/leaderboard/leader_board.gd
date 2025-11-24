@@ -27,7 +27,7 @@ var current_tab := 0
 var cursor := 0
 
 ## How many entries can be loaded at once
-var limit = "20"
+var limit: String = "20"
 var current_mode = "singleplayer" #Default starting board
 var current_period = "dailyscores"
 
@@ -74,13 +74,13 @@ func load_leaderboards() -> void:
 		+current_mode+"&limit="+limit+"&cursor="+str(cursor))
 	await query_done
 	http_node.get_request(
-	Globals.backend_ip+"/leaderboard/"+current_period+"/?mode="+current_mode+"&username="+Globals.username+"&limit="+limit)
+	Globals.backend_ip+"/leaderboard/"+current_period+"/?mode="+current_mode+
+	"&username="+Globals.username+"&limit="+limit+"&cursor="+str(cursor))
 	check_for_empty_tab(start_tab)
 
 ##Populate the leaderboard UI with player data
 func populate_leaderboard(players_data: Array[PlayerEntry],board: VBoxContainer) -> void:
 	var i: int = 0
-	
 	var size = int(limit)
 	if players_data.size() < int(limit):
 		size = players_data.size()
@@ -193,6 +193,7 @@ func _on_tab_container_tab_changed(tab: int) -> void:
 	current_tab = tab
 	if cursor != 0:
 		cursor = 0
+		$BackButton.visible = false
 		clear_leaderboard()
 		load_leaderboards()
 	check_for_empty_tab(current_tab)
@@ -213,7 +214,7 @@ func check_for_empty_tab(tab: int) -> void:
 		else:
 			next_button.visible = false
 	# special case for local tab, to never have visible buttons
-	if current_tab == 1:
+	if tab == 2:
 		next_button.visible = false
 		$BackButton.visible = false
 ##Sets the received text as the "error" labels text and checks if it should be visible or not
@@ -231,5 +232,5 @@ func _on_back_button_pressed() -> void:
 	cursor -= int(limit);
 	clear_leaderboard()
 	load_leaderboards()
-	if cursor >= 0:
+	if cursor <= 0:
 		$BackButton.visible = false
