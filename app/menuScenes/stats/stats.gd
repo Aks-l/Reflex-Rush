@@ -10,6 +10,12 @@ var http = "http://localhost:8080"
 ##Runs a get request to get the all stats data and match history
 ##Starts a timer which changes loading message to an error message
 func _ready() -> void:
+	#Show message if not logged in
+	if Globals.username.is_empty():
+		$Panel/MarginContainer/statslabel.text = "Error: Please log in to view stats"
+		$matchpanel/matchlabel.text = "Error: Please log in to view matches"
+		return
+	
 	http_node.get_request(Globals.backend_ip+"/profile/"+Globals.username+"/")
 	$Panel/apifailedTimer.start(5)
 	
