@@ -1,8 +1,5 @@
 extends Control
 
-#API Configuration
-const API_URL = "http://localhost:8080"
-
 #Node references Login
 @onready var username_input = $VBoxContainer/TabContainer/Login/VBoxContainer/username_input
 @onready var password_input = $VBoxContainer/TabContainer/Login/VBoxContainer/password_input
@@ -56,7 +53,7 @@ func _on_login_pressed():
 	})
 	
 	var headers = ["Content-Type: application/json"]
-	var error = http_request.request(API_URL + "/auth/login", headers, HTTPClient.METHOD_POST, body)
+	var error = http_request.request(Globals.backend_ip + "/auth/login", headers, HTTPClient.METHOD_POST, body)
 	
 	if error != OK:
 		login_error_label.text = "Failed to connect to server"
@@ -78,10 +75,13 @@ func _on_login_completed(result, response_code, headers, body):
 		if json:
 			#Store session token and user info
 			Globals.session_token = json.get("sessionToken", "")
+			Globals.refresh_token = json.get("refreshToken", "")
 			Globals.username = json.get("username", "")
 			Globals.is_admin = json.get("isAdmin", false)
+			Globals.session_expires_at = json.get("sessionExpiresAt", 0)
+			Globals.refresh_expires_at = json.get("refreshExpiresAt", 0)
 			
-			print("Login successful! Token: ", Globals.session_token)
+			print("Login successful! User: ", Globals.username)
 			
 			#Navigate to main menu
 			get_tree().change_scene_to_file("res://menuScenes/main_menu/main_menu.tscn")
@@ -110,6 +110,10 @@ func _on_register_pressed():
 		register_error_label.text = "Username required"
 		return
 	
+	if username.length() < 8:
+		register_error_label.text = "Username must be at least 8 characters"
+		return
+	
 	if username.length() > 12:
 		register_error_label.text = "Username max 12 characters"
 		return
@@ -126,6 +130,10 @@ func _on_register_pressed():
 		register_error_label.text = "Display name required"
 		return
 	
+	if display_name.length() < 8:
+		register_error_label.text = "Display name must be at least 8 characters"
+		return
+	
 	if display_name.length() > 12:
 		register_error_label.text = "Display name max 12 characters"
 		return
@@ -136,6 +144,10 @@ func _on_register_pressed():
 	
 	if password.length() < 8:
 		register_error_label.text = "Password must be at least 8 characters"
+		return
+	
+	if password.length() > 40:
+		register_error_label.text = "Password max 40 characters"
 		return
 	
 	if password != confirm:
@@ -160,7 +172,7 @@ func _on_register_pressed():
 	})
 	
 	var headers = ["Content-Type: application/json"]
-	var error = http_request.request(API_URL + "/users", headers, HTTPClient.METHOD_POST, body)
+	var error = http_request.request(Globals.backend_ip + "/users", headers, HTTPClient.METHOD_POST, body)
 	
 	if error != OK:
 		register_error_label.text = "Failed to connect to server"
