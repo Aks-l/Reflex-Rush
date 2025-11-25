@@ -16,15 +16,28 @@ extends Control
 @onready var register_button = $VBoxContainer/TabContainer/Register/VBoxContainer/register_button
 @onready var register_error_label = $VBoxContainer/TabContainer/Register/VBoxContainer/register_error_label
 @onready var close_button = get_node_or_null("CloseButton")
+@onready var http_node = $restapi
 
+#State, is login or register
+var _is_login: bool = false
+
+##Ready function, connect signals
 func _ready():
+	login_error_label.text = ""
+	register_error_label.text = ""
+	register_error_label.modulate = Color.RED
+	
 	#Connect button signals
 	login_button.pressed.connect(_on_login_pressed)
 	register_button.pressed.connect(_on_register_pressed)
 	
+	http_node.request_done.connect(_on_request_done)
+	http_node.request_error.connect(_on_request_error)
+	
 	if close_button:
 		close_button.pressed.connect(_on_close_pressed)
 
+##Handle close button press
 func _on_close_pressed() -> void:
 	queue_free()
 
@@ -42,61 +55,69 @@ func _on_login_pressed():
 	#Disable button during request
 	login_button.disabled = true
 	login_button.text = "Logging in..."
+	_is_login = true
 	
-	var http_request = HTTPRequest.new()
-	add_child(http_request)
-	http_request.request_completed.connect(_on_login_completed)
-	
-	var body = JSON.stringify({
+	var body = {
 		"username": username,
 		"password": password
-	})
+	}
 	
-	var headers = ["Content-Type: application/json"]
-	var error = http_request.request(Globals.backend_ip + "/auth/login", headers, HTTPClient.METHOD_POST, body)
-	
-	if error != OK:
-		login_error_label.text = "Failed to connect to server"
+	http_node.unauth_request(Globals.backend_ip + "/auth/login", body, HTTPClient.METHOD_POST)
+
+##Handle successful request
+func _on_request_done(data):
+	if _is_login:
+		#Handle login response
 		login_button.disabled = false
 		login_button.text = "Login"
-		http_request.queue_free()
-
-##Handle login response
-func _on_login_completed(result, response_code, headers, body):
-	var http_request = get_node(^"HTTPRequest")
-	http_request.queue_free()
-
-	#Disable button during request
-	login_button.disabled = false
-	login_button.text = "Login"
-	
-	if response_code == 200:
-		var json = JSON.parse_string(body.get_string_from_utf8())
-		if json:
+		_is_login = false
+		
+		if data:
 			#Store session token and user info
-			Globals.session_token = json.get("sessionToken", "")
-			Globals.refresh_token = json.get("refreshToken", "")
-			Globals.username = json.get("username", "")
-			Globals.is_admin = json.get("isAdmin", false)
-			Globals.session_expires_at = json.get("sessionExpiresAt", 0)
-			Globals.refresh_expires_at = json.get("refreshExpiresAt", 0)
+			Globals.session_token = data.get("sessionToken", "")
+			Globals.refresh_token = data.get("refreshToken", "")
+			Globals.username = data.get("username", "")
+			Globals.is_admin = data.get("isAdmin", false)
+			Globals.session_expires_at = data.get("sessionExpiresAt", 0)
+			Globals.refresh_expires_at = data.get("refreshExpiresAt", 0)
 			
 			print("Login successful! User: ", Globals.username)
 			
-			#Navigate to main menu
-			get_tree().change_scene_to_file("res://menuScenes/main_menu/main_menu.tscn")
+			#Close auth screen
+			queue_free()
 		else:
 			login_error_label.text = "Invalid response from server"
 	else:
-		var error_message = "Login failed"
-		var json = JSON.parse_string(body.get_string_from_utf8())
-		if json and json.has("error"):
-			error_message = json["error"]
-		login_error_label.text = error_message
+		#Handle registration response
+		register_button.disabled = false
+		register_button.text = "Register"
+		
+		#Automatic login if successful
+		register_error_label.modulate = Color.GREEN
+		register_error_label.text = "Registration successful! Logging in..."
+		
+		await get_tree().create_timer(1.0).timeout
+		username_input.text = register_username_input.text
+		password_input.text = register_password_input.text
+		_on_login_pressed()
+
+##Handle request error
+func _on_request_error(error_message: String, status_code: int):
+	if _is_login:
+		login_button.disabled = false
+		login_button.text = "Login"
+		_is_login = false
+		login_error_label.text = error_message if not error_message.is_empty() else "Login failed"
+	else:
+		register_button.disabled = false
+		register_button.text = "Register"
+		register_error_label.modulate = Color.RED
+		register_error_label.text = error_message if not error_message.is_empty() else "Registration failed"
 
 ##Handle register button press
 func _on_register_pressed():
 	register_error_label.text = ""
+	register_error_label.modulate = Color.RED
 	
 	var username = register_username_input.text.strip_edges()
 	var email = register_email_input.text.strip_edges()
@@ -157,51 +178,14 @@ func _on_register_pressed():
 	#Disable button during request
 	register_button.disabled = true
 	register_button.text = "Registering..."
+	_is_login = false
 	
-	#Make registration request
-	var http_request = HTTPRequest.new()
-	add_child(http_request)
-	http_request.request_completed.connect(_on_register_completed)
-	
-	var body = JSON.stringify({
+	var body = {
 		"username": username,
 		"email": email,
 		"display_name": display_name,
 		"country_code": country_code,
 		"password": password
-	})
+	}
 	
-	var headers = ["Content-Type: application/json"]
-	var error = http_request.request(Globals.backend_ip + "/users", headers, HTTPClient.METHOD_POST, body)
-	
-	if error != OK:
-		register_error_label.text = "Failed to connect to server"
-		register_button.disabled = false
-		register_button.text = "Register"
-		http_request.queue_free()
-
-##Handle register response
-func _on_register_completed(result, response_code, headers, body):
-	var http_request = get_node(^"HTTPRequest")
-	http_request.queue_free()
-	
-	register_button.disabled = false
-	register_button.text = "Register"
-	
-	if response_code == 201:
-		#Registration successful -> login automatically
-		register_error_label.modulate = Color.GREEN
-		register_error_label.text = "Registration successful! Logging in..."
-		
-		
-		await get_tree().create_timer(1.0).timeout
-		username_input.text = register_username_input.text
-		password_input.text = register_password_input.text
-		_on_login_pressed()
-	else:
-		var error_message = "Registration failed"
-		var json = JSON.parse_string(body.get_string_from_utf8())
-		if json and json.has("error"):
-			error_message = json["error"]
-		register_error_label.modulate = Color.RED
-		register_error_label.text = error_message
+	http_node.unauth_request(Globals.backend_ip + "/users", body, HTTPClient.METHOD_POST)

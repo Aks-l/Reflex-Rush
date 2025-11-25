@@ -1,4 +1,7 @@
-[gd_scene load_steps=6 format=3 uid="uid://b32imtnxfdiug"]
+[gd_scene load_steps=8 format=3 uid="uid://b32imtnxfdiug"]
+
+[ext_resource type="Script" uid="uid://78rolidad4k7" path="res://menuScenes/auth_screen/auth_screen.gd" id="1_wdqeh"]
+[ext_resource type="PackedScene" uid="uid://bbg04veltw3qx" path="res://api/restapi.tscn" id="2_restapi"]
 
 [sub_resource type="Theme" id="Theme_wdqeh"]
 
@@ -20,6 +23,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+script = ExtResource("1_wdqeh")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="."]
 custom_minimum_size = Vector2(350, 500)
@@ -150,3 +154,5 @@ layout_mode = 2
 [node name="register_button" type="Button" parent="VBoxContainer/TabContainer/Register/VBoxContainer"]
 layout_mode = 2
 text = "Register"
+
+[node name="restapi" parent="." instance=ExtResource("2_restapi")]
