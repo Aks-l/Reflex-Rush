@@ -36,7 +36,7 @@ func add_score(delta: float) -> void:
 func set_time_left(seconds: float) -> void:
 	_time_left = max(seconds, 0.0)
 	if time_label:
-		time_label.text = "Time left: %.1f" % _time_left
+		time_label.text = "Time: %.1f" % _time_left
 
 func set_streak(value: int) -> void:
 	_streak = max(value, 0)
@@ -51,7 +51,7 @@ func reset_streak() -> void:
 
 func _refresh() -> void:
 	if score_label:
-		score_label.text = "Score: %.2f" % _score
+		score_label.text = "Score: %.0f" % _score
 	if time_label:
 		time_label.text = "Time left: %.1f" % _time_left
 	if streak_label:

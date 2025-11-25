@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3 uid="uid://cqvf1234sound1"]
+[gd_scene load_steps=2 format=3 uid="uid://dpurowtitmagy"]
 
-[ext_resource type="Script" path="res://game/soundManager/sound_manager.gd" id="1_sound"]
+[ext_resource type="Script" uid="uid://di8012lt1kdj2" path="res://game/soundManager/sound_manager.gd" id="1_sound"]
 
 [node name="SoundManager" type="Node"]
 script = ExtResource("1_sound")
