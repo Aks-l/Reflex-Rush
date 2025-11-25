@@ -47,6 +47,16 @@ func payload_request(url: String, data: Dictionary, method: HTTPClient.Method) -
 		push_error("Request with payload failed: %s" % err)
 		_pending_request.clear()
 
+##Make unauthenticated request with JSON payload
+func unauth_request(url: String, data: Dictionary, method: HTTPClient.Method) -> void:
+	_pending_request.clear()
+	
+	var headers = ["Content-Type: application/json"]
+	var body = JSON.stringify(data)
+	var err = http.request(url, headers, method, body)
+	if err != OK:
+		push_error("Unauthenticated request failed: %s" % err)
+
 ##Handle completed HTTP requests		
 func _on_http_request_request_completed(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	if result != HTTPRequest.RESULT_SUCCESS:
