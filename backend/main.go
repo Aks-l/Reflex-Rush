@@ -115,8 +115,13 @@ func main() {
 
 	mux.Handle("/ws/match", auth.AuthMiddlewareWithErrorHandler(authErrorHandler, http.HandlerFunc(handlers.WSMux(db))))
 
+	// Log all requests
+	loggedHandler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		middleware.LoggingMiddleware(mux.ServeHTTP)(w, r)
+	})
+
 	log.Println("Server listening on :8080")
-	if err := http.ListenAndServe(":8080", mux); err != nil {
+	if err := http.ListenAndServe(":8080", loggedHandler); err != nil {
 		log.Fatalf("server error: %v", err)
 	}
 }
