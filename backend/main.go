@@ -53,8 +53,8 @@ func main() {
 	authmodule.Logger = log.New(os.Stdout, "[AUTH] ", log.LstdFlags)
 
 	// Health routes
-	mux.HandleFunc("/v1/health", handlers.Health())
-	mux.HandleFunc("/v1/db/health", handlers.DBPing(db))
+	mux.HandleFunc("/health", handlers.Health())
+	mux.HandleFunc("/db/health", handlers.DBPing(db))
 
 	// API Documentation
 	mux.HandleFunc("/docs", handlers.ScalarHandler())
