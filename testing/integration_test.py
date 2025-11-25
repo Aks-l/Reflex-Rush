@@ -18,7 +18,7 @@ class Colors:
 
 class IntegrationTest:
     def __init__(self, base_url: str = "http://localhost:8080"):
-        self.base_url = base_url.rstrip('/')
+        self.base_url = base_url.rstrip('/') + '/v1'
         self.passed = 0
         self.failed = 0
         self.test_username = f"test{datetime.now().strftime('%m%d%H%M')}"
