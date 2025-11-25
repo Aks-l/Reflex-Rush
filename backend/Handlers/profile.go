@@ -78,28 +78,27 @@ func getProfile(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 func getMatches(db *sql.DB, username string) ([]models.Match, error) {
 	query := `
 		SELECT 
-			u1.username as username1,
-			u2.username as username2,
-			COALESCE(u1.display_name, u1.username) as display_name1,
-			COALESCE(u2.display_name, u2.username) as display_name2,
+			m.player1_username as username1,
+			m.player2_username as username2,
+			COALESCE(u1.display_name, m.player1_username) as display_name1,
+			COALESCE(u2.display_name, m.player2_username) as display_name2,
 			COALESCE(s1.value, 0) as score1,
 			COALESCE(s2.value, 0) as score2,
-			m.winner_id,
-			u_current.id as current_user_id,
+			m.winner_username,
+			$1 as current_username,
 			m.date_added
 		FROM matches m
-		JOIN users u1 ON m.player1_id = u1.id
-		JOIN users u2 ON m.player2_id = u2.id
-		JOIN users u_current ON u_current.username = $1
-		LEFT JOIN scores s1 ON s1.username = u1.username 
+		LEFT JOIN users u1 ON m.player1_username = u1.username
+		LEFT JOIN users u2 ON m.player2_username = u2.username
+		LEFT JOIN scores s1 ON s1.username = m.player1_username 
 			AND s1.mode = 'multiplayer' 
 			AND s1.recorded_at >= m.date_added 
 			AND s1.recorded_at < m.date_added + INTERVAL '1 hour'
-		LEFT JOIN scores s2 ON s2.username = u2.username 
+		LEFT JOIN scores s2 ON s2.username = m.player2_username 
 			AND s2.mode = 'multiplayer' 
 			AND s2.recorded_at >= m.date_added 
 			AND s2.recorded_at < m.date_added + INTERVAL '1 hour'
-		WHERE u1.username = $1 OR u2.username = $1
+		WHERE m.player1_username = $1 OR m.player2_username = $1
 		ORDER BY m.date_added DESC
 		LIMIT 10
 	`
@@ -113,24 +112,24 @@ func getMatches(db *sql.DB, username string) ([]models.Match, error) {
 	var matches []models.Match
 	for rows.Next() {
 		var (
-			username1     string
-			username2     string
-			displayName1  string
-			displayName2  string
-			score1        float64
-			score2        float64
-			winnerID      sql.NullInt64
-			currentUserID int64
-			dateAdded     string
+			username1       string
+			username2       string
+			displayName1    string
+			displayName2    string
+			score1          float64
+			score2          float64
+			winnerUsername  sql.NullString
+			currentUsername string
+			dateAdded       string
 		)
 
-		err := rows.Scan(&username1, &username2, &displayName1, &displayName2, &score1, &score2, &winnerID, &currentUserID, &dateAdded)
+		err := rows.Scan(&username1, &username2, &displayName1, &displayName2, &score1, &score2, &winnerUsername, &currentUsername, &dateAdded)
 		if err != nil {
 			return nil, err
 		}
 
 		// Determine if current user is player1 or player2
-		isPlayer1 := username1 == username
+		isPlayer1 := username1 == currentUsername
 
 		var match models.Match
 		if isPlayer1 {
@@ -146,9 +145,9 @@ func getMatches(db *sql.DB, username string) ([]models.Match, error) {
 		}
 
 		// Determine result
-		if !winnerID.Valid {
+		if !winnerUsername.Valid || winnerUsername.String == "" {
 			match.Result = "draw"
-		} else if (isPlayer1 && winnerID.Int64 == currentUserID) || (!isPlayer1 && winnerID.Int64 == currentUserID) {
+		} else if winnerUsername.String == currentUsername {
 			match.Result = "win"
 		} else {
 			match.Result = "loss"
@@ -210,8 +209,7 @@ func getUserStats(db *sql.DB, username string) (*models.Stats, error) {
 	err = db.QueryRow(`
 		SELECT COUNT(*) 
 		FROM matches m
-		JOIN users u ON m.winner_id = u.id
-		WHERE u.username = $1
+		WHERE m.winner_username = $1
 	`, username).Scan(&stats.TotalWins)
 	if err != nil {
 		return nil, err
@@ -221,10 +219,10 @@ func getUserStats(db *sql.DB, username string) (*models.Stats, error) {
 	err = db.QueryRow(`
 		SELECT COUNT(*) 
 		FROM matches m
-		JOIN users u ON (m.player1_id = u.id OR m.player2_id = u.id)
-		WHERE u.username = $1
-		AND m.winner_id IS NOT NULL
-		AND m.winner_id != u.id
+		WHERE (m.player1_username = $1 OR m.player2_username = $1)
+		AND m.winner_username IS NOT NULL
+		AND m.winner_username != ''
+		AND m.winner_username != $1
 	`, username).Scan(&stats.TotalLosses)
 	if err != nil {
 		return nil, err
