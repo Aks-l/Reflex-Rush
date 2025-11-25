@@ -195,8 +195,10 @@ func set_label(text: String):
 	
 func clear():
 	cursor = 0;
+	$BackButton.visible = false
 	clear_leaderboard()
 	load_leaderboards()
+	
 
 ##Handles a new mode being selected and reload the board
 func _on_option_button_item_selected(index: int) -> void:
