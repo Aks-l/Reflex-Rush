@@ -5,11 +5,16 @@ class_name WSHandlers
 static func connect_mm(MM_URL: String) -> WebSocketPeer:
 	var ws = WebSocketPeer.new()
 	
-	var headers = PackedStringArray([])
+	# Set handshake headers including auth
 	if Globals.is_authenticated():
-		headers.append("Authorization: Bearer " + Globals.session_token)
+		ws.handshake_headers = PackedStringArray([
+			"Authorization: Bearer " + Globals.session_token
+		])
+		print("WebSocket connecting with Authorization header")
+	else:
+		print("WebSocket connecting without authentication")
 	
-	var err = ws.connect_to_url(MM_URL, headers)
+	var err = ws.connect_to_url(MM_URL)
 	if err != OK:
 		print("WebSocket connect_to_url failed with error: ", err)
 		return null
