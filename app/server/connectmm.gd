@@ -85,10 +85,9 @@ func _on_ws_msg(msg):
 			MC.mode = msg.get("game_mode", "")
 			print("Match found! Opponent: ", MC.opponent_username, " | Server: ", MC.server_ip, ":", MC.server_port, " | Mode: ", MC.mode)
 
-			# TODO: Record ALL matches (casual + ranked) to limiter here when backend sends "mode" field
-			# var mode = str(msg.get("mode", "casual"))
-			# var is_ranked = (mode == "ranked")
-			# MatchLimiter.new().record_match(is_ranked)
+			# Record match to limiter now that match is actually found
+			var is_ranked = (MC.mode == "versus")  # versus mode is ranked, casual is not
+			MatchLimiter.record_match(is_ranked)
 
 			status.text = "Match found! Joining server…"
 			_connect_to_game_server()

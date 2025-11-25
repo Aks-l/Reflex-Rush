@@ -1,5 +1,4 @@
-class_name MatchLimiter
-extends RefCounted
+extends Node
 
 const SAVE_PATH := "user://match_limits.json"
 const TOTAL_LIMIT := 20

@@ -1,6 +1,5 @@
 extends Control
 
-var _match_limiter: MatchLimiter
 var auth_screen_instance = null
 
 @onready var single_player_button: Button = $VBoxContainer/SinglePlayerButton
@@ -15,7 +14,6 @@ var auth_screen_instance = null
 
 
 func _ready() -> void:
-	_match_limiter = MatchLimiter.new()
 	_update_limit_display()
 	_update_button_states()
 	_update_auth_ui()
@@ -41,7 +39,7 @@ func _on_quit_pressed() -> void:
 
 ##Handle Single Player button press
 func _on_single_player_button_pressed() -> void:
-	_match_limiter.record_match(false)
+	MatchLimiter.record_match(false)
 	
 	var p := load("res://game.tscn") as PackedScene
 	var game := p.instantiate()
@@ -55,10 +53,6 @@ func _on_single_player_button_pressed() -> void:
 
 ##Handle Multiplayer button press
 func _on_multiplayer_pressed() -> void:
-	# TODO: Move limiter recording to connectmm.gd when match_found is received
-	# Should count ALL matches (casual + ranked) when match is actually found (not when queuing)
-	# Backend needs to send "mode" field in match_found message to pass correct is_ranked parameter
-	_match_limiter.record_match(true)  # Temporary: assumes ranked until TODO is fixed
 	get_tree().change_scene_to_file("res://server/multiplayer.tscn")
 
 ##Handle How To Play button press
@@ -72,13 +66,13 @@ func _on_stats_button_pressed() -> void:
 ##Update the limit display label
 func _update_limit_display() -> void:
 	if limit_label:
-		var total_left := _match_limiter.get_total_remaining()
-		var ranked_left := _match_limiter.get_ranked_remaining()
+		var total_left := MatchLimiter.get_total_remaining()
+		var ranked_left := MatchLimiter.get_ranked_remaining()
 		limit_label.text = "Daily matches left: %d\nRanked matches left: %d" % [total_left, ranked_left]
 
 ##Update button enabled/disabled states
 func _update_button_states() -> void:
-	var can_play_any := _match_limiter.can_play_any()
+	var can_play_any := MatchLimiter.can_play_any()
 	
 	if single_player_button:
 		single_player_button.disabled = not can_play_any
