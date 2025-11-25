@@ -13,7 +13,8 @@ func _build_headers(additional_headers: Array = []) -> Array:
 	var headers = []
 	
 	if Globals.is_authenticated():
-		headers.append("Authorization: Bearer " + Globals.session_token)
+		var auth_header = "Authorization: Bearer " + Globals.session_token
+		headers.append(auth_header)
 	
 	for header in additional_headers:
 		headers.append(header)
