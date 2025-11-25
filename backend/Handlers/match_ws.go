@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"authmodule/pkg/authmodule"
+
 	"nhooyr.io/websocket"
 
 	mm "backend-API/matchmaking"
@@ -19,11 +20,11 @@ import (
 
 type wsIn struct {
 	// General fields
-	Type      string  `json:"type"`
-	Mode      string  `json:"game_mode,omitempty"`
+	Type string `json:"type"`
+	Mode string `json:"game_mode,omitempty"`
 
 	// General multiplayer fields
-	NewScore  float32 `json:"new_score,omitempty"`
+	NewScore float32 `json:"new_score,omitempty"`
 
 	// Versus mode fields
 	Timestamp float64 `json:"timestamp,omitempty"`
@@ -33,16 +34,16 @@ type wsIn struct {
 }
 
 type wsOut struct {
-	Type       string  `json:"type"`
-	Info       string  `json:"info,omitempty"`
+	Type string `json:"type"`
+	Info string `json:"info,omitempty"`
 
-	Mode       string  `json:"game_mode,omitempty"`
+	Mode string `json:"game_mode,omitempty"`
 
 	// match_found
-	GameID         int64  `json:"game_id,omitempty"`
+	GameID          int64  `json:"game_id,omitempty"`
 	Player1Username string `json:"player1_username,omitempty"`
 	Player2Username string `json:"player2_username,omitempty"`
-	Seed           int64  `json:"seed,omitempty"`
+	Seed            int64  `json:"seed,omitempty"`
 
 	// score_update fanout
 	FromUsername string  `json:"from_username,omitempty"`
@@ -53,7 +54,7 @@ type wsOut struct {
 	CoordX    float64 `json:"coordx,omitempty"`
 	CoordY    float64 `json:"coordy,omitempty"`
 	// emotes
-	EmoteID   int64   `json:"emote_id,omitempty"`
+	EmoteID int64 `json:"emote_id,omitempty"`
 }
 
 // --------- connection + registries ---------
@@ -112,8 +113,12 @@ func unregisterWaiting(username string, c *client) {
 
 func registerInGame(p1, p2 string, c1, c2 *client) {
 	ingame.Lock()
-	if c1 != nil { ingame.m[p1] = c1 }
-	if c2 != nil { ingame.m[p2] = c2 }
+	if c1 != nil {
+		ingame.m[p1] = c1
+	}
+	if c2 != nil {
+		ingame.m[p2] = c2
+	}
 	ingame.Unlock()
 
 	opponent.Lock()
@@ -138,8 +143,8 @@ func unregisterInGame(username string, c *client) {
 
 // WSMux upgrades to WS, then routes per-message by "type".
 // Supported types:
-//  - "queue_me": enqueue player and try to match; pushes "queued" or "match_found"
-//  - "update_score": relays to the opponent if in a match (and can update DB if you want)
+//   - "queue_me": enqueue player and try to match; pushes "queued" or "match_found"
+//   - "update_score": relays to the opponent if in a match (and can update DB if you want)
 func WSMux(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Authenticate user from context (set by AuthMiddleware)
@@ -208,13 +213,13 @@ func WSMux(db *sql.DB) http.HandlerFunc {
 				// try immediate match
 				game, err := mm.GetMatch(ctx, db)
 				switch {
-					case err != nil:
-					    log.Printf("GetMatch error: %T: %v", err, err)
-					case game == nil:
-					    log.Print("GetMatch: no match available (nil, nil)")
-					default:
-					    log.Printf("GetMatch: matched %s vs %s (mode=%s)", game.Player1Username, game.Player2Username, game.Mode)
-					}
+				case err != nil:
+					log.Printf("GetMatch error: %T: %v", err, err)
+				case game == nil:
+					log.Print("GetMatch: no match available (nil, nil)")
+				default:
+					log.Printf("GetMatch: matched %s vs %s (mode=%s)", game.Player1Username, game.Player2Username, game.Mode)
+				}
 				if err != nil {
 					_ = c.sendJSON(wsOut{Type: "error", Info: "match_failed"})
 					return
@@ -270,7 +275,6 @@ func WSMux(db *sql.DB) http.HandlerFunc {
 						CoordY:       in.CoordY,
 					})
 				}
-			
 
 			case "emote":
 				// lookup opponent
@@ -307,7 +311,7 @@ func WSMux(db *sql.DB) http.HandlerFunc {
 				}
 			}
 		}
-	} 	
+	}
 }
 
 // notifyBoth now also moves both connections into in-game maps.
@@ -340,7 +344,9 @@ func notifyBoth(g *mm.Game) {
 
 // helper: is a player currently in ingame map?
 func isPlayerInGame(username string) bool {
-	if username == "" { return false }
+	if username == "" {
+		return false
+	}
 	ingame.Lock()
 	_, ok := ingame.m[username]
 	ingame.Unlock()
