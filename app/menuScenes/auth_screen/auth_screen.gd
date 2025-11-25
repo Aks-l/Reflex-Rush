@@ -66,7 +66,10 @@ func _on_login_pressed():
 
 ##Handle successful request
 func _on_request_done(data, has_error: bool = false):
+	print("Auth screen _on_request_done called: has_error= %s, data= %s" % [has_error, data])
+	
 	if has_error:
+		print("Auth screen: has_error is true, returning early")
 		return
 	
 	if _is_login:
@@ -84,7 +87,7 @@ func _on_request_done(data, has_error: bool = false):
 			Globals.session_expires_at = data.get("sessionExpiresAt", 0)
 			Globals.refresh_expires_at = data.get("refreshExpiresAt", 0)
 			
-			print("Login successful! User: ", Globals.username)
+			print("Login successful! User: %s" % Globals.username)
 			
 			#Close auth screen
 			queue_free()
