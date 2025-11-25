@@ -11,8 +11,16 @@ static func connect_mm(MM_URL: String) -> WebSocketPeer:
 			"Authorization: Bearer " + Globals.session_token
 		])
 		print("WebSocket connecting with Authorization header")
+		print("  Token (first 30 chars): ", Globals.session_token.substr(0, 30))
+		print("  Session expires at: ", Globals.session_expires_at)
+		print("  Current time: ", Time.get_unix_time_from_system())
+		print("  Is valid: ", Globals.is_authenticated())
 	else:
 		print("WebSocket connecting without authentication")
+		print("  Token empty: ", Globals.session_token.is_empty())
+		print("  Expires at: ", Globals.session_expires_at)
+	
+	print("WebSocket URL: ", MM_URL)
 	
 	var err = ws.connect_to_url(MM_URL)
 	if err != OK:
