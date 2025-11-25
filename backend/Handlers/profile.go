@@ -74,7 +74,11 @@ func getProfile(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 	}
 }
 
-// Gets the last 10 matches the user played from the database, and returns them as a slice of Match structs.
+// Gets the last 10 matches the user played from the database, and returns them as a slice of Match structs
+//
+// Params:
+//  - db: database connection
+//  - username: the username of the user whose matches to fetch
 func getMatches(db *sql.DB, username string) ([]models.Match, error) {
 	query := `
 		SELECT 
@@ -165,12 +169,22 @@ func getMatches(db *sql.DB, username string) ([]models.Match, error) {
 	return matches, nil
 }
 
-// Formats a float64 score to a string with two decimal places.
+// Formats a float64 score to a string with two decimal places
+//
+// Params:
+//  - score: the score to format
 func formatScore(score float64) string {
 	return fmt.Sprintf("%.2f", score)
 }
 
-// Gets the stats for a user from the database.
+// Gets the stats for a user from the database
+//
+// Params:
+//  - db: database connection
+//  - username: the username of the user whose stats to fetch
+//
+// Possible errors:
+//  - sql.ErrNoRows: if the user has no stats
 func getUserStats(db *sql.DB, username string) (*models.Stats, error) {
 	stats := &models.Stats{}
 
