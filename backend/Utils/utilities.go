@@ -9,11 +9,9 @@ import (
 
 // ErrorResponse represents a standard JSON error response
 type ErrorResponse struct {
-	Error string `json:"error"`		// Error message
-	Status int   `json:"status"`	// HTTP status code
+	Error  string `json:"error"`  // Error message
+	Status int    `json:"status"` // HTTP status code
 }
-
-
 
 // logError logs detailed error information
 // Params:
@@ -39,7 +37,7 @@ func WriteJSONError(w http.ResponseWriter, message string, statusCode int) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(statusCode)
 	_ = json.NewEncoder(w).Encode(ErrorResponse{
-		Error: message,
+		Error:  message,
 		Status: statusCode,
 	})
 }

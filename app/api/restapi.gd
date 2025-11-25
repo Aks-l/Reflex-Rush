@@ -1,8 +1,8 @@
 extends Node
 
 @onready var http := $HTTPRequest
-
-signal request_done(data)
+# paramters: a json body and a bool indicating if there where any errors
+signal request_done(data, has_error: bool)
 signal request_error(error_message: String, status_code: int)
 
 # Retry state for 401 handling
@@ -58,8 +58,17 @@ func unauth_request(url: String, data: Dictionary, method: HTTPClient.Method) ->
 		push_error("Unauthenticated request failed: %s" % err)
 
 ##Handle completed HTTP requests		
+
+## Occurs when a http request completes or timeouts
+## always emits a request_done singal with some data and a bool indicating wheter an error occured or not
 func _on_http_request_request_completed(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	if result != HTTPRequest.RESULT_SUCCESS:
+		match result:
+			HTTPRequest.RESULT_TIMEOUT:
+				emit_signal("request_done",{"error": " Internal server error"},true)
+			_:
+				emit_signal("request_done",{"error": " Unresolved error"},true)
+				push_error()
 		push_error("Request failed with result: %s" % result)
 		emit_signal("request_error", "Request failed", 0)
 		return
@@ -73,6 +82,7 @@ func _on_http_request_request_completed(result: int, response_code: int, _header
 		else:
 			print("Cannot retry, no refresh token available")
 			emit_signal("request_error", "Authentication expired", 401)
+			emit_signal("request_done", {"error": "Authentication expired"}, true)
 			_pending_request.clear()
 			return
 	
@@ -82,11 +92,14 @@ func _on_http_request_request_completed(result: int, response_code: int, _header
 	if json == null:
 		push_error("Failed to parse JSON: %s" % body_text)
 		emit_signal("request_error", "Invalid JSON response", response_code)
+		emit_signal("request_done", {"error": "Internal server error"}, true)
 	else:
 		if response_code >= 400:
 			var error_msg = json.get("error", "Request failed")
 			emit_signal("request_error", error_msg, response_code)
-		emit_signal("request_done", json)
+			emit_signal("request_done", json, true)
+		else:
+			emit_signal("request_done", json, false)
 	
 	_pending_request.clear()
 

@@ -65,7 +65,10 @@ func _on_login_pressed():
 	http_node.unauth_request(Globals.backend_ip + "/auth/login", body, HTTPClient.METHOD_POST)
 
 ##Handle successful request
-func _on_request_done(data):
+func _on_request_done(data, has_error: bool = false):
+	if has_error:
+		return
+	
 	if _is_login:
 		#Handle login response
 		login_button.disabled = false

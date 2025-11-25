@@ -117,7 +117,7 @@ func createScore(db *sql.DB) http.HandlerFunc {
 				return
 			}
 
-			util.WriteJSONResponse(w, map[string]string{"status": "score created"}, http.StatusCreated)
+			util.WriteJSONResponse(w, map[string]string{"status": "score created", "id": fmt.Sprintf("%d", scoreID)}, http.StatusCreated)
 
 		default:
 			util.WriteJSONError(w, "method not allowed", http.StatusMethodNotAllowed)

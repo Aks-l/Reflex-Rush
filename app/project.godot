@@ -23,6 +23,7 @@ UIManager="*res://ui/ui_manager/ui_manager.tscn"
 EmoteHandler="*res://ui/emote_manager/EmoteHandler.gd"
 Globals="*res://autoload/globals.gd"
 MatchLimiter="*res://autoload/match_limiter.gd"
+SoundManager="*res://game/soundManager/sound_manager.tscn"
 
 [display]
 
