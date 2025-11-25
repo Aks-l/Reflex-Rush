@@ -121,5 +121,37 @@ func _on_auth_screen_closed() -> void:
 
 ##Logout and clear authentication
 func _on_logout_button_pressed() -> void:
+	if Globals.is_authenticated() and not Globals.refresh_token.is_empty():
+		var http_request = HTTPRequest.new()
+		add_child(http_request)
+		http_request.request_completed.connect(_on_logout_completed)
+		
+		var body = JSON.stringify({"refreshToken": Globals.refresh_token})
+		var headers = [
+			"Content-Type: application/json",
+			"Authorization: Bearer " + Globals.session_token
+		]
+		
+		var error = http_request.request(Globals.backend_ip + "/auth/logout", headers, HTTPClient.METHOD_POST, body)
+		if error != OK:
+			print("Failed to send logout request")
+			http_request.queue_free()
+			Globals.clear_auth()
+			_update_auth_ui()
+	else:
+		Globals.clear_auth()
+		_update_auth_ui()
+
+func _on_logout_completed(result: int, response_code: int, headers: PackedStringArray, body: PackedByteArray) -> void:
+	var http_request = get_node("HTTPRequest")
+	if http_request:
+		http_request.queue_free()
+	
+	# Clear local auth regardless of server response
 	Globals.clear_auth()
 	_update_auth_ui()
+	
+	if response_code == 200:
+		print("Logged out successfully")
+	else:
+		print("Logout request failed: ", response_code)
