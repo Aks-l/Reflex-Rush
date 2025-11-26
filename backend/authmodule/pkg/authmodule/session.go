@@ -272,6 +272,13 @@ func (s *InMemorySessionStore) Create(session *Session) (string, error) {
 	}
 
 	s.sessions[token] = session
+	if Logger != nil {
+		tokenPreview := token
+		if len(token) > 20 {
+			tokenPreview = token[:20]
+		}
+		Logger.Printf("Session created: token=%s, user=%s, total_sessions=%d", tokenPreview, session.Username, len(s.sessions))
+	}
 	return token, nil
 }
 
@@ -283,7 +290,21 @@ func (s *InMemorySessionStore) Get(token string) (*Session, bool) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 
+	tokenPreview := token
+	if len(token) > 20 {
+		tokenPreview = token[:20]
+	}
+
 	session, ok := s.sessions[token]
+	if Logger != nil {
+		if !ok {
+			Logger.Printf("Session lookup: token=%s NOT FOUND, total_sessions=%d", tokenPreview, len(s.sessions))
+		} else if session.IsExpired() {
+			Logger.Printf("Session lookup: token=%s EXPIRED, user=%s", tokenPreview, session.Username)
+		} else {
+			Logger.Printf("Session lookup: token=%s FOUND, user=%s", tokenPreview, session.Username)
+		}
+	}
 	if !ok || session.IsExpired() {
 		return nil, false
 	}
