@@ -79,15 +79,26 @@ func _on_request_done(data, has_error: bool = false):
 		_is_login = false
 		
 		if data:
+			#Clear previous auth data
+			print("Before clearing - old token (first 20): %s, old user: %s" % [Globals.session_token.substr(0, 20) if not Globals.session_token.is_empty() else "EMPTY", Globals.username])
+			Globals.clear_auth()
+			
 			#Store session token and user info
-			Globals.session_token = data.get("sessionToken", "")
+			var new_token = data.get("sessionToken", "")
+			var new_username = data.get("username", "")
+			
+			Globals.session_token = new_token
 			Globals.refresh_token = data.get("refreshToken", "")
-			Globals.username = data.get("username", "")
+			Globals.username = new_username
 			Globals.is_admin = data.get("isAdmin", false)
 			Globals.session_expires_at = data.get("sessionExpiresAt", 0)
 			Globals.refresh_expires_at = data.get("refreshExpiresAt", 0)
 			
 			print("Login successful! User: %s" % Globals.username)
+			print("  Updated Token stored (first 30 chars): %s" % new_token.substr(0, 30))
+			print("  Globals.session_token (first 30): %s" % Globals.session_token.substr(0, 30))
+			print("  Expires at: %s" % Globals.session_expires_at)
+			print("  Match: %s" % (new_token == Globals.session_token))
 			
 			#Close auth screen
 			queue_free()
