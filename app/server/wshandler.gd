@@ -8,7 +8,7 @@ static func connect_mm(MM_URL: String) -> WebSocketPeer:
 	# Set handshake headers including auth
 	if Globals.is_authenticated():
 		ws.handshake_headers = PackedStringArray([
-			"Authorization: Bearer " + Globals.session_token
+			"Authorization: " + Globals.session_token
 		])
 		print("WebSocket connecting with Authorization header")
 		print("  Token (first 30 chars): ", Globals.session_token.substr(0, 30))
