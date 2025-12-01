@@ -9,8 +9,8 @@ import (
 type contextKey string
 
 const (
-	usernameKey contextKey = "username"
-	isAdminKey  contextKey = "isAdmin"
+	usernameKey  contextKey = "username"
+	isAdminKey   contextKey = "isAdmin"
 	authErrorKey contextKey = "authError"
 )
 
@@ -25,16 +25,16 @@ func (a *AuthModule) AuthMiddlewareWithErrorHandler(errorHandler AuthErrorHandle
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		token := r.Header.Get("Authorization")
 		session, err := a.ValidateSession(token)
-		
+
 		if err != nil {
 			errorHandler.HandleAuthError(w, r, err)
 			return
 		}
-		
+
 		// Store user info in context
 		ctx := context.WithValue(r.Context(), usernameKey, session.Username)
 		ctx = context.WithValue(ctx, isAdminKey, session.IsAdmin)
-		
+
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})
 }
@@ -45,7 +45,7 @@ func (a *AuthModule) AuthMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		token := r.Header.Get("Authorization")
 		session, err := a.ValidateSession(token)
-		
+
 		var ctx context.Context
 		if err != nil {
 			// Store error in context
@@ -55,7 +55,7 @@ func (a *AuthModule) AuthMiddleware(next http.Handler) http.Handler {
 			ctx = context.WithValue(r.Context(), usernameKey, session.Username)
 			ctx = context.WithValue(ctx, isAdminKey, session.IsAdmin)
 		}
-		
+
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})
 }
