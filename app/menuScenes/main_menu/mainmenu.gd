@@ -4,13 +4,13 @@ var auth_screen_instance = null
 
 @onready var single_player_button: Button = $VBoxContainer/SinglePlayerButton
 @onready var multiplayer_button: Button = $VBoxContainer/GenericButton
-@onready var limit_label: Label = $LimitLabel
+@onready var limit_label: Label = $VBoxContainer/VBoxContainer/LimitLabel
 
 #Auth UI
-@onready var login_button: Button = get_node_or_null("AuthContainer/LoginButton")
-@onready var logged_in_container: HBoxContainer = get_node_or_null("AuthContainer/LoggedInContainer")
-@onready var username_label: Label = get_node_or_null("AuthContainer/LoggedInContainer/UsernameLabel")
-@onready var logout_button: Button = get_node_or_null("AuthContainer/LoggedInContainer/LogoutButton")
+@onready var login_button: Button = get_node_or_null("VBoxContainer/VBoxContainer/AuthContainer/LoginButton")
+@onready var logged_in_container: HBoxContainer = get_node_or_null("VBoxContainer/VBoxContainer/AuthContainer/LoggedInContainer")
+@onready var username_label: Label = get_node_or_null("VBoxContainer/VBoxContainer/AuthContainer/LoggedInContainer/UsernameLabel")
+@onready var logout_button: Button = get_node_or_null("VBoxContainer/VBoxContainer/AuthContainer/LoggedInContainer/LogoutButton")
 
 
 func _ready() -> void:
@@ -139,7 +139,7 @@ func _on_logout_button_pressed() -> void:
 		Globals.clear_auth()
 		_update_auth_ui()
 
-func _on_logout_completed(result: int, response_code: int, headers: PackedStringArray, body: PackedByteArray) -> void:
+func _on_logout_completed(_result: int, response_code: int, _headers: PackedStringArray, _body: PackedByteArray) -> void:
 	var http_request = get_node("HTTPRequest")
 	if http_request:
 		http_request.queue_free()
