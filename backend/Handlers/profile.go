@@ -8,6 +8,7 @@ import (
 	"database/sql"
 	"fmt"
 	"net/http"
+	"strings"
 )
 
 // ProfileHandler: returns an HTTP handler function that serves the profile endpoint.
@@ -29,11 +30,12 @@ func ProfileHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		switch r.Method {
 		case http.MethodGet:
-			if r.PathValue("friends") != "" {
+			// Check if path ends with /friends
+			if strings.HasSuffix(r.URL.Path, "/friends") {
 				getFriends(w, r, db)
-			} else {
-				getProfile(w, r, db)
+				return
 			}
+			getProfile(w, r, db)
 
 		default:
 			util.LogInfo(fmt.Sprintf("Profile: method not allowed: %s", r.Method))
@@ -193,13 +195,13 @@ func getMatches(db *sql.DB, username string) ([]models.Match, error) {
 	var matches []models.Match
 	for rows.Next() {
 		var (
-			username1       string
-			username2       string
-			displayName1    string
-			displayName2    string
-			gameMode        string
-			winnerUsername  sql.NullString
-			dateAdded       string
+			username1      string
+			username2      string
+			displayName1   string
+			displayName2   string
+			gameMode       string
+			winnerUsername sql.NullString
+			dateAdded      string
 		)
 
 		err := rows.Scan(&username1, &username2, &displayName1, &displayName2, &gameMode, &winnerUsername, &dateAdded)
@@ -249,7 +251,7 @@ func getMatches(db *sql.DB, username string) ([]models.Match, error) {
 // Formats a float64 score to a string with two decimal places
 //
 // Params:
-//  - score: the score to format
+//   - score: the score to format
 func formatScore(score float64) string {
 	return fmt.Sprintf("%.2f", score)
 }
@@ -257,11 +259,11 @@ func formatScore(score float64) string {
 // Gets the stats for a user from the database
 //
 // Params:
-//  - db: database connection
-//  - username: the username of the user whose stats to fetch
+//   - db: database connection
+//   - username: the username of the user whose stats to fetch
 //
 // Possible errors:
-//  - sql.ErrNoRows: if the user has no stats
+//   - sql.ErrNoRows: if the user has no stats
 func getUserStats(db *sql.DB, username string) (*models.Stats, error) {
 	stats := &models.Stats{}
 
