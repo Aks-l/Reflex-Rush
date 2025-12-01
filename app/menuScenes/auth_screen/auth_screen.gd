@@ -119,7 +119,7 @@ func _on_request_done(data, has_error: bool = false):
 		_on_login_pressed()
 
 ##Handle request error
-func _on_request_error(error_message: String, status_code: int):
+func _on_request_error(error_message: String, _status_code: int):
 	if _is_login:
 		login_button.disabled = false
 		login_button.text = "Login"

@@ -48,11 +48,16 @@ theme = SubResource("Theme_y3was")
 theme_override_constants/side_margin = 8
 theme_override_styles/panel = SubResource("StyleBoxFlat_em4he")
 theme_override_styles/tabbar_background = SubResource("StyleBoxFlat_b7xwc")
-current_tab = 0
+current_tab = 1
 
 [node name="Login" type="MarginContainer" parent="VBoxContainer/TabContainer"]
+visible = false
 layout_mode = 2
 theme = SubResource("Theme_b7xwc")
+theme_override_constants/margin_left = 50
+theme_override_constants/margin_top = 25
+theme_override_constants/margin_right = 50
+theme_override_constants/margin_bottom = 25
 metadata/_tab_index = 0
 
 [node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/TabContainer/Login"]
@@ -61,7 +66,7 @@ theme_override_constants/separation = 10
 
 [node name="Username" type="Label" parent="VBoxContainer/TabContainer/Login/VBoxContainer"]
 layout_mode = 2
-text = "Username (max length: 12):"
+text = "Username:"
 
 [node name="username_input" type="LineEdit" parent="VBoxContainer/TabContainer/Login/VBoxContainer"]
 layout_mode = 2
@@ -77,16 +82,15 @@ layout_mode = 2
 placeholder_text = "passord"
 secret = true
 
-[node name="login_button" type="Button" parent="VBoxContainer/TabContainer/Login/VBoxContainer"]
-layout_mode = 2
-text = "Login"
-
 [node name="login_error_label" type="Label" parent="VBoxContainer/TabContainer/Login/VBoxContainer"]
 modulate = Color(1, 0, 0, 1)
 layout_mode = 2
 
+[node name="login_button" type="Button" parent="VBoxContainer/TabContainer/Login/VBoxContainer"]
+layout_mode = 2
+text = "Login"
+
 [node name="Register" type="MarginContainer" parent="VBoxContainer/TabContainer"]
-visible = false
 layout_mode = 2
 theme_override_constants/margin_left = 50
 theme_override_constants/margin_top = 25
