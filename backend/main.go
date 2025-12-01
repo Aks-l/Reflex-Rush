@@ -55,20 +55,23 @@ func main() {
 	// Health routes
 	mux.HandleFunc("/health", handlers.Health())
 	mux.HandleFunc("/db/health", handlers.DBPing(db))
+	mux.HandleFunc("/v1/health", handlers.Health())
+	mux.HandleFunc("/v1/db/health", handlers.DBPing(db))
 
 	// API Documentation
 	mux.HandleFunc("/docs", handlers.ScalarHandler())
+	mux.HandleFunc("/v1/docs", handlers.ScalarHandler())
 
 	// Auth endpoints
-	mux.HandleFunc("/auth/login", auth.LoginHandler)
-	mux.HandleFunc("/auth/refresh", auth.RefreshHandler)
-	mux.HandleFunc("/auth/logout", auth.LogoutHandler)
+	mux.HandleFunc("/v1/auth/login", auth.LoginHandler)
+	mux.HandleFunc("/v1/auth/refresh", auth.RefreshHandler)
+	mux.HandleFunc("/v1/auth/logout", auth.LogoutHandler)
 
 	// Auth error handler for protected routes
 	authErrorHandler := middleware.SimpleAuthErrorHandler{}
 
 	// Public API routes (no auth required)
-	mux.HandleFunc("/users", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/v1/users", func(w http.ResponseWriter, r *http.Request) {
 		// POST (registration) is public, GET requires auth, DELETE/PUT/PATCH require admin
 		switch r.Method {
 		case http.MethodPost:
@@ -82,14 +85,16 @@ func main() {
 		}
 	})
 
-	mux.HandleFunc("/users/count", handlers.CountUsers(db))
-	mux.HandleFunc("/leaderboard", handlers.LeaderboardHandler(db))
-	mux.HandleFunc("/leaderboard/{period}/", handlers.LeaderboardHandler(db))
-	mux.HandleFunc("/profile/{username}/", handlers.ProfileHandler(db))
+	mux.HandleFunc("/v1/users/count", handlers.CountUsers(db))
+	mux.HandleFunc("/v1/leaderboard", handlers.LeaderboardHandler(db))
+	mux.HandleFunc("/v1/leaderboard/", handlers.LeaderboardHandler(db))
+	mux.HandleFunc("/v1/leaderboard/{period}/", handlers.LeaderboardHandler(db))
+	mux.HandleFunc("/v1/profile/{username}/", handlers.ProfileHandler(db))
+	mux.HandleFunc("/v1/profile/{username}/friends", handlers.ProfileHandler(db))
 
 	// Protected API routes (auth required)
 	// Score submission requires auth and ownership verification, PUT/DELETE require admin
-	mux.HandleFunc("/scores/", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/v1/scores/", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodPost {
 			// POST requires auth + user must submit their own score
 			auth.AuthMiddlewareWithErrorHandler(authErrorHandler,
@@ -103,7 +108,7 @@ func main() {
 		}
 	})
 
-	mux.HandleFunc("/scores/{id}/", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/v1/scores/{id}/", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodGet {
 			auth.AuthMiddlewareWithErrorHandler(authErrorHandler, handlers.ScoreHandler(db)).ServeHTTP(w, r)
 		} else {
@@ -113,7 +118,8 @@ func main() {
 		}
 	})
 
-	mux.Handle("/ws/match", auth.AuthMiddlewareWithErrorHandler(authErrorHandler, http.HandlerFunc(handlers.WSMux(db))))
+	// Matchmaking WebSocket route
+	mux.Handle("/v1/ws/match", auth.AuthMiddlewareWithErrorHandler(authErrorHandler, http.HandlerFunc(handlers.WSMux(db))))
 
 	// Log all requests
 	loggedHandler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

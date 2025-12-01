@@ -1,8 +1,8 @@
 extends Node
 
 # API Configuration
-const backend_ip = "http://10.212.175.80"
-const ws_ip = "ws://10.212.175.80/ws/match"
+const backend_ip = "http://10.212.175.80/v1"
+const ws_ip = "ws://10.212.175.80/v1/ws/match"
 
 # Authentication data
 var session_token: String = ""

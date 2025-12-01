@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://bl67lxilfu1t8"]
+[gd_scene load_steps=14 format=3 uid="uid://bl67lxilfu1t8"]
 
 [ext_resource type="Script" uid="uid://cc30cfi1kw632" path="res://menuScenes/leaderboard/leader_board.gd" id="1_4rx8u"]
 [ext_resource type="PackedScene" uid="uid://dn7b3d4uuhsug" path="res://menuScenes/components/generic_button/generic_button.tscn" id="1_cxxxr"]
@@ -10,6 +10,7 @@
 [ext_resource type="StyleBox" path="res://themes/button_styles/button_pressed.tres" id="6_66ow3"]
 [ext_resource type="StyleBox" uid="uid://bpeb8lms7daue" path="res://themes/button_styles/button_hover.tres" id="6_275mr"]
 [ext_resource type="StyleBox" uid="uid://tnx2ukxcvrc0" path="res://themes/popuppanel.tres" id="9_o1vnq"]
+[ext_resource type="StyleBox" uid="uid://kca46rqf837i" path="res://themes/Buttonflat.tres" id="11_ednfg"]
 
 [sub_resource type="Theme" id="Theme_1ldrf"]
 resource_local_to_scene = true
@@ -22,6 +23,18 @@ Button/styles/normal = ExtResource("5_qi0hm")
 Button/styles/pressed = ExtResource("6_66ow3")
 PopupMenu/styles/hover = ExtResource("9_o1vnq")
 PopupMenu/styles/panel = ExtResource("9_o1vnq")
+
+[sub_resource type="Theme" id="Theme_bdp65"]
+resource_local_to_scene = true
+Button/colors/font_color = Color(1, 1, 1, 1)
+Button/colors/font_hover_color = Color(1, 1, 1, 1)
+Button/colors/font_pressed_color = Color(0.9, 0.9, 0.9, 1)
+Button/fonts/font = ExtResource("5_kevwl")
+Button/styles/hover = ExtResource("6_275mr")
+Button/styles/normal = ExtResource("5_qi0hm")
+Button/styles/pressed = ExtResource("6_66ow3")
+PopupMenu/styles/hover = ExtResource("6_275mr")
+PopupMenu/styles/panel = ExtResource("11_ednfg")
 
 [node name="leaderBoard" type="Control"]
 layout_mode = 3
@@ -178,8 +191,34 @@ text = "Loading leaderboard ...
 "
 horizontal_alignment = 1
 
+[node name="NextButton" parent="." instance=ExtResource("1_cxxxr")]
+visible = false
+layout_mode = 1
+offset_left = 121.00003
+offset_top = 292.0
+offset_right = 321.0
+offset_bottom = 355.0
+scale = Vector2(0.4, 0.4)
+theme = SubResource("Theme_bdp65")
+text = "Next
+"
+
+[node name="BackButton" parent="." instance=ExtResource("1_cxxxr")]
+visible = false
+layout_mode = 1
+offset_left = 121.00003
+offset_top = 325.0
+offset_right = 321.0
+offset_bottom = 388.0
+scale = Vector2(0.4, 0.4)
+theme = SubResource("Theme_bdp65")
+text = "Back
+"
+
 [connection signal="pressed" from="BottomMargin/Return" to="." method="_on_return_pressed"]
 [connection signal="tab_changed" from="TabContainer" to="." method="_on_tab_container_tab_changed"]
 [connection signal="request_done" from="restapi" to="." method="_on_restapi_request_done"]
 [connection signal="item_selected" from="Modecontainer/OptionButton" to="." method="_on_option_button_item_selected"]
 [connection signal="item_selected" from="periodContainer/PeriodOptionButton" to="." method="_on_period_option_button_item_selected"]
+[connection signal="pressed" from="NextButton" to="." method="_on_next_button_pressed"]
+[connection signal="pressed" from="BackButton" to="." method="_on_back_button_pressed"]

@@ -19,14 +19,15 @@ class PlayerEntry:
 @onready var local: VBoxContainer = $TabContainer/Local/MarginContainer/LocalContainer
 @onready var tab_container = $TabContainer
 @onready var empty_state_label = $emptyboardlabel
+@onready var next_button = $NextButton
 
 var board_index := 0
 var start_tab := 0
 var current_tab := 0
 var cursor := 0
 
-#TODO: hardcoded for now
-var limit = "40"
+## How many entries can be loaded at once
+var limit: String = "20"
 var current_mode = "singleplayer" #Default starting board
 var current_period = "dailyscores"
 
@@ -68,16 +69,22 @@ func load_leaderboards() -> void:
 	 # @see _on_restapi_request_done for usage of boardindex
 	board_index = 0
 	#set_label("Loading leaderboard ...")
-	http_node.get_request(Globals.backend_ip+"/leaderboard/"+current_period+"/?mode="+current_mode+"&limit="+limit)
+	http_node.get_request(
+		Globals.backend_ip+"/leaderboard/"+current_period+"/?mode="
+		+current_mode+"&limit="+limit+"&cursor="+str(cursor))
 	await query_done
 	http_node.get_request(
-	Globals.backend_ip+"/leaderboard/"+current_period+"/?mode="+current_mode+"&username="+Globals.username+"&limit="+limit)
+		Globals.backend_ip+"/leaderboard/"+current_period+"/?mode="+current_mode+
+		"&username="+Globals.username+"&limit="+limit+"&cursor="+str(cursor))
 	check_for_empty_tab(start_tab)
 
 ##Populate the leaderboard UI with player data
 func populate_leaderboard(players_data: Array[PlayerEntry],board: VBoxContainer) -> void:
 	var i: int = 0
-	while i < players_data.size():
+	var size = int(limit)
+	if players_data.size() < int(limit):
+		size = players_data.size()
+	while i < size:
 		var player: PlayerEntry = players_data[i]
 		var entry: Control = entry_scene.instantiate()
 		var rank_lbl: Label = entry.get_node("Rank") as Label
@@ -85,8 +92,7 @@ func populate_leaderboard(players_data: Array[PlayerEntry],board: VBoxContainer)
 		var score_lbl: Label = entry.get_node("Score") as Label
 		var country_lbl: Label = entry.get_node("Country/CountryLabel") as Label
 
-
-		rank_lbl.text = str(i + 1)
+		rank_lbl.text = str(cursor + i + 1)
 		name_lbl.text = player.name
 		score_lbl.text = "%.2f" % player.score
 		country_lbl.text = country_code_to_flag(player.country_code)
@@ -162,7 +168,35 @@ func country_code_to_flag(code: String) -> String:
 	
 	return flag
 
+##Checks if the given tab contains any data, and makes an error message visible if it is
+##@param tab: the index of the tab 0,1,2 ...
+func check_for_empty_tab(tab: int) -> void:
+	var current_tab_objects = tab_container.get_child(tab)
+	# 0 becasue its the scrollcontainers first and only child
+	var marginContainer = current_tab_objects.get_child(0)
+	var vbox = marginContainer.get_child(0)
+	var child_count = vbox.get_child_count()
+	# Works becasue "visible" is a bool
+	empty_state_label.visible = child_count == 0
+	if current_tab == tab:
+		if child_count >= int(limit):
+			next_button.visible = true
+		else:
+			next_button.visible = false
+	#special case for local tab, to never have visible buttons
+	if tab == 1:
+		next_button.visible = false
+		$BackButton.visible = false
 
+##Sets the received text as the "error" labels text and checks if it should be visible or not
+func set_label(text: String):
+	empty_state_label.text = text
+	check_for_empty_tab(current_tab)
+
+func clear():
+	cursor = 0
+	clear_leaderboard()
+	load_leaderboards()
 
 ##Handles a new mode being selected and reload the board
 func _on_option_button_item_selected(index: int) -> void:
@@ -170,8 +204,7 @@ func _on_option_button_item_selected(index: int) -> void:
 		0:  current_mode = "singleplayer"
 		1:  current_mode = "multiplayer"
 		2:  current_mode = "custom"
-	clear_leaderboard()
-	load_leaderboards()
+	clear()
 
 ##Handles a new mode being selected and reload the board
 func _on_period_option_button_item_selected(index: int) -> void:
@@ -179,29 +212,25 @@ func _on_period_option_button_item_selected(index: int) -> void:
 		0:  current_period = "dailyscores"
 		1:  current_period = "monthlyscores"
 		2:  current_period = "yearlyscores"
-	clear_leaderboard()
-	load_leaderboards()
+	clear()
 
 ##Occurs if user switches tabs
 func _on_tab_container_tab_changed(tab: int) -> void:
 	current_tab = tab
+	if cursor != 0:
+		$BackButton.visible = false
+		clear()
 	check_for_empty_tab(current_tab)
 
-##Checks if the given tab contains any data, and makes an error message visible if it is
-##@param tab: the index of the tab 0,1,2 ...
-func check_for_empty_tab(tab: int) -> void:
-	var current_tab = tab_container.get_child(tab)
-	# 0 becasue its the scrollcontainers first and only child
-	var marginContainer = current_tab.get_child(0)
-	var vbox = marginContainer.get_child(0)
-	# Works becasue "visible" is a bool
-	empty_state_label.visible = vbox.get_child_count() == 0
-##Sets the received text as the "error" labels text and checks if it should be visible or not
-func set_label(text: String):
-	empty_state_label.text = text
-	check_for_empty_tab(current_tab)
-	
+func _on_next_button_pressed() -> void:
+	$BackButton.visible = true
+	cursor += int(limit)
+	clear_leaderboard()
+	load_leaderboards()
 
-
-	
-	
+func _on_back_button_pressed() -> void:
+	cursor -= int(limit)
+	clear_leaderboard()
+	load_leaderboards()
+	if cursor <= 0:
+		$BackButton.visible = false
