@@ -6,6 +6,9 @@ const RANKED_LIMIT := 10
 const RESET_HOURS := 24
 
 var _data := {}
+var _server_ranked_left: int = -1  # -1 means not fetched yet
+
+signal ranked_limits_updated(ranked_left: int)
 
 func _init() -> void:
 	_load_data()
@@ -67,10 +70,8 @@ func _check_reset() -> void:
 		_reset_data()
 
 ## Record a match played
-func record_match(is_ranked: bool) -> void:
+func record_match(_is_ranked: bool) -> void:
 	_data["total_played"] = _data.get("total_played", 0) + 1
-	if is_ranked:
-		_data["ranked_played"] = _data.get("ranked_played", 0) + 1
 	_save_data()
 
 ## Get remaining total matches
@@ -79,6 +80,8 @@ func get_total_remaining() -> int:
 
 ## Get remaining ranked matches
 func get_ranked_remaining() -> int:
+	if _server_ranked_left >= 0:
+		return _server_ranked_left
 	return max(0, RANKED_LIMIT - _data.get("ranked_played", 0))
 
 ## Check if can play any match
@@ -88,3 +91,34 @@ func can_play_any() -> bool:
 ## Check if can play ranked match
 func can_play_ranked() -> bool:
 	return get_total_remaining() > 0 and get_ranked_remaining() > 0
+
+##Fetch ranked limits from server
+func fetch_ranked_limits() -> void:
+	if not Globals.is_authenticated() or Globals.username.is_empty():
+		return
+	
+	var http := HTTPRequest.new()
+	add_child(http)
+	http.request_completed.connect(_on_ranked_limits_response.bind(http))
+	
+	var headers := ["Content-Type: application/json", Globals.get_auth_header()]
+	var url := Globals.backend_ip + "/users/" + Globals.username + "/ranked-limits"
+	var err := http.request(url, headers, HTTPClient.METHOD_GET)
+	if err != OK:
+		http.queue_free()
+
+##Handle ranked limits response
+func _on_ranked_limits_response(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray, http: HTTPRequest) -> void:
+	http.queue_free()
+	
+	if result != HTTPRequest.RESULT_SUCCESS or response_code != 200:
+		return
+	
+	var json := JSON.new()
+	if json.parse(body.get_string_from_utf8()) != OK:
+		return
+	
+	var data: Dictionary = json.data
+	if data.has("ranked_games_left"):
+		_server_ranked_left = int(data["ranked_games_left"])
+		ranked_limits_updated.emit(_server_ranked_left)

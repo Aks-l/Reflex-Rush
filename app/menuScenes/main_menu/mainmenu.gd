@@ -18,6 +18,10 @@ func _ready() -> void:
 	_update_button_states()
 	_update_auth_ui()
 	
+	if Globals.is_authenticated():
+		MatchLimiter.ranked_limits_updated.connect(_on_ranked_limits_updated)
+		MatchLimiter.fetch_ranked_limits()
+	
 	#Connect button signals
 	if login_button:
 		login_button.pressed.connect(_on_login_button_pressed)
@@ -26,6 +30,11 @@ func _ready() -> void:
 
 	# Play menu music
 	SoundManager.play_menu_music()
+
+##Handle ranked limits updated signal
+func _on_ranked_limits_updated(_ranked_left: int) -> void:
+	_update_limit_display()
+	_update_button_states()
 
 ##Handle Leader Board button press
 func _on_leader_board_pressed() -> void:
@@ -115,6 +124,11 @@ func _on_login_button_pressed() -> void:
 func _on_auth_screen_closed() -> void:
 	auth_screen_instance = null
 	_update_auth_ui()
+	
+	if Globals.is_authenticated():
+		if not MatchLimiter.ranked_limits_updated.is_connected(_on_ranked_limits_updated):
+			MatchLimiter.ranked_limits_updated.connect(_on_ranked_limits_updated)
+		MatchLimiter.fetch_ranked_limits()
 
 ##Logout and clear authentication
 func _on_logout_button_pressed() -> void:

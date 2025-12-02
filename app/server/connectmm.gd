@@ -96,7 +96,11 @@ func _on_ws_msg(msg):
 			_expected_close = true
 			# Let the client close AFTER processing the message.
 		"error":
-			status.text = "Matchmaking error: %s" % str(msg.get("info", ""))
+			var info = str(msg.get("info", ""))
+			if info == "no_ranked_games":
+				status.text = "No ranked games remaining today"
+			else:
+				status.text = "Matchmaking error: %s" % info
 
 func _connect_to_game_server():
 	print("Successfully connected to game server!")
