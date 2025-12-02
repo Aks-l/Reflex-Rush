@@ -13,7 +13,7 @@ func _build_headers(additional_headers: Array = []) -> Array:
 	var headers = []
 	
 	if Globals.is_authenticated():
-		var auth_header = "Authorization: Bearer " + Globals.session_token
+		var auth_header = "Authorization: " + Globals.session_token
 		headers.append(auth_header)
 	
 	for header in additional_headers:
@@ -77,7 +77,7 @@ func _on_http_request_request_completed(result: int, response_code: int, _header
 	#Retry on 401 Unauthorized
 	if response_code == 401 and not _pending_request.is_empty():
 		print("Received 401, attempting refresh")
-		if Globals.is_authenticated() and not Globals.refresh_token.is_empty():
+		if not Globals.refresh_token.is_empty():
 			Globals.refresh_session(_on_refresh_for_retry)
 			return
 		else:

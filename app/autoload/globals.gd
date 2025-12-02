@@ -35,7 +35,7 @@ func needs_refresh() -> bool:
 ##Get authentication header for API requests
 func get_auth_header() -> String:
 	if is_authenticated():
-		return "Authorization: Bearer " + session_token
+		return "Authorization: " + session_token
 	return ""
 
 ##Save authentication data to disk
@@ -91,6 +91,7 @@ func refresh_session(callback: Callable = Callable()) -> void:
 		_refresh_callbacks.append(callback)
 	
 	var http = HTTPRequest.new()
+	http.name = "RefreshHTTPRequest"
 	add_child(http)
 	http.request_completed.connect(_on_refresh_completed)
 	
@@ -107,7 +108,7 @@ func refresh_session(callback: Callable = Callable()) -> void:
 		_notify_refresh_callbacks(false)
 ##Handle refresh response
 func _on_refresh_completed(result: int, response_code: int, headers: PackedStringArray, body: PackedByteArray) -> void:
-	var http = get_node("HTTPRequest")
+	var http = get_node_or_null("RefreshHTTPRequest")
 	if http:
 		http.queue_free()
 	

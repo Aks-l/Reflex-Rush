@@ -126,7 +126,7 @@ func _on_logout_button_pressed() -> void:
 		var body = JSON.stringify({"refreshToken": Globals.refresh_token})
 		var headers = [
 			"Content-Type: application/json",
-			"Authorization: Bearer " + Globals.session_token
+			"Authorization: " + Globals.session_token
 		]
 		
 		var error = http_request.request(Globals.backend_ip + "/auth/logout", headers, HTTPClient.METHOD_POST, body)
