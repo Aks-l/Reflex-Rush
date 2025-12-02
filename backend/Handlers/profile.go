@@ -164,12 +164,12 @@ func getProfile(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 	util.WriteJSONResponse(w, profile, http.StatusOK)
 }
 
-// Gets the last 10 matches the user played from the database, and returns them as a slice of Match structs.
+// Gets the last N matches the user played from the database, and returns them as a slice of Match structs.
 //
 // Possible errors:
 //   - Failed to fetch matches
 func getMatches(db *sql.DB, username string) ([]models.Match, error) {
-	query := `
+	query := fmt.Sprintf(`
 		SELECT 
 			u1.username as username1,
 			u2.username as username2,
@@ -183,8 +183,8 @@ func getMatches(db *sql.DB, username string) ([]models.Match, error) {
 		JOIN users u2 ON m.player2_username = u2.username
 		WHERE u1.username = $1 OR u2.username = $1
 		ORDER BY m.date_added DESC
-		LIMIT 10
-	`
+		LIMIT %d
+	`, globals.ProfileMatchHistoryLimit)
 
 	rows, err := db.Query(query, username)
 	if err != nil {
