@@ -8,6 +8,8 @@ CREATE TABLE IF NOT EXISTS users (
     display_name    TEXT,
     country_code    CHAR(2),
     is_admin        BOOLEAN NOT NULL DEFAULT false,
+    ranked_games_left INT NOT NULL DEFAULT 10,
+    last_ranked_reset TIMESTAMPTZ NOT NULL DEFAULT now(),
     created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
