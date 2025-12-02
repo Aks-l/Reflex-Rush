@@ -211,6 +211,7 @@ func _on_gametimer_timeout() -> void:
 		game_over_ui.call("show_game_over_ranked", _score_mgr.score, oppscore)
 		WSHandlers.end_game(MatchContext.ws)
 		MatchContext.ws = WSHandlers.close_connection(MatchContext.ws)
+		send_to_leaderboard()
 	else:
 		game_over_ui.call("show_game_over", _score_mgr.score)
 		local_save_game(_score_mgr.score, Globals.username)
