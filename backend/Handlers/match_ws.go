@@ -1,15 +1,16 @@
 package handlers
 
 import (
+	"authmodule/pkg/authmodule"
+	Util "backend-API/Utils"
 	"context"
 	"database/sql"
 	"encoding/json"
+	"fmt"
 	"log"
 	"net/http"
 	"sync"
 	"time"
-
-	"authmodule/pkg/authmodule"
 
 	"nhooyr.io/websocket"
 
@@ -92,9 +93,14 @@ var opponent = struct {
 	m map[string]string
 }{m: make(map[string]string)}
 
+// score tracking (username -> score)
+var scores = struct {
+	sync.Mutex
+	m map[string]float32
+}{m: make(map[string]float32)}
+
 func registerWaiting(username string, c *client) {
 	waiting.Lock()
-	// replace any old socket for same player
 	if prev := waiting.m[username]; prev != nil && prev != c {
 		_ = prev.ws.Close(websocket.StatusNormalClosure, "replaced")
 	}
@@ -140,7 +146,6 @@ func unregisterInGame(username string, c *client) {
 	opponent.Unlock()
 }
 
-// removePlayerFromGame forcefully removes a player and its opponent mapping
 func removePlayerFromGame(username string) {
 	if username == "" {
 		return
@@ -158,260 +163,344 @@ func removePlayerFromGame(username string) {
 	opponent.Unlock()
 }
 
-// --------- dispatcher endpoint ---------
+// isPlayerInGame checks if player is currently in a game
+//
+// Params:
+//   - username: the username to check
+//
+// Returns:
+//   - bool: true if player is in a game, false otherwise
+func isPlayerInGame(username string) bool {
+	if username == "" {
+		return false
+	}
+	ingame.Lock()
+	_, ok := ingame.m[username]
+	ingame.Unlock()
+	return ok
+}
 
-// WSMux upgrades to WS, then routes per-message by "type".
-// Supported types:
-//   - "queue_me": enqueue player and try to match; pushes "queued" or "match_found"
-//   - "update_score": relays to the opponent if in a match (and can update DB if you want)
-func WSMux(db *sql.DB) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		// Authenticate user from context (set by AuthMiddleware)
-		thisUsername, _, ok := authmodule.GetUserFromContext(r)
-		if !ok {
-			log.Printf("WebSocket: authentication required")
-			http.Error(w, "authentication required", http.StatusUnauthorized)
-			return
-		}
+// getOpponent retrieves the opponent's username for the given player.
+//
+// Params:
+//   - username: the username to get the opponent for
+//
+// Returns:
+//   - string: the opponent's username
+//   - bool: true if an opponent was found, false otherwise
+func getOpponent(username string) (string, bool) {
+	opponent.Lock()
+	oppUsername, ok := opponent.m[username]
+	opponent.Unlock()
+	return oppUsername, ok && oppUsername != ""
+}
 
-		ws, err := websocket.Accept(w, r, &websocket.AcceptOptions{
-			OriginPatterns: []string{"*"}, // tighten in prod
-		})
-		if err != nil {
-			return
-		}
-		defer ws.Close(websocket.StatusNormalClosure, "")
+// getOpponentConn retrieves the opponent's client connection.
+//
+// Params:
+//   - oppUsername: the opponent's username
+//
+// Returns:
+//   - *client: the opponent's client connection, or nil if not found
+func getOpponentConn(oppUsername string) *client {
+	ingame.Lock()
+	oppConn := ingame.m[oppUsername]
+	ingame.Unlock()
+	return oppConn
+}
 
-		ctx := r.Context()
-		c := &client{ws: ws}
+// cleanupScores removes the given usernames from the score tracking map.
+//
+// Params:
+//   - usernames: the usernames to remove from score tracking
+func cleanupScores(usernames ...string) {
+	scores.Lock()
+	for _, u := range usernames {
+		delete(scores.m, u)
+	}
+	scores.Unlock()
+}
 
-		// Track this connection's player for cleanup
-		var isWaiting bool
-		var isInGame bool
+// sendToOpponent sends a message to the opponent if they exist and are connected.
+//
+// Params:
+//   - thisUsername: the username of the sender
+//   - msg: the message to send
+//
+// Returns:
+//   - string: the opponent's username
+//   - bool: true if the message was sent successfully
+func sendToOpponent(thisUsername string, msg wsOut) (string, bool) {
+	oppUsername, ok := getOpponent(thisUsername)
+	if !ok {
+		return "", false
+	}
+	if oppConn := getOpponentConn(oppUsername); oppConn != nil {
+		_ = oppConn.sendJSON(msg)
+	}
+	return oppUsername, true
+}
 
-		defer func() {
-			if isWaiting {
-				unregisterWaiting(thisUsername, c)
-				// also remove from DB queue
-				_ = mm.Dequeue(context.Background(), db, thisUsername)
-			}
-			if isInGame {
-				unregisterInGame(thisUsername, c)
-			}
-		}()
+// requireInMatch checks if player is in a match, sends error if not.
+//
+// Params:
+//   - c: the client connection
+//   - thisUsername: the username of the player
+//
+// Returns:
+//   - string: the opponent's username
+//   - bool: true if player is in a match, false otherwise
+func requireInMatch(c *client, thisUsername string) (string, bool) {
+	oppUsername, ok := getOpponent(thisUsername)
+	if !ok {
+		_ = c.sendJSON(wsOut{Type: "error", Info: "not_in_match"})
+		return "", false
+	}
+	return oppUsername, true
+}
 
-		for {
-			_, data, err := ws.Read(ctx)
-			if err != nil {
-				// client left
-				return
-			}
-			var in wsIn
-			if json.Unmarshal(data, &in) != nil {
-				_ = c.sendJSON(wsOut{Type: "error", Info: "bad_json"})
-				continue
-			}
+// endMatch cleans up match state for both players and records winner.
+// winnerUsername can be empty for ties/no winner
+//
+// Params:
+//   - ctx: context for DB operations
+//   - db: database connection
+//   - thisUsername: the username of the player
+//   - oppUsername: the username of the opponent
+//   - winnerUsername: the username of the winner (can be empty for ties/no winner)
+func endMatch(ctx context.Context, db *sql.DB, thisUsername, oppUsername, winnerUsername string) {
+	removePlayerFromGame(thisUsername)
+	if oppUsername != "" {
+		removePlayerFromGame(oppUsername)
+		cleanupScores(thisUsername, oppUsername)
+	} else {
+		cleanupScores(thisUsername)
+	}
 
-			switch in.Type {
-
-			case "queue_me":
-				// require existing game mode
-				if in.Mode != "versus" && in.Mode != "casual" {
-					_ = c.sendJSON(wsOut{Type: "error", Info: "invalid_mode"})
-					continue
-				}
-
-				// register as waiting and enqueue in DB using authenticated username
-				registerWaiting(thisUsername, c)
-				isWaiting = true
-				if err := mm.Enqueue(ctx, db, thisUsername, in.Mode); err != nil {
-					_ = c.sendJSON(wsOut{Type: "error", Info: "enqueue_failed"})
-					return
-				}
-
-				// try immediate match
-				game, err := mm.GetMatch(ctx, db)
-				switch {
-				case err != nil:
-					log.Printf("GetMatch error: %T: %v", err, err)
-				case game == nil:
-					log.Print("GetMatch: no match available (nil, nil)")
-				default:
-					log.Printf("GetMatch: matched %s vs %s (mode=%s)", game.Player1Username, game.Player2Username, game.Mode)
-				}
-				if err != nil {
-					_ = c.sendJSON(wsOut{Type: "error", Info: "match_failed"})
-					return
-				}
-				if game != nil {
-					// notify both, promote to in-game maps
-					notifyBoth(game)
-				} else {
-					// ack and keep the socket open
-					_ = c.sendJSON(wsOut{Type: "queued"})
-				}
-
-			case "update_score":
-				// lookup opponent
-				opponent.Lock()
-				oppUsername, ok := opponent.m[thisUsername]
-				opponent.Unlock()
-				if !ok || oppUsername == "" {
-					_ = c.sendJSON(wsOut{Type: "error", Info: "not_in_match"})
-					continue
-				}
-				// send to opponent if connected
-				ingame.Lock()
-				oppConn := ingame.m[oppUsername]
-				ingame.Unlock()
-				if oppConn != nil {
-					_ = oppConn.sendJSON(wsOut{
-						Type:         "score_update",
-						FromUsername: thisUsername,
-						Score:        in.NewScore,
-					})
-				}
-			case "send_click":
-				if thisUsername == "" {
-					_ = c.sendJSON(wsOut{Type: "error", Info: "not_identified"})
-					continue
-				}
-				// lookup opponent
-				opponent.Lock()
-				oppUsername, ok := opponent.m[thisUsername]
-				opponent.Unlock()
-				if !ok || oppUsername == "" {
-					_ = c.sendJSON(wsOut{Type: "error", Info: "not_in_match"})
-					continue
-				}
-
-				// send to opponent if connected
-				ingame.Lock()
-				oppConn := ingame.m[oppUsername]
-				ingame.Unlock()
-				if oppConn != nil {
-					_ = oppConn.sendJSON(wsOut{
-						Type:         "receive_click",
-						FromUsername: thisUsername,
-						Timestamp:    in.Timestamp,
-						CoordX:       in.CoordX,
-						CoordY:       in.CoordY,
-					})
-				}
-
-			case "emote":
-				// lookup opponent
-				opponent.Lock()
-				oppUsername, ok := opponent.m[thisUsername]
-				opponent.Unlock()
-				if !ok || oppUsername == "" {
-					_ = c.sendJSON(wsOut{Type: "error", Info: "not_in_match"})
-					continue
-				}
-
-				ingame.Lock()
-				oppConn := ingame.m[oppUsername]
-				ingame.Unlock()
-				if oppConn != nil {
-					_ = oppConn.sendJSON(wsOut{
-						Type:         "emote",
-						FromUsername: thisUsername,
-						EmoteID:      in.EmoteID,
-					})
-				}
-
-			case "end":
-				if thisUsername == "" {
-					_ = c.sendJSON(wsOut{Type: "error", Info: "not_identified"})
-					continue
-				}
-
-				// If this connection was tracked as in-game locally, unregister it.
-				if isInGame {
-					unregisterInGame(thisUsername, c)
-					isInGame = false
-				}
-
-				// Notify opponent if present and connected.
-				opponent.Lock()
-				oppUsername, ok := opponent.m[thisUsername]
-				opponent.Unlock()
-
-				if ok && oppUsername != "" {
-					ingame.Lock()
-					oppConn := ingame.m[oppUsername]
-					ingame.Unlock()
-					if oppConn != nil {
-						// send to caller and opponent; retry once on failure
-						if err := c.sendJSON(wsOut{Type: "ended"}); err != nil {
-							log.Printf("match_ws: failed to send ended to player %s: %v", thisUsername, err)
-							// try once more
-							_ = c.sendJSON(wsOut{Type: "ended"})
-						}
-						if err := oppConn.sendJSON(wsOut{Type: "ended"}); err != nil {
-							log.Printf("match_ws: failed to send ended to opponent %s: %v", oppUsername, err)
-							// try once more
-							_ = oppConn.sendJSON(wsOut{Type: "ended"})
-						}
-						// remove both players from in-game/opponent maps
-						removePlayerFromGame(thisUsername)
-						removePlayerFromGame(oppUsername)
-					} else {
-						// Opponent known but not connected; still acknowledge to caller.
-						if err := c.sendJSON(wsOut{Type: "ended"}); err != nil {
-							log.Printf("match_ws: failed to send ended to player %s: %v", thisUsername, err)
-						}
-						// ensure mappings are removed
-						removePlayerFromGame(thisUsername)
-						removePlayerFromGame(oppUsername)
-					}
-				} else {
-					// No opponent recorded; still acknowledge end to caller.
-					if err := c.sendJSON(wsOut{Type: "ended"}); err != nil {
-						log.Printf("match_ws: failed to send ended to player %s: %v", thisUsername, err)
-					}
-					// ensure any stale mappings for this player are removed
-					removePlayerFromGame(thisUsername)
-				}
-
-				// Always record game end in DB (best-effort). Log errors but don't crash.
-				if err := mm.EndGame(ctx, db, thisUsername); err != nil {
-					log.Printf("match_ws: EndGame failed for player %s: %v", thisUsername, err)
-				}
-
-			case "dequeue":
-				if thisUsername == "" {
-					_ = c.sendJSON(wsOut{Type: "error", Info: "not_identified"})
-					continue
-				}
-				if isWaiting {
-					unregisterWaiting(thisUsername, c)
-					isWaiting = false
-					if err := mm.Dequeue(ctx, db, thisUsername); err != nil {
-						_ = c.sendJSON(wsOut{Type: "error", Info: "dequeue_failed"})
-						return
-					}
-				}
-				_ = c.sendJSON(wsOut{Type: "dequeued"})
-
-			default:
-				_ = c.sendJSON(wsOut{Type: "error", Info: "unknown_type"})
-			}
-
-			// mark state change to in-game for this connection once matched
-			if !isInGame && isPlayerInGame(thisUsername) {
-				isInGame = true
-				// if they were waiting, clear waiting state
-				if isWaiting {
-					unregisterWaiting(thisUsername, c)
-					isWaiting = false
-				}
-			}
+	if winnerUsername != "" {
+		if err := mm.EndGame(ctx, db, winnerUsername); err != nil {
+			log.Printf("match_ws: EndGame failed for winner %s: %v", winnerUsername, err)
 		}
 	}
 }
 
-// notifyBoth now also moves both connections into in-game maps.
+// handleQueueMe processes a queue_me message to enqueue player for matchmaking
+//
+// Params:
+//   - ctx: context for DB operations
+//   - db: database connection
+//   - c: the client connection
+//   - in: the incoming wsIn message
+//   - thisUsername: the username of the player
+//   - isWaiting: pointer to bool tracking if player is currently waiting
+//
+// Returns:
+//   - error: any error encountered during processing
+//
+// Possible errors:
+//   - enqueue_failed: if enqueuing the player failed
+//   - match_failed: if retrieving a match failed
+func handleQueueMe(ctx context.Context, db *sql.DB, c *client, in wsIn, thisUsername string, isWaiting *bool) error {
+	if in.Mode != "versus" && in.Mode != "casual" {
+		_ = c.sendJSON(wsOut{Type: "error", Info: "invalid_mode"})
+		return nil
+	}
+
+	registerWaiting(thisUsername, c)
+	*isWaiting = true
+
+	if err := mm.Enqueue(ctx, db, thisUsername, in.Mode); err != nil {
+		_ = c.sendJSON(wsOut{Type: "error", Info: "enqueue_failed"})
+		return err
+	}
+
+	game, err := mm.GetMatch(ctx, db)
+	switch {
+	case err != nil:
+		log.Printf("GetMatch error: %T: %v", err, err)
+		_ = c.sendJSON(wsOut{Type: "error", Info: "match_failed"})
+		return err
+	case game == nil:
+		log.Print("GetMatch: no match available (nil, nil)")
+		_ = c.sendJSON(wsOut{Type: "queued"})
+	default:
+		log.Printf("GetMatch: matched %s vs %s (mode=%s)", game.Player1Username, game.Player2Username, game.Mode)
+		notifyBoth(game)
+	}
+	return nil
+}
+
+// handleUpdateScore processes score updates and relays to opponent
+//
+// Params:
+//   - c: the client connection
+//   - in: the incoming wsIn message
+//   - thisUsername: the username of the player
+func handleUpdateScore(c *client, in wsIn, thisUsername string) {
+	oppUsername, ok := requireInMatch(c, thisUsername)
+	if !ok {
+		return
+	}
+
+	scores.Lock()
+	scores.m[thisUsername] = in.NewScore
+	scores.Unlock()
+
+	if oppConn := getOpponentConn(oppUsername); oppConn != nil {
+		_ = oppConn.sendJSON(wsOut{
+			Type:         "score_update",
+			FromUsername: thisUsername,
+			Score:        in.NewScore,
+		})
+	}
+}
+
+// handleSendClick relays click events to opponent for versus mode
+//
+// Params:
+//   - c: the client connection
+//   - in: the incoming wsIn message
+//   - thisUsername: the username of the player
+func handleSendClick(c *client, in wsIn, thisUsername string) {
+	if _, ok := requireInMatch(c, thisUsername); !ok {
+		return
+	}
+
+	sendToOpponent(thisUsername, wsOut{
+		Type:         "receive_click",
+		FromUsername: thisUsername,
+		Timestamp:    in.Timestamp,
+		CoordX:       in.CoordX,
+		CoordY:       in.CoordY,
+	})
+}
+
+// handleEmote relays emote events to opponent
+//
+// Params:
+//   - c: the client connection
+//   - in: the incoming wsIn message
+//   - thisUsername: the username of the player
+func handleEmote(c *client, in wsIn, thisUsername string) {
+	if _, ok := requireInMatch(c, thisUsername); !ok {
+		return
+	}
+
+	sendToOpponent(thisUsername, wsOut{
+		Type:         "emote",
+		FromUsername: thisUsername,
+		EmoteID:      in.EmoteID,
+	})
+}
+
+// handleSurrender processes surrender - notifies opponent they won by resignation
+//
+// Params:
+//   - ctx: context for DB operations
+//   - db: database connection
+//   - c: the client connection
+//   - thisUsername: the username of the player
+//   - isInGame: pointer to bool tracking if player is currently in a game
+func handleSurrender(ctx context.Context, db *sql.DB, c *client, thisUsername string, isInGame *bool) {
+	// Get opponent info BEFORE any cleanup
+	oppUsername, hasOpponent := getOpponent(thisUsername)
+	var oppConn *client
+	if hasOpponent {
+		oppConn = getOpponentConn(oppUsername)
+	}
+
+	// Now clean up this player's state
+	if *isInGame {
+		unregisterInGame(thisUsername, c)
+		*isInGame = false
+	}
+
+	_ = c.sendJSON(wsOut{Type: "ended", Info: "you_resigned"})
+
+	if hasOpponent {
+		// Notify opponent they won by resignation
+		if oppConn != nil {
+			_ = oppConn.sendJSON(wsOut{Type: "opponent_resigned"})
+		}
+		endMatch(ctx, db, thisUsername, oppUsername, oppUsername) // opponent wins
+	} else {
+		endMatch(ctx, db, thisUsername, "", "")
+	}
+}
+
+// handleEnd processes normal game end - winner determined by scores
+//
+// Params:
+//   - ctx: context for DB operations
+//   - db: database connection
+//   - c: the client connection
+//   - thisUsername: the username of the player
+//   - isInGame: pointer to bool tracking if player is currently in a game
+func handleEnd(ctx context.Context, db *sql.DB, c *client, thisUsername string, isInGame *bool) {
+	// Get opponent info BEFORE any cleanup
+	oppUsername, hasOpponent := getOpponent(thisUsername)
+	var oppConn *client
+	if hasOpponent {
+		oppConn = getOpponentConn(oppUsername)
+	}
+
+	//Clean-up
+	if *isInGame {
+		unregisterInGame(thisUsername, c)
+		*isInGame = false
+	}
+
+	_ = c.sendJSON(wsOut{Type: "ended"})
+
+	if hasOpponent {
+		// Notify opponent
+		if oppConn != nil {
+			_ = oppConn.sendJSON(wsOut{Type: "ended"})
+		}
+
+		// Set winner
+		scores.Lock()
+		myScore := scores.m[thisUsername]
+		oppScore := scores.m[oppUsername]
+		scores.Unlock()
+
+		var winnerUsername string
+		if myScore > oppScore {
+			winnerUsername = thisUsername
+		} else if oppScore > myScore {
+			winnerUsername = oppUsername
+		}
+
+		endMatch(ctx, db, thisUsername, oppUsername, winnerUsername)
+	} else {
+		endMatch(ctx, db, thisUsername, "", "")
+	}
+}
+
+// handleDequeue removes player from matchmaking queue
+//
+// Params:
+//   - ctx: context for DB operations
+//   - db: database connection
+//   - c: the client connection
+//   - thisUsername: the username of the player
+//   - isWaiting: pointer to bool tracking if player is currently waiting
+func handleDequeue(ctx context.Context, db *sql.DB, c *client, thisUsername string, isWaiting *bool) {
+	if *isWaiting {
+		unregisterWaiting(thisUsername, c)
+		*isWaiting = false
+		if err := mm.Dequeue(ctx, db, thisUsername); err != nil {
+			_ = c.sendJSON(wsOut{Type: "error", Info: "dequeue_failed"})
+			return
+		}
+	}
+	_ = c.sendJSON(wsOut{Type: "dequeued"})
+}
+
+// notifyBoth sends match_found to both players and moves them to in-game state
+//
+// Params:
+//   - g: the game information
 func notifyBoth(g *mm.Game) {
 	waiting.Lock()
 	c1 := waiting.m[g.Player1Username]
@@ -435,17 +524,104 @@ func notifyBoth(g *mm.Game) {
 	if c2 != nil && c2 != c1 {
 		_ = c2.sendJSON(msg)
 	}
-	// move both to in-game registry for relays (score updates, etc.)
 	registerInGame(g.Player1Username, g.Player2Username, c1, c2)
 }
 
-// helper: is a player currently in ingame map?
-func isPlayerInGame(username string) bool {
-	if username == "" {
-		return false
+// --------- main dispatcher ---------
+
+// WSMux upgrades to WS, then routes per-message by "type".
+//
+// Supported types:
+//   - queue_me
+//   - update_score
+//   - send_click
+//   - emote
+//   - surrender
+//   - end
+//   - dequeue
+//
+// Params:
+//   - db: database connection
+//
+// Returns:
+//   - http.HandlerFunc: the WebSocket handler function
+func WSMux(db *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		Util.LogInfo(fmt.Sprintf("WebSocket: new connection from %s", r.RemoteAddr))
+		thisUsername, _, ok := authmodule.GetUserFromContext(r)
+		if !ok {
+			log.Printf("WebSocket: authentication required")
+			http.Error(w, "authentication required", http.StatusUnauthorized)
+			return
+		}
+
+		ws, err := websocket.Accept(w, r, &websocket.AcceptOptions{
+			OriginPatterns: []string{"*"}, // tighten in prod
+		})
+		if err != nil {
+			return
+		}
+		defer ws.Close(websocket.StatusNormalClosure, "")
+
+		ctx := r.Context()
+		c := &client{ws: ws}
+
+		var isWaiting bool
+		var isInGame bool
+
+		defer func() {
+			if isWaiting {
+				unregisterWaiting(thisUsername, c)
+				_ = mm.Dequeue(context.Background(), db, thisUsername)
+			}
+			if isInGame {
+				unregisterInGame(thisUsername, c)
+			}
+		}()
+
+		for {
+			_, data, err := ws.Read(ctx)
+			if err != nil {
+				return
+			}
+			var in wsIn
+			if json.Unmarshal(data, &in) != nil {
+				_ = c.sendJSON(wsOut{Type: "error", Info: "bad_json"})
+				Util.LogError(fmt.Errorf("bad_json"), fmt.Sprintf("WebSocket: bad JSON from %s", thisUsername))
+				continue
+			}
+
+			Util.LogInfo(fmt.Sprintf("WebSocket: received message of type %s from %s", in.Type, thisUsername))
+			
+			switch in.Type {
+			case "queue_me":
+				if err := handleQueueMe(ctx, db, c, in, thisUsername, &isWaiting); err != nil {
+					return
+				}
+			case "update_score":
+				handleUpdateScore(c, in, thisUsername)
+			case "send_click":
+				handleSendClick(c, in, thisUsername)
+			case "emote":
+				handleEmote(c, in, thisUsername)
+			case "surrender":
+				handleSurrender(ctx, db, c, thisUsername, &isInGame)
+			case "end":
+				handleEnd(ctx, db, c, thisUsername, &isInGame)
+			case "dequeue":
+				handleDequeue(ctx, db, c, thisUsername, &isWaiting)
+			default:
+				_ = c.sendJSON(wsOut{Type: "error", Info: "unknown_type"})
+			}
+
+			// Update state after handling message
+			if !isInGame && isPlayerInGame(thisUsername) {
+				isInGame = true
+				if isWaiting {
+					unregisterWaiting(thisUsername, c)
+					isWaiting = false
+				}
+			}
+		}
 	}
-	ingame.Lock()
-	_, ok := ingame.m[username]
-	ingame.Unlock()
-	return ok
 }
