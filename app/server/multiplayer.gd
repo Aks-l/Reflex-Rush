@@ -12,6 +12,7 @@ func _ready():
 	BackButton.pressed.connect(back)
 
 func back():
+	WSHandlers.dequeue(MatchContext.ws, MatchContext.player_id)
 	get_tree().change_scene_to_file("res://menuScenes/main_menu/mainmenu.tscn")
 
 func join_mm(_mode: String):

@@ -176,6 +176,7 @@ offset_top = -10.0
 offset_right = 126.5
 offset_bottom = 158.667
 grow_horizontal = 2
+mouse_filter = 2
 texture = ExtResource("4_ick24")
 expand_mode = 5
 stretch_mode = 4

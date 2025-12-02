@@ -18,42 +18,42 @@ import (
 
 type wsIn struct {
 	// General fields
-	Type      string  `json:"type"`
-	PlayerID  int64   `json:"player_id,omitempty"`
-	Mode      string  `json:"game_mode,omitempty"`
+	Type     string `json:"type"`
+	PlayerID int64  `json:"player_id,omitempty"`
+	Mode     string `json:"game_mode,omitempty"`
 
 	// General multiplayer fields
-	NewScore  float32 `json:"new_score,omitempty"`
+	NewScore float32 `json:"new_score,omitempty"`
 
 	// Versus mode fields
 	Timestamp float64 `json:"timestamp,omitempty"`
-	CoordX    float64     `json:"coordx,omitempty"`
-	CoordY    float64     `json:"coordy,omitempty"`
+	CoordX    float64 `json:"coordx,omitempty"`
+	CoordY    float64 `json:"coordy,omitempty"`
 	EmoteID   int64   `json:"emote_id,omitempty"`
 }
 
 type wsOut struct {
-	Type       string  `json:"type"`
-	Info       string  `json:"info,omitempty"`
+	Type string `json:"type"`
+	Info string `json:"info,omitempty"`
 
-	Mode       string  `json:"game_mode,omitempty"`
+	Mode string `json:"game_mode,omitempty"`
 
 	// match_found
-	GameID     int64   `json:"game_id,omitempty"`
-	Player1ID  int64   `json:"player1_id,omitempty"`
-	Player2ID  int64   `json:"player2_id,omitempty"`
-	Seed       int64   `json:"seed,omitempty"`
+	GameID    int64 `json:"game_id,omitempty"`
+	Player1ID int64 `json:"player1_id,omitempty"`
+	Player2ID int64 `json:"player2_id,omitempty"`
+	Seed      int64 `json:"seed,omitempty"`
 
 	// score_update fanout
-	FromID     int64   `json:"from_id,omitempty"`
-	Score      float32 `json:"score,omitempty"`
+	FromID int64   `json:"from_id,omitempty"`
+	Score  float32 `json:"score,omitempty"`
 
 	// Versus mode fields
 	Timestamp float64 `json:"timestamp,omitempty"`
-	CoordX    float64     `json:"coordx,omitempty"`
-	CoordY    float64     `json:"coordy,omitempty"`
+	CoordX    float64 `json:"coordx,omitempty"`
+	CoordY    float64 `json:"coordy,omitempty"`
 	// emotes
-	EmoteID   int64   `json:"emote_id,omitempty"`
+	EmoteID int64 `json:"emote_id,omitempty"`
 }
 
 // --------- connection + registries ---------
@@ -90,7 +90,7 @@ var opponent = struct {
 	m map[int64]int64
 }{m: make(map[int64]int64)}
 
-func registerWaiting(id int64,  c *client) {
+func registerWaiting(id int64, c *client) {
 	waiting.Lock()
 	// replace any old socket for same player
 	if prev := waiting.m[id]; prev != nil && prev != c {
@@ -112,8 +112,12 @@ func unregisterWaiting(id int64, c *client) {
 
 func registerInGame(p1, p2 int64, c1, c2 *client) {
 	ingame.Lock()
-	if c1 != nil { ingame.m[p1] = c1 }
-	if c2 != nil { ingame.m[p2] = c2 }
+	if c1 != nil {
+		ingame.m[p1] = c1
+	}
+	if c2 != nil {
+		ingame.m[p2] = c2
+	}
 	ingame.Unlock()
 
 	opponent.Lock()
@@ -133,12 +137,30 @@ func unregisterInGame(id int64, c *client) {
 	opponent.Unlock()
 }
 
+// removePlayerFromGame forcefully removes a player and its opponent mapping
+func removePlayerFromGame(id int64) {
+	if id == 0 {
+		return
+	}
+	ingame.Lock()
+	delete(ingame.m, id)
+	ingame.Unlock()
+
+	opponent.Lock()
+	other, ok := opponent.m[id]
+	delete(opponent.m, id)
+	if ok && other != 0 {
+		delete(opponent.m, other)
+	}
+	opponent.Unlock()
+}
+
 // --------- dispatcher endpoint ---------
 
 // WSMux upgrades to WS, then routes per-message by "type".
 // Supported types:
-//  - "queue_me": enqueue player and try to match; pushes "queued" or "match_found"
-//  - "update_score": relays to the opponent if in a match (and can update DB if you want)
+//   - "queue_me": enqueue player and try to match; pushes "queued" or "match_found"
+//   - "update_score": relays to the opponent if in a match (and can update DB if you want)
 func WSMux(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ws, err := websocket.Accept(w, r, &websocket.AcceptOptions{
@@ -207,13 +229,13 @@ func WSMux(db *sql.DB) http.HandlerFunc {
 				// try immediate match
 				game, err := mm.GetMatch(ctx, db)
 				switch {
-					case err != nil:
-					    log.Printf("GetMatch error: %T: %v", err, err)
-					case game == nil:
-					    log.Print("GetMatch: no match available (nil, nil)")
-					default:
-					    log.Printf("GetMatch: matched %d vs %d (mode=%s)", game.Player1ID, game.Player2ID, game.Mode)
-					}
+				case err != nil:
+					log.Printf("GetMatch error: %T: %v", err, err)
+				case game == nil:
+					log.Print("GetMatch: no match available (nil, nil)")
+				default:
+					log.Printf("GetMatch: matched %d vs %d (mode=%s)", game.Player1ID, game.Player2ID, game.Mode)
+				}
 				if err != nil {
 					_ = c.sendJSON(wsOut{Type: "error", Info: "match_failed"})
 					return
@@ -253,7 +275,6 @@ func WSMux(db *sql.DB) http.HandlerFunc {
 				}
 			case "send_click":
 
-
 				if thisPlayer == 0 {
 					_ = c.sendJSON(wsOut{Type: "error", Info: "not_identified"})
 					continue
@@ -273,14 +294,13 @@ func WSMux(db *sql.DB) http.HandlerFunc {
 				ingame.Unlock()
 				if oppConn != nil {
 					_ = oppConn.sendJSON(wsOut{
-						Type:       "receive_click",
-						Timestamp:  in.Timestamp,
+						Type:      "receive_click",
+						Timestamp: in.Timestamp,
 						CoordX:    in.CoordX,
 						CoordY:    in.CoordY,
 					})
 				}
 				// _ = mm.UpdateScore(ctx, db, thisPlayer, in.NewScore)
-			
 
 			case "emote":
 				if thisPlayer == 0 {
@@ -308,6 +328,80 @@ func WSMux(db *sql.DB) http.HandlerFunc {
 					})
 				}
 
+			case "end":
+				if thisPlayer == 0 {
+					_ = c.sendJSON(wsOut{Type: "error", Info: "not_identified"})
+					continue
+				}
+
+				// If this connection was tracked as in-game locally, unregister it.
+				if isInGame {
+					unregisterInGame(thisPlayer, c)
+					isInGame = false
+				}
+
+				// Notify opponent if present and connected.
+				opponent.Lock()
+				oppID, ok := opponent.m[thisPlayer]
+				opponent.Unlock()
+
+				if ok && oppID != 0 {
+					ingame.Lock()
+					oppConn := ingame.m[oppID]
+					ingame.Unlock()
+					if oppConn != nil {
+						// send to caller and opponent; retry once on failure
+						if err := c.sendJSON(wsOut{Type: "ended"}); err != nil {
+							log.Printf("match_ws: failed to send ended to player %d: %v", thisPlayer, err)
+							// try once more
+							_ = c.sendJSON(wsOut{Type: "ended"})
+						}
+						if err := oppConn.sendJSON(wsOut{Type: "ended"}); err != nil {
+							log.Printf("match_ws: failed to send ended to opponent %d: %v", oppID, err)
+							// try once more
+							_ = oppConn.sendJSON(wsOut{Type: "ended"})
+						}
+						// remove both players from in-game/opponent maps
+						removePlayerFromGame(thisPlayer)
+						removePlayerFromGame(oppID)
+					} else {
+						// Opponent known but not connected; still acknowledge to caller.
+						if err := c.sendJSON(wsOut{Type: "ended"}); err != nil {
+							log.Printf("match_ws: failed to send ended to player %d: %v", thisPlayer, err)
+						}
+						// ensure mappings are removed
+						removePlayerFromGame(thisPlayer)
+						removePlayerFromGame(oppID)
+					}
+				} else {
+					// No opponent recorded; still acknowledge end to caller.
+					if err := c.sendJSON(wsOut{Type: "ended"}); err != nil {
+						log.Printf("match_ws: failed to send ended to player %d: %v", thisPlayer, err)
+					}
+					// ensure any stale mappings for this player are removed
+					removePlayerFromGame(thisPlayer)
+				}
+
+				// Always record game end in DB (best-effort). Log errors but don't crash.
+				if err := mm.EndGame(ctx, db, in.PlayerID); err != nil {
+					log.Printf("match_ws: EndGame failed for player %d: %v", in.PlayerID, err)
+				}
+
+			case "dequeue":
+				if thisPlayer == 0 {
+					_ = c.sendJSON(wsOut{Type: "error", Info: "not_identified"})
+					continue
+				}
+				if isWaiting {
+					unregisterWaiting(thisPlayer, c)
+					isWaiting = false
+					if err := mm.Dequeue(ctx, db, thisPlayer); err != nil {
+						_ = c.sendJSON(wsOut{Type: "error", Info: "dequeue_failed"})
+						return
+					}
+				}
+				_ = c.sendJSON(wsOut{Type: "dequeued"})
+
 			default:
 				_ = c.sendJSON(wsOut{Type: "error", Info: "unknown_type"})
 			}
@@ -322,7 +416,7 @@ func WSMux(db *sql.DB) http.HandlerFunc {
 				}
 			}
 		}
-	} 	
+	}
 }
 
 // notifyBoth now also moves both connections into in-game maps.
@@ -334,7 +428,7 @@ func notifyBoth(g *mm.Game) {
 
 	msg := wsOut{
 		Type:      "match_found",
-		Mode: 	   g.Mode,
+		Mode:      g.Mode,
 		GameID:    g.ID,
 		Player1ID: g.Player1ID,
 		Player2ID: g.Player2ID,
@@ -355,7 +449,9 @@ func notifyBoth(g *mm.Game) {
 
 // helper: is a player currently in ingame map?
 func isPlayerInGame(pid int64) bool {
-	if pid == 0 { return false }
+	if pid == 0 {
+		return false
+	}
 	ingame.Lock()
 	_, ok := ingame.m[pid]
 	ingame.Unlock()

@@ -43,6 +43,7 @@ var _vs: VersusHandler
 @onready var EmoteButton: Button = $EmoteButton
 @onready var EmoteSelector = $EmoteSelector
 @onready var ResvEmote = $CanvasLayer/ResvEmote
+@onready var flash_overlay: ColorRect = %FlashOverlay
 
 var _score_mgr: ScoreManager
 var _rng := RandomNumberGenerator.new()
@@ -50,6 +51,7 @@ var _actual_seed: int = 0
 var mole_size: float
 var _pause_menu: BasePauseMenu = null
 var topbar
+var oppscore: int
 
 
 func _set_seed(_seed:int):
@@ -125,6 +127,9 @@ func _ready():
 		spawn_timer.wait_time = spawn_controller.get_next_spawn_delay()
 		spawn_timer.start()
 
+	# Play gameplay music
+	SoundManager.play_gameplay_music()
+
 
 ##Get the seed being used for this game
 func get_game_seed() -> int:
@@ -174,10 +179,13 @@ func _process(_delta: float) -> void:
 					ResvEmote.texture = null
 
 				if resp.get("type", null) == "score_update":
-					topbar.set_opp_score(resp.score)
+					oppscore = resp.score
+					topbar.set_opp_score(oppscore)
 				# Remove mole opponent clicked (versus mode)
 				if resp.type == "receive_click":
 					_vs.recieve_opponent_click(resp.coordx, resp.coordy, resp.timestamp)
+				if resp.type == "ended":
+					_on_gametimer_timeout()
 	if _vs and _vs.is_active() and timer:
 		var elapsed := (_game_total_time - timer.time_left)
 		_vs.play_until(elapsed)
@@ -200,7 +208,8 @@ func _on_gametimer_timeout() -> void:
 	# TODO: hardcoded
 	
 	send_to_leaderboard()
-	
+	var winner = MatchContext.player_id if _score_mgr.score > oppscore else MatchContext.opponent_id 
+	await WSHandlers.end_game(MatchContext.ws, winner)
 	MatchContext.ws = WSHandlers.close_connection(MatchContext.ws)
 
 
@@ -309,8 +318,9 @@ func send_to_leaderboard():
 	http_node.payload_request(Globals.backend_ip+"/scores/",body,HTTPClient.METHOD_POST)
 
 
-func _on_restapi_request_done(data: Variant) -> void:
+func _on_restapi_request_done(data: Variant,error: bool) -> void:
 	print(data)
+	print(error)
 	#TODO: handle putting something more here ?
 ##Creates pause menu if none exists, then shows it
 func _on_pause_button_pressed() -> void:
@@ -358,7 +368,7 @@ func versus_game(seed: int) -> void:
 	if is_instance_valid(spawn_timer):
 		spawn_timer.stop()
 	
-	## Disconnect from regular spawner script
+	## Disconnect from regular spawner scriptf
 	if spawn_controller and spawn_controller.is_connected("should_spawn_mole", Callable(self, "_on_should_spawn_mole")):
 		spawn_controller.should_spawn_mole.disconnect(_on_should_spawn_mole)
 
@@ -384,6 +394,9 @@ func versus_game(seed: int) -> void:
 		miss_cb
 	)
 
+	# Play gameplay music
+	SoundManager.play_gameplay_music()
+
 func _vs_on_press(points: float, pos: Vector2) -> void:
 	_score_mgr.on_press(points)
 	_update_score_hud()
@@ -395,3 +408,16 @@ func _vs_on_press(points: float, pos: Vector2) -> void:
 func _vs_on_miss(mt: MoleType) -> void:
 	_score_mgr.on_miss(mt)
 	topbar.set_streak(_score_mgr.streak)
+
+## Flash the screen white briefly (for blue mole lightning effect)
+func flash_screen() -> void:
+	if not flash_overlay or not Settings.ui.lightning_effects:
+		return
+
+	# Start fully opaque white (100%) and fade to transparent (0%)
+	flash_overlay.visible = true
+	flash_overlay.modulate = Color(1, 1, 1, 1)  # Full white, full opacity
+
+	var tween := create_tween()
+	tween.tween_property(flash_overlay, "modulate:a", 0.0, 0.15)
+	tween.tween_callback(func(): flash_overlay.visible = false)
