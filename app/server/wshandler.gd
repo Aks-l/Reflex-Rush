@@ -113,10 +113,9 @@ static func recieve_messages(ws:WebSocketPeer) -> Dictionary:
 		return v
 	return {}
 
-static func end_game(ws:WebSocketPeer, player_id:int):
+static func end_game(ws:WebSocketPeer):
 	var req = {
-		"type": "end",
-		"player_id": player_id
+		"type": "end"
 	}
 	var payload = JSON.stringify(req)
 	if not ws:
@@ -136,10 +135,30 @@ static func end_game(ws:WebSocketPeer, player_id:int):
 
 	print("WS end_game: failed to send payload after retries: ", payload)
 
-static func dequeue(ws:WebSocketPeer, playerid: int):
+static func surrender(ws:WebSocketPeer):
 	var req = {
-		"type": "dequeue",
-		"player_id": playerid
+		"type": "surrender"
+	}
+	var payload = JSON.stringify(req)
+	if not ws:
+		print("WS surrender: no websocket")
+		return
+
+	var attempts := 0
+	while attempts < 3:
+		ws.poll()
+		if ws.get_ready_state() == WebSocketPeer.STATE_OPEN:
+			var err = ws.send_text(payload)
+			print("WS -> ", payload, " (err=", err, ")")
+			return
+		attempts += 1
+		OS.delay_msec(50)
+
+	print("WS surrender: failed to send payload after retries: ", payload)
+
+static func dequeue(ws:WebSocketPeer):
+	var req = {
+		"type": "dequeue"
 	}
 	var payload = JSON.stringify(req)
 	if ws:
