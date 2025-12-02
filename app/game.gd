@@ -186,6 +186,8 @@ func _process(_delta: float) -> void:
 					_vs.recieve_opponent_click(resp.coordx, resp.coordy, resp.timestamp)
 				if resp.type == "ended":
 					_on_gametimer_timeout()
+				if resp.type == "opponent_resigned":
+					_on_opponent_resigned()
 	if _vs and _vs.is_active() and timer:
 		var elapsed := (_game_total_time - timer.time_left)
 		_vs.play_until(elapsed)
@@ -204,13 +206,15 @@ func _on_gametimer_timeout() -> void:
 		if is_instance_valid(m):
 			m.queue_free()
 	game_over_ui.call("show_game_over", _score_mgr.score)
-	local_save_game(_score_mgr.score,Globals.username)
-	# TODO: hardcoded
 	
-	send_to_leaderboard()
-	var winner = MatchContext.player_id if _score_mgr.score > oppscore else MatchContext.opponent_id 
-	await WSHandlers.end_game(MatchContext.ws, winner)
-	MatchContext.ws = WSHandlers.close_connection(MatchContext.ws)
+	if is_multiplayer:
+		#Score tracking handled serverside
+		WSHandlers.end_game(MatchContext.ws)
+		MatchContext.ws = WSHandlers.close_connection(MatchContext.ws)
+	else:
+		# Only save locally for singleplayer
+		local_save_game(_score_mgr.score, Globals.username)
+		send_to_leaderboard()
 
 
 ##Called when spawn timer times out
@@ -408,6 +412,18 @@ func _vs_on_press(points: float, pos: Vector2) -> void:
 func _vs_on_miss(mt: MoleType) -> void:
 	_score_mgr.on_miss(mt)
 	topbar.set_streak(_score_mgr.streak)
+
+##Called when opponent resigns -> player wins by resignation
+func _on_opponent_resigned() -> void:
+	if is_instance_valid(spawn_timer):
+		spawn_timer.stop()
+	if timer:
+		timer.stop()
+	for m in get_tree().get_nodes_in_group("spawned_moles"):
+		if is_instance_valid(m):
+			m.queue_free()
+	game_over_ui.call("show_game_over_resigned", _score_mgr.score)
+	MatchContext.ws = WSHandlers.close_connection(MatchContext.ws)
 
 ## Flash the screen white briefly (for blue mole lightning effect)
 func flash_screen() -> void:
