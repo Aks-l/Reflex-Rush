@@ -93,6 +93,7 @@ func _on_request_done(data, has_error: bool = false):
 			Globals.is_admin = data.get("isAdmin", false)
 			Globals.session_expires_at = data.get("sessionExpiresAt", 0)
 			Globals.refresh_expires_at = data.get("refreshExpiresAt", 0)
+			Globals.save_auth()
 			
 			print("Login successful! User: %s" % Globals.username)
 			print("  Updated Token stored (first 30 chars): %s" % new_token.substr(0, 30))

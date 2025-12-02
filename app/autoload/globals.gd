@@ -3,6 +3,7 @@ extends Node
 # API Configuration
 const backend_ip = "http://10.212.175.80/v1"
 const ws_ip = "ws://10.212.175.80/v1/ws/match"
+const AUTH_SAVE_PATH = "user://auth.cfg"
 
 # Authentication data
 var session_token: String = ""
@@ -15,6 +16,9 @@ var refresh_expires_at: int = 0
 # Refresh state
 var _is_refreshing: bool = false
 var _refresh_callbacks: Array[Callable] = []
+
+func _ready() -> void:
+	load_auth()
 
 ##Check if user is authenticated
 func is_authenticated() -> bool:
@@ -33,6 +37,40 @@ func get_auth_header() -> String:
 	if is_authenticated():
 		return "Authorization: Bearer " + session_token
 	return ""
+
+##Save authentication data to disk
+func save_auth() -> void:
+	var config = ConfigFile.new()
+	config.set_value("auth", "session_token", session_token)
+	config.set_value("auth", "refresh_token", refresh_token)
+	config.set_value("auth", "username", username)
+	config.set_value("auth", "is_admin", is_admin)
+	config.set_value("auth", "session_expires_at", session_expires_at)
+	config.set_value("auth", "refresh_expires_at", refresh_expires_at)
+	var err = config.save(AUTH_SAVE_PATH)
+	if err != OK:
+		push_warning("Failed to save auth data: %d" % err)
+
+##Load authentication data from disk
+func load_auth() -> void:
+	var config = ConfigFile.new()
+	var err = config.load(AUTH_SAVE_PATH)
+	if err != OK:
+		return 
+	
+	session_token = config.get_value("auth", "session_token", "")
+	refresh_token = config.get_value("auth", "refresh_token", "")
+	username = config.get_value("auth", "username", "")
+	is_admin = config.get_value("auth", "is_admin", false)
+	session_expires_at = config.get_value("auth", "session_expires_at", 0)
+	refresh_expires_at = config.get_value("auth", "refresh_expires_at", 0)
+	
+	#Use refresh token if session expired
+	if not is_authenticated() and needs_refresh():
+		refresh_session()
+	elif not is_authenticated():
+		#If both are timed out, require fresh login
+		clear_auth()
 
 ##Refresh session using refresh token
 func refresh_session(callback: Callable = Callable()) -> void:
@@ -82,6 +120,7 @@ func _on_refresh_completed(result: int, response_code: int, headers: PackedStrin
 			refresh_token = json.get("refreshToken", refresh_token)
 			session_expires_at = json.get("sessionExpiresAt", 0)
 			refresh_expires_at = json.get("refreshExpiresAt", 0)
+			save_auth()
 			print("Session refreshed successfully")
 			_notify_refresh_callbacks(true)
 		else:
@@ -90,12 +129,7 @@ func _on_refresh_completed(result: int, response_code: int, headers: PackedStrin
 	else:
 		print("Session refresh failed: ", response_code)
 		# Clear tokens on refresh failure
-		session_token = ""
-		refresh_token = ""
-		username = ""
-		is_admin = false
-		session_expires_at = 0
-		refresh_expires_at = 0
+		clear_auth()
 		_notify_refresh_callbacks(false)
 
 ##Notify all queued callbacks about refresh result
@@ -114,3 +148,5 @@ func clear_auth() -> void:
 	session_expires_at = 0
 	refresh_expires_at = 0
 	_refresh_callbacks.clear()
+	if FileAccess.file_exists(AUTH_SAVE_PATH):
+		DirAccess.remove_absolute(AUTH_SAVE_PATH)
