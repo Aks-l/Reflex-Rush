@@ -167,7 +167,6 @@ func country_code_to_flag(code: String) -> String:
 		flag += String.chr(base + offset)
 	
 	return flag
-
 ##Checks if the given tab contains any data, and makes an error message visible if it is
 ##@param tab: the index of the tab 0,1,2 ...
 func check_for_empty_tab(tab: int) -> void:
@@ -187,16 +186,17 @@ func check_for_empty_tab(tab: int) -> void:
 	if tab == 1:
 		next_button.visible = false
 		$BackButton.visible = false
-
 ##Sets the received text as the "error" labels text and checks if it should be visible or not
 func set_label(text: String):
 	empty_state_label.text = text
 	check_for_empty_tab(current_tab)
-
+	
 func clear():
-	cursor = 0
+	cursor = 0;
+	$BackButton.visible = false
 	clear_leaderboard()
 	load_leaderboards()
+	
 
 ##Handles a new mode being selected and reload the board
 func _on_option_button_item_selected(index: int) -> void:

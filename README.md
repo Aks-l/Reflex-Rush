@@ -1,93 +1,412 @@
-# PROG2052_H25_Grp6
+# Reflex Rush
 
+Et flerspiller reaksjonsspill for mobil inspirert av Whack-a-Mole, med sanntids matchmaking, globale ledetavler og konkurransedyktige versus-modus.
 
+## Beskrivelse
 
-## Getting started
+Reflex Rush er et tempofylt Android-spill som utfordrer spillernes reaksjonsevne gjennom korte, engasjerende økter på 1-3 minutter. Spillere trykker på fargede muldvarper som dukker opp tilfeldig på skjermen, konkurrerer om topp skorer på globale ledertavler eller møter andre spillere i flerspiller-kamper.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+Prosjektet ble utviklet som en del av emnet PROG2052 Integrasjonsprosjekt ved NTNU, og demonstrerer fullverdig mobilspillutvikling med:
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+- **Frontend**: Godot 4.5 spillklient rettet mot Android
+- **Backend**: Go 1.25 REST API og WebSocket-server
+- **Database**: PostgreSQL med brukerhåndtering, ledertavler og matchmaking
+- **Deployment**:
+  - Docker Compose orkestrering
+  - HAProxy for lastbalansering
+  - Skript for utrulling til OpenStack skyinfrastruktur
 
-## Add your files
+### Hovedfunksjoner
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+- Raskt reaksjonsspill med enkel og engasjerende spillmekanikk
+- Sanntids flerspiller matchmaking (casual og versus modus)
+- Globale ledertavler med daglige, månedlige og årlige topplister
+- Emote-system for spillerinteraksjon under kamper
+- Tilpassbare innstillinger (vanskelighetsgrad, spawn-rater, visuelle effekter)
+- Brukerstatistikk og profiler
+- Musikk og lydeffekter
+- Daglige kampgrenser (20 totalt, 10 rangerte)
+
+## Etisk Designfilosofi
+
+Reflex Rush er designet med et bevisst fokus på å ikke manipulere eller utnytte brukere, og unngår praksiser som er vanlige i moderne mobilspill. Eksempelvis *skinnerbokser* og *dark patterns*. Mer om etisk spilldesign: 
+ - [Dark Patterns in the Design of Games - Zagal, José Pablo et al. (2013)](https://files.core.ac.uk/download/pdf/301007767.pdf).
+ - [Behavioral design in video games - Trimbos Instituut: Van Rooij et al. (2021)](https://www.trimbos.nl/wp-content/uploads/2025/10/AF1965-Behavioral-design-in-video-games.pdf)
+
+**Ingen Økonomisk Insentiv:**
+- Fullstendig gratis uten inntektsmodell
+- Ingen kjøp i appen, loot boxes eller pay-to-win mekanikker
+- Ingen reklame eller datainnsamling for profitt
+- Tenkt utgitt som åpen kildekode-programvare
+- Bygget som et akademisk prosjekt uten profittmotiv
+
+**Ingen Dark Patterns eller Manipulerende Design:**
+- Ingen "energimekanismer" eller kunstige ventetimere
+- Ingen manipulerende varsler eller påminnelser
+- Ingen Skinnerboks-mekanismer
+- Ingen psykologiske triks for å maksimere spilletid eller pengebruk
+
+**Innebygd Tidsstyring:**
+- Daglig kampgrense på 20 spill totalt, hvorav 10 kan være rangerte
+- Spillknapper deaktiveres automatisk når grensene er nådd
+- Grenser hjelper brukere med å håndtere spilletiden sin uten eksterne verktøy
+- Korte 1-3 minutters økter oppmuntrer til sunne, korte spillperioder
+
+Denne tilnærmingen lar spillere nyte spillet uten bekymring for å bli manipulert eller bruke for mye tid på spilling.
+
+## Innholdsfortegnelse
+
+- [Etisk Designfilosofi](#etisk-designfilosofi)
+- [Installasjon](#installasjon)
+- [Bruk](#bruk)
+- [Arkitektur](#arkitektur)
+- [Utvikling](#utvikling)
+- [Testing](#testing)
+- [Deployment](#deployment)
+- [API-dokumentasjon](#api-dokumentasjon)
+- [Bidra](#bidra)
+- [Forfattere](#forfattere)
+- [Lisens](#lisens)
+
+## Installasjon
+
+### Forutsetninger
+
+**For Backend-utvikling:**
+- Go 1.25 eller høyere
+- Docker og Docker Compose
+- PostgreSQL (evt. Docker)
+
+**For Spillutvikling:**
+- [Godot Engine 4.5](https://godotengine.org/)
+- Android SDK (for kompilering til apk)
+
+**For Deployment:**
+- Bash-terminal (WSL på Windows)
+- OpenStack CLI-tilgang (for cloud-deployment)
+
+### Rask Start - Backend
+
+```bash
+# Last ned repositoriet
+git clone https://gitlab.stud.idi.ntnu.no/akselhw/prog2052_h25_grp6.git
+cd prog2052_h25_grp6/backend
+
+# Start alle tjenester med Docker Compose
+docker-compose up -d
+
+# Backend API tilgjengelig på http://localhost:8080
+# API-dokumentasjon på http://localhost:8080/docs
+```
+
+### Manuell Backend-oppsett
+
+```bash
+cd backend
+
+# Konfigurer databasetilkobling
+cp config/db.json.example config/db.json
+# Rediger db.json med dine PostgreSQL innstillinger
+
+# Installer avhengigheter
+go mod download
+
+# Initialiser databaseskjema
+psql -U postgres -d reflexrush -f DBSchema.sql
+
+# Kjør serveren
+go run main.go
+```
+
+### Godot-spilloppsett
+
+1. Åpne Godot Engine 4.5
+2. Importer prosjektet ved å velge `app/`-mappen
+3. Oppdater backend-tilkoblingsinnstillinger i `app/autoload/globals.gd`:
+   ```gdscript
+   var backend_ip = "http://DIN_BACKEND_IP:8080"
+   var ws_ip = "ws://DIN_BACKEND_IP:8080"
+   ```
+4. Trykk F5 for å kjøre spillet i Godot-editoren og test om backend-tilkoblingen fungerer.
+
+### Android-eksportering
+
+1. Konfigurer Android-eksporteringsinnstillinger i Godot (Export > Android)
+2. Bruk den forhåndskonfigurerte `app/export_presets.cfg`
+3. Eksporter APK fra Godot: Project > Export > Android
+
+## Bruk
+
+### Spille Spillet
+
+1. **Hovedmeny**: Opprett konto eller spill som gjest
+2. **Spillmodus**:
+   - **Solo-spill**: Øv og konkurrer på ledertavler
+   - **Versus-modus**: Sanntids 1v1-kamper med andre spillere
+3. **Spillmekanikk**: Trykk på fargede knapper før de forsvinner
+4. **Poenggivning**: Forskjellige knapper gir forskjellige poengsummer, med bonuser for raske reaksjoner og komboer
+5. **Ledertavler**: Vis globale rangeringer (daglig/månedlig/årlig)
+
+### Backend API-eksempler
+
+```bash
+# Statussjekk
+curl http://localhost:8080/health
+
+# Opprett bruker
+curl -X POST http://localhost:8080/v1/users \
+  -H "Content-Type: application/json" \
+  -d '{"username":"spiller1", "password":"sikkertpassord123", "email":"spiller@eksempel.com"}'
+
+# Hent ledetavle
+curl http://localhost:8080/v1/scores/leaderboards/daily
+
+# Vis full API-dokumentasjon
+# Åpne nettleser til http://localhost:8080/docs
+```
+
+### WebSocket Matchmaking
+
+Koble til `ws://localhost:8080/v1/ws/match` og send:
+
+```json
+{
+  "type": "queue_me",
+  "game_mode": "versus",
+  "player_id": 1
+}
+```
+
+Server svarer med kampdetaljer når motstander er funnet.
+
+## Arkitektur
+
+### Systemoversikt
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.stud.idi.ntnu.no/akselhw/prog2052_h25_grp6.git
-git branch -M main
-git push -uf origin main
+┌─────────────────┐
+│  Godot-klient   │ ←→ HTTP REST API
+│   (Android)     │ ←→ WebSocket (Matchmaking)
+└─────────────────┘
+         ↓
+┌─────────────────┐
+│   HAProxy LB    │
+└─────────────────┘
+         ↓
+┌─────────────────┐
+│   Go Backend    │
+│   (API Server)  │
+└─────────────────┘
+         ↓
+┌─────────────────┐
+│  PostgreSQL DB  │
+└─────────────────┘
 ```
 
-## Integrate with your tools
+### Mappestruktur
 
-- [ ] [Set up project integrations](https://gitlab.stud.idi.ntnu.no/akselhw/prog2052_h25_grp6/-/settings/integrations)
+```
+.
+├── app/                    # Godot-spillklient
+│   ├── autoload/          # Globale singletons (Globals, MatchContext, Settings)
+│   ├── api/               # REST API-klient (restapi.gd)
+│   ├── server/            # WebSocket-håndterer (wshandler.gd)
+│   ├── game/              # Kjernespilllogikk
+│   ├── menus/             # UI-skjermer
+│   └── moles/             # Muldvarpressurser og typer
+├── backend/               # Go backend-server
+│   ├── Handlers/          # HTTP-endepunkthåndterere
+│   ├── Models/            # Datastrukturer
+│   ├── Database/          # DB-tilkoblingshåndtering
+│   ├── matchmaking/       # Spillparingslogikk
+│   ├── config/            # Konfigurasjonsfiler
+│   └── DBSchema.sql       # Databaseskjema
+├── deploy/                # OpenStack deployment-skript
+├── testing/               # Testsuiter
+└── docs/                  # Prosjektdokumentasjon
+```
 
-## Collaborate with your team
+### Teknologistakk
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+- **Klient**: Godot 4.5 (GDScript), Android SDK
+- **Server**: Go 1.25, net/http, WebSocket (nhooyr.io/websocket)
+- **Database**: PostgreSQL 16
+- **Infrastruktur**: Docker, Docker Compose, HAProxy
+- **Cloud**: OpenStack (NTNU-infrastruktur)
 
-## Test and Deploy
+## Utvikling
 
-Use the built-in continuous integration in GitLab.
+### Backend-utvikling
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+```bash
+cd backend
 
-***
+# Formater kode
+go fmt ./...
 
-# Editing this README
+# Kjør linter
+go vet ./...
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+# Bygg binær
+go build -o reflexrush-api main.go
+```
 
-## Suggestions for a good README
+### Godot-utvikling
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+- Hovedscene: `app/game.tscn`
+- Autoloads håndterer global tilstand (`MatchContext`, `Settings`, `Globals`)
+- Bruk `res://`-protokoll for alle ressursstier
+- Følg GDScript-stilguide: `class_name` på linje 1, signaler bruker preteritum
 
-## Name
-Choose a self-explaining name for your project.
+### Databasemigrasjoner
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+Skjema er i `backend/DBSchema.sql`. Bruk endringer manuelt:
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+```bash
+psql -U postgres -d reflexrush -f DBSchema.sql
+```
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+## Testing
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+### Enhetstester (Go)
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+```bash
+cd backend
+go test ./... -cover
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+# Med detaljert output
+go test ./... -v
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+# Spesifikk mappe
+go test ./Handlers -v
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+# Tøm test-cache om nødvendig
+go clean -testcache
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+# Dekningsrapport
+go test ./... -coverprofile=coverage.out
+go tool cover -html=coverage.out
+```
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+### Integrasjonstester (Python)
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+```bash
+# Installer avhengigheter
+pip install requests
 
-## License
-For open source projects, say how it is licensed.
+# Kjør integrasjonstester
+python testing/integration_test.py http://localhost:8080
+```
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+Se [`testing/TESTING.md`](testing/TESTING.md) for omfattende testdokumentasjon.
+
+## Deployment
+
+### Lokal Deployment (Docker Compose)
+
+```bash
+cd backend
+docker-compose up -d
+
+# Vis logger
+docker-compose logs -f
+
+# Stopp tjenester
+docker-compose down
+```
+
+### OpenStack Deployment
+
+Komplett deployment til OpenStack cloud-infrastruktur:
+
+```bash
+cd deploy
+
+# Konfigurer miljø
+cp config.sh.example config.sh
+# Rediger config.sh med dine OpenStack-innstillinger
+
+# Opprett instanser
+./create-instances.sh
+
+# Første deployment
+./deploy.sh
+
+# Oppdater kjørende instanser når kodebasen endres (krever git pull for å hente siste endringer)
+./update.sh
+
+# Opprydding
+./delete-instances.sh
+```
+
+Se [`deploy/README-DEPLOYMENT.md`](deploy/README-DEPLOYMENT.md) for detaljerte deployment-instruksjoner.
+
+## API-dokumentasjon
+
+Interaktiv API-dokumentasjon er tilgjengelig når backend kjører:
+
+**Scalar UI**: http://localhost:8080/docs
+
+### Hovedendepunkter
+
+| Endepunkt | Metode | Beskrivelse |
+|----------|--------|-------------|
+| `/health` | GET | Statussjekk |
+| `/v1/users` | POST/GET/PUT/DELETE | Brukerhåndtering |
+| `/v1/scores` | POST/GET | Poenginnlevering/henting |
+| `/v1/scores/leaderboards/{period}` | GET | Globale ledertavler |
+| `/v1/ws/match` | WebSocket | Matchmaking-tilkobling |
+
+## Bidra
+
+Dette er et akademisk prosjekt utviklet for PROG2052 ved NTNU. Bidrag er ikke akseptert for øyeblikket, men du kan gjerne forke prosjektet for egen bruk. Planen er å publisere som åpen kildekode etter fullføring av kurset.
+
+### Utviklingsarbeidsflyt
+
+1. Opprett feature branch fra `main`
+2. Gjør endringer i henhold til prosjektkonvensjoner
+3. Kjør tester: `go test ./...`
+4. Send merge request med beskrivelse
+5. Få godkjenning fra teamet før merge
+
+### Kodestil
+
+- **Go**: Følg standard Go-konvensjoner (`go fmt`, `go vet`)
+- **GDScript**: Bruk `class_name`, type hints og signalnavn i preteritum
+- **Commits**: Beskrivende meldinger på engelsk
+
+## Forfattere
+
+**Gruppe 6 - Ninjareflex**
+- Utviklingsteam: PROG2052 H25 Gruppe 6
+- Kontakt: nikolos@stud.ntnu.no
+
+Utviklet som en del av Integrasjonsprosjekt (PROG2052) ved Norges teknisk-naturvitenskapelige universitet (NTNU).
+
+## Lisens
+
+Dette prosjektet er lisensiert under MIT-lisensen - se LICENSE-filen for detaljer.
+
+## Prosjektstatus
+
+**Status**: Aktiv utvikling (Akademisk prosjekt - Høst 2025)
+
+Dette prosjektet er under aktiv utvikling som en del av PROG2052-emnet. Utviklingen kan avsluttes ved slutten av det akademiske semesteret.
+
+### Veikart
+
+- [x] Kjernespillmekanikk
+- [x] Flerspiller matchmaking
+- [x] Globale ledetavler
+- [x] Docker deployment
+- [ ] Google Play Store-utgivelse
+- [ ] Avanserte spillmoduser
+- [ ] Sosiale funksjoner og vennesystem
+
+## Tilleggsdokumentasjon
+- **Testguide**: [`testing/TESTING.md`](testing/TESTING.md)
+- **Deployment-guide**: [`deploy/README-DEPLOYMENT.md`](deploy/README-DEPLOYMENT.md)
+
+---
+
+**Laget av NTNU-studenter**

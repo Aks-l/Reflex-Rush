@@ -27,6 +27,8 @@ func surrender() -> void:
 	surrender_requested.emit()
 	
 	if MatchContext.ws:
+		print("surrendering")
+		WSHandlers.end_game(MatchContext.ws, MatchContext.opponent_id)
 		MatchContext.ws.close()
 		MatchContext.ws = null
 	

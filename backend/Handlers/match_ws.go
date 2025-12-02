@@ -20,8 +20,9 @@ import (
 
 type wsIn struct {
 	// General fields
-	Type string `json:"type"`
-	Mode string `json:"game_mode,omitempty"`
+	Type     string `json:"type"`
+	PlayerID int64  `json:"player_id,omitempty"`
+	Mode     string `json:"game_mode,omitempty"`
 
 	// General multiplayer fields
 	NewScore float32 `json:"new_score,omitempty"`
@@ -139,6 +140,24 @@ func unregisterInGame(username string, c *client) {
 	opponent.Unlock()
 }
 
+// removePlayerFromGame forcefully removes a player and its opponent mapping
+func removePlayerFromGame(username string) {
+	if username == "" {
+		return
+	}
+	ingame.Lock()
+	delete(ingame.m, username)
+	ingame.Unlock()
+
+	opponent.Lock()
+	other, ok := opponent.m[username]
+	delete(opponent.m, username)
+	if ok && other != "" {
+		delete(opponent.m, other)
+	}
+	opponent.Unlock()
+}
+
 // --------- dispatcher endpoint ---------
 
 // WSMux upgrades to WS, then routes per-message by "type".
@@ -253,6 +272,10 @@ func WSMux(db *sql.DB) http.HandlerFunc {
 					})
 				}
 			case "send_click":
+				if thisUsername == "" {
+					_ = c.sendJSON(wsOut{Type: "error", Info: "not_identified"})
+					continue
+				}
 				// lookup opponent
 				opponent.Lock()
 				oppUsername, ok := opponent.m[thisUsername]
@@ -296,6 +319,80 @@ func WSMux(db *sql.DB) http.HandlerFunc {
 						EmoteID:      in.EmoteID,
 					})
 				}
+
+			case "end":
+				if thisUsername == "" {
+					_ = c.sendJSON(wsOut{Type: "error", Info: "not_identified"})
+					continue
+				}
+
+				// If this connection was tracked as in-game locally, unregister it.
+				if isInGame {
+					unregisterInGame(thisUsername, c)
+					isInGame = false
+				}
+
+				// Notify opponent if present and connected.
+				opponent.Lock()
+				oppUsername, ok := opponent.m[thisUsername]
+				opponent.Unlock()
+
+				if ok && oppUsername != "" {
+					ingame.Lock()
+					oppConn := ingame.m[oppUsername]
+					ingame.Unlock()
+					if oppConn != nil {
+						// send to caller and opponent; retry once on failure
+						if err := c.sendJSON(wsOut{Type: "ended"}); err != nil {
+							log.Printf("match_ws: failed to send ended to player %s: %v", thisUsername, err)
+							// try once more
+							_ = c.sendJSON(wsOut{Type: "ended"})
+						}
+						if err := oppConn.sendJSON(wsOut{Type: "ended"}); err != nil {
+							log.Printf("match_ws: failed to send ended to opponent %s: %v", oppUsername, err)
+							// try once more
+							_ = oppConn.sendJSON(wsOut{Type: "ended"})
+						}
+						// remove both players from in-game/opponent maps
+						removePlayerFromGame(thisUsername)
+						removePlayerFromGame(oppUsername)
+					} else {
+						// Opponent known but not connected; still acknowledge to caller.
+						if err := c.sendJSON(wsOut{Type: "ended"}); err != nil {
+							log.Printf("match_ws: failed to send ended to player %s: %v", thisUsername, err)
+						}
+						// ensure mappings are removed
+						removePlayerFromGame(thisUsername)
+						removePlayerFromGame(oppUsername)
+					}
+				} else {
+					// No opponent recorded; still acknowledge end to caller.
+					if err := c.sendJSON(wsOut{Type: "ended"}); err != nil {
+						log.Printf("match_ws: failed to send ended to player %s: %v", thisUsername, err)
+					}
+					// ensure any stale mappings for this player are removed
+					removePlayerFromGame(thisUsername)
+				}
+
+				// Always record game end in DB (best-effort). Log errors but don't crash.
+				if err := mm.EndGame(ctx, db, thisUsername); err != nil {
+					log.Printf("match_ws: EndGame failed for player %s: %v", thisUsername, err)
+				}
+
+			case "dequeue":
+				if thisUsername == "" {
+					_ = c.sendJSON(wsOut{Type: "error", Info: "not_identified"})
+					continue
+				}
+				if isWaiting {
+					unregisterWaiting(thisUsername, c)
+					isWaiting = false
+					if err := mm.Dequeue(ctx, db, thisUsername); err != nil {
+						_ = c.sendJSON(wsOut{Type: "error", Info: "dequeue_failed"})
+						return
+					}
+				}
+				_ = c.sendJSON(wsOut{Type: "dequeued"})
 
 			default:
 				_ = c.sendJSON(wsOut{Type: "error", Info: "unknown_type"})
