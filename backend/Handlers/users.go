@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	globals "backend-API/Globals"
 	models "backend-API/Models"
 	"context"
 	"database/sql"
@@ -564,5 +565,144 @@ func UserHandler(db *sql.DB) http.HandlerFunc {
 			util.LogInfo(fmt.Sprintf("UserHandler: method not allowed: %s", r.Method))
 			util.WriteJSONError(w, "method not allowed", http.StatusMethodNotAllowed)
 		}
+	}
+}
+
+// RankedLimitsResponse is the response for the ranked limits endpoint
+type RankedLimitsResponse struct {
+	RankedGamesLeft int   `json:"ranked_games_left"`
+	ResetInSeconds  int64 `json:"reset_in_seconds"`
+}
+
+// checkAndResetRankedGames checks if 24 hours have passed since last reset and resets if needed
+// Returns the current ranked_games_left after potential reset
+//
+// Params:
+//   - db: database connection
+//   - username: the username to check and reset ranked games for
+//
+// Returns:
+//   - rankedGamesLeft: the current number of ranked games left
+//   - lastReset: the time of the last reset
+//   - error: any error encountered
+//
+// Possible errors:
+//   - Failed to query user ranked data
+//   - Failed to update ranked games
+func checkAndResetRankedGames(ctx context.Context, db *sql.DB, username string) (int, time.Time, error) {
+	var rankedGamesLeft int
+	var lastReset time.Time
+
+	err := db.QueryRowContext(ctx, `
+		SELECT ranked_games_left, last_ranked_reset FROM users WHERE username = $1
+	`, username).Scan(&rankedGamesLeft, &lastReset)
+	if err != nil {
+		return 0, time.Time{}, err
+	}
+
+	if time.Since(lastReset).Hours() >= globals.LimitResetHours {
+		_, err = db.ExecContext(ctx, `
+			UPDATE users SET ranked_games_left = $1, last_ranked_reset = now() WHERE username = $2
+		`, globals.MaxRankedGamesPerDay, username)
+		if err != nil {
+			return 0, time.Time{}, err
+		}
+		return globals.MaxRankedGamesPerDay, time.Now(), nil
+	}
+
+	return rankedGamesLeft, lastReset, nil
+}
+
+// DecrementRankedGames decreases the ranked games counter for a user
+//
+// Params:
+//   - db: database connection
+//   - username: the username to decrement ranked games for
+//
+// Returns:
+//   - newCount: the new number of ranked games left after decrement
+//   - error: any error encountered
+//
+// Possible errors:
+//   - No ranked games remaining to decrement
+//   - Failed to decrement ranked games
+func DecrementRankedGames(ctx context.Context, db *sql.DB, username string) (int, error) {
+	current, _, err := checkAndResetRankedGames(ctx, db, username)
+	if err != nil {
+		return 0, err
+	}
+
+	if current <= 0 {
+		return 0, fmt.Errorf("no ranked games remaining")
+	}
+
+	var newCount int
+	err = db.QueryRowContext(ctx, `
+		UPDATE users SET ranked_games_left = ranked_games_left - 1 
+		WHERE username = $1 AND ranked_games_left > 0
+		RETURNING ranked_games_left
+	`, username).Scan(&newCount)
+	if err != nil {
+		return 0, err
+	}
+
+	return newCount, nil
+}
+
+// CanPlayRanked checks if a user has ranked games remaining
+func CanPlayRanked(ctx context.Context, db *sql.DB, username string) (bool, error) {
+	remaining, _, err := checkAndResetRankedGames(ctx, db, username)
+	if err != nil {
+		return false, err
+	}
+	return remaining > 0, nil
+}
+
+// GetRankedLimits returns the current ranked limits for the specified user.
+//
+// @Summary Get ranked game limits
+// @Description Returns the number of ranked games remaining for a user
+// @Tags users
+// @Produce json
+// @Param username path string true "Username"
+// @Success 200 {object} RankedLimitsResponse "Ranked limits data"
+// @Failure 400 {object} utilities.ErrorResponse "Missing username"
+// @Failure 404 {object} utilities.ErrorResponse "User not found"
+// @Failure 500 {object} utilities.ErrorResponse "Internal server error"
+// @Router /users/{username}/ranked-limits [get]
+func GetRankedLimits(db *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			util.WriteJSONError(w, "method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+
+		username := r.PathValue("username")
+		if username == "" {
+			util.WriteJSONError(w, "username is required", http.StatusBadRequest)
+			return
+		}
+
+		rankedLeft, lastReset, err := checkAndResetRankedGames(r.Context(), db, username)
+		if err != nil {
+			if err == sql.ErrNoRows {
+				util.WriteJSONError(w, "user not found", http.StatusNotFound)
+				return
+			}
+			util.LogError(err, "GetRankedLimits: checkAndResetRankedGames")
+			util.WriteJSONError(w, "failed to get ranked limits", http.StatusInternalServerError)
+			return
+		}
+
+		resetTime := lastReset.Add(globals.LimitResetHours * time.Hour)
+		resetInSeconds := int64(time.Until(resetTime).Seconds())
+		if resetInSeconds < 0 {
+			resetInSeconds = 0
+		}
+
+		util.WriteJSONResponse(w, RankedLimitsResponse{
+			RankedGamesLeft: rankedLeft,
+			ResetInSeconds:  resetInSeconds,
+		}, http.StatusOK)
 	}
 }

@@ -300,10 +300,24 @@ func endMatch(ctx context.Context, db *sql.DB, thisUsername, oppUsername, winner
 // Possible errors:
 //   - enqueue_failed: if enqueuing the player failed
 //   - match_failed: if retrieving a match failed
+//   - no_ranked_games: if user has no ranked games remaining
 func handleQueueMe(ctx context.Context, db *sql.DB, c *client, in wsIn, thisUsername string, isWaiting *bool) error {
 	if in.Mode != "versus" && in.Mode != "casual" {
 		_ = c.sendJSON(wsOut{Type: "error", Info: "invalid_mode"})
 		return nil
+	}
+
+	if in.Mode == "versus" {
+		canPlay, err := CanPlayRanked(ctx, db, thisUsername)
+		if err != nil {
+			log.Printf("handleQueueMe: CanPlayRanked error for %s: %v", thisUsername, err)
+			_ = c.sendJSON(wsOut{Type: "error", Info: "limit_check_failed"})
+			return err
+		}
+		if !canPlay {
+			_ = c.sendJSON(wsOut{Type: "error", Info: "no_ranked_games"})
+			return nil
+		}
 	}
 
 	registerWaiting(thisUsername, c)
@@ -325,7 +339,7 @@ func handleQueueMe(ctx context.Context, db *sql.DB, c *client, in wsIn, thisUser
 		_ = c.sendJSON(wsOut{Type: "queued"})
 	default:
 		log.Printf("GetMatch: matched %s vs %s (mode=%s)", game.Player1Username, game.Player2Username, game.Mode)
-		notifyBoth(game)
+		notifyBoth(db, game)
 	}
 	return nil
 }
@@ -498,14 +512,26 @@ func handleDequeue(ctx context.Context, db *sql.DB, c *client, thisUsername stri
 }
 
 // notifyBoth sends match_found to both players and moves them to in-game state
+// Decrements remaining games for ranked mode
 //
 // Params:
+//   - db: database connection for decrementing ranked games
 //   - g: the game information
-func notifyBoth(g *mm.Game) {
+func notifyBoth(db *sql.DB, g *mm.Game) {
 	waiting.Lock()
 	c1 := waiting.m[g.Player1Username]
 	c2 := waiting.m[g.Player2Username]
 	waiting.Unlock()
+
+	if g.Mode == "versus" {
+		ctx := context.Background()
+		if _, err := DecrementRankedGames(ctx, db, g.Player1Username); err != nil {
+			log.Printf("match_ws: failed to decrement ranked games for %s: %v", g.Player1Username, err)
+		}
+		if _, err := DecrementRankedGames(ctx, db, g.Player2Username); err != nil {
+			log.Printf("match_ws: failed to decrement ranked games for %s: %v", g.Player2Username, err)
+		}
+	}
 
 	msg := wsOut{
 		Type:            "match_found",
@@ -592,7 +618,7 @@ func WSMux(db *sql.DB) http.HandlerFunc {
 			}
 
 			Util.LogInfo(fmt.Sprintf("WebSocket: received message of type %s from %s", in.Type, thisUsername))
-			
+
 			switch in.Type {
 			case "queue_me":
 				if err := handleQueueMe(ctx, db, c, in, thisUsername, &isWaiting); err != nil {
