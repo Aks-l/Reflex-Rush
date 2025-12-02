@@ -205,14 +205,14 @@ func _on_gametimer_timeout() -> void:
 	for m in get_tree().get_nodes_in_group("spawned_moles"):
 		if is_instance_valid(m):
 			m.queue_free()
-	game_over_ui.call("show_game_over", _score_mgr.score)
 	
 	if is_multiplayer:
-		#Score tracking handled serverside
+		# Show ranked result with win/draw/loss
+		game_over_ui.call("show_game_over_ranked", _score_mgr.score, oppscore)
 		WSHandlers.end_game(MatchContext.ws)
 		MatchContext.ws = WSHandlers.close_connection(MatchContext.ws)
 	else:
-		# Only save locally for singleplayer
+		game_over_ui.call("show_game_over", _score_mgr.score)
 		local_save_game(_score_mgr.score, Globals.username)
 		send_to_leaderboard()
 
@@ -308,24 +308,35 @@ func local_save_game(score: float, name: String = "guest") -> void:
 	f.flush()
 	f.close()
 
+##Send score to online leaderboard if authenticated
 func send_to_leaderboard():
-	print("score sent")
+	if not Globals.is_authenticated():
+		print("Not logged in, skipping score submission to server")
+		return
+	
+	if Globals.username.is_empty():
+		print("Username is empty, skipping score submission")
+		return
+	
 	var mode: String = "singleplayer"
 	if is_multiplayer:
 		mode = "multiplayer"
-	#TODO: fix username
+	
 	var body = {
-		"username" : Globals.username,	 
+		"username": Globals.username,
 		"mode": mode,
 		"value": _score_mgr.score
 	}
-	http_node.payload_request(Globals.backend_ip+"/scores/",body,HTTPClient.METHOD_POST)
+	print("Sending score to server: ", body)
+	http_node.payload_request(Globals.backend_ip + "/scores/", body, HTTPClient.METHOD_POST)
 
 
-func _on_restapi_request_done(data: Variant,error: bool) -> void:
-	print(data)
-	print(error)
-	#TODO: handle putting something more here ?
+##Response handler for score submission
+func _on_restapi_request_done(data: Variant, error: bool) -> void:
+	if error:
+		print("Score submission failed: ", data)
+	else:
+		print("Score submission response: ", data)
 ##Creates pause menu if none exists, then shows it
 func _on_pause_button_pressed() -> void:
 	if _pause_menu == null:

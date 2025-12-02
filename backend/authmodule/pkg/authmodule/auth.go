@@ -19,13 +19,15 @@ type AuthModule struct {
 // Login authenticates a user and returns session and refresh tokens
 //
 // Possible errors:
-//  - ErrInvalidBody: if the request body is malformed
-//  - ErrInvalidCredentials: if the username or password is incorrect
+//   - ErrInvalidBody: if the request body is malformed
+//   - ErrInvalidCredentials: if the username or password is incorrect
+//
 // Example usage:
-//  resp, err := authModule.Login(requestBody)
+//
+//	resp, err := authModule.Login(requestBody)
 func (a *AuthModule) Login(body io.Reader) (*LoginResponse, error) {
 	var req LoginRequest
-	
+
 	if err := json.NewDecoder(body).Decode(&req); err != nil {
 		if Logger != nil {
 			Logger.Printf("Login failed: invalid request body")
@@ -89,10 +91,12 @@ func (a *AuthModule) Login(body io.Reader) (*LoginResponse, error) {
 // Refresh exchanges a valid refresh token for a new session token
 //
 // Possible errors:
-//  - ErrInvalidBody: if the request body is malformed
-//  - ErrInvalidRefresh: if the refresh token is invalid
+//   - ErrInvalidBody: if the request body is malformed
+//   - ErrInvalidRefresh: if the refresh token is invalid
+//
 // Example usage:
-//  resp, err := authModule.Refresh(requestBody)
+//
+//	resp, err := authModule.Refresh(requestBody)
 func (a *AuthModule) Refresh(body io.Reader) (*RefreshResponse, error) {
 	var req RefreshRequest
 
@@ -175,10 +179,12 @@ func (a *AuthModule) Refresh(body io.Reader) (*RefreshResponse, error) {
 // Logout invalidates both session and refresh tokens
 //
 // Possible errors:
-//  - ErrNoToken: if no session token is provided
-//  - ErrInvalidBody: if the request body is malformed
+//   - ErrNoToken: if no session token is provided
+//   - ErrInvalidBody: if the request body is malformed
+//
 // Example usage:
-//  err := authModule.Logout(sessionToken, requestBody)
+//
+//	err := authModule.Logout(sessionToken, requestBody)
 func (a *AuthModule) Logout(sessionToken string, body io.Reader) error {
 	if sessionToken == "" {
 		if Logger != nil {
@@ -227,9 +233,11 @@ func (a *AuthModule) Logout(sessionToken string, body io.Reader) error {
 // ValidateSession checks if a session token is valid and returns the session
 //
 // Possible errors:
-//  - ErrNoToken: if no session token is provided
+//   - ErrNoToken: if no session token is provided
+//
 // Example usage:
-//  session, err := authModule.ValidateSession(sessionToken)
+//
+//	session, err := authModule.ValidateSession(sessionToken)
 func (a *AuthModule) ValidateSession(token string) (*Session, error) {
 	if token == "" {
 		return nil, ErrNoToken
