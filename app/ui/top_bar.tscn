@@ -23,7 +23,6 @@ layout_mode = 3
 anchor_right = 1.0
 anchor_bottom = 0.15
 script = ExtResource("1_topbar")
-time_label_path = NodePath("")
 
 [node name="TopBarBG" type="ColorRect" parent="."]
 layout_mode = 1
