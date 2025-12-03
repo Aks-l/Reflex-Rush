@@ -51,17 +51,7 @@ func _on_quit_pressed() -> void:
 
 ##Handle Single Player button press
 func _on_single_player_button_pressed() -> void:
-	MatchLimiter.record_match(false)
-	
-	var p := load("res://game.tscn") as PackedScene
-	var game := p.instantiate()
-	if game.has_method("set_seed"):
-		game.set_seed(0)
-	game.is_multiplayer = false
-	get_tree().root.add_child(game)
-	if get_tree().current_scene:
-		get_tree().current_scene.queue_free()
-	get_tree().current_scene = game
+	get_tree().change_scene_to_file("res://menuScenes/ruleset_selector/ruleset_selector.tscn")
 
 ##Handle Multiplayer button press
 func _on_multiplayer_pressed() -> void:

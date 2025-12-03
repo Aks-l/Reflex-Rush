@@ -99,8 +99,8 @@ func _ready():
 		ruleset = _load_ruleset_from_settings()
 
 		if not ruleset:
-			ruleset = load("res://game/gameplay/rulesets/default_ruleset.tres")
-			push_warning("No ruleset assigned, using default_ruleset.tres")
+			ruleset = load("res://game/gameplay/rulesets/average_ruleset.tres")
+			push_warning("No ruleset assigned, using average_ruleset.tres")
 	
 	var ruleset_display_name = ruleset.ruleset_name if (ruleset and not ruleset.ruleset_name.is_empty()) else "Unnamed"	
 
@@ -154,10 +154,10 @@ func _load_ruleset_from_settings() -> GameplayRuleset:
 			return load("res://game/gameplay/rulesets/calm_ruleset.tres")
 		"Intense":
 			return load("res://game/gameplay/rulesets/intense_ruleset.tres")
-		"Default":
-			return load("res://game/gameplay/rulesets/default_ruleset.tres")
-		"Balanced":
-			return load("res://game/gameplay/rulesets/balanced_ruleset.tres")
+		"Average":
+			return load("res://game/gameplay/rulesets/average_ruleset.tres")
+		"Dynamic":
+			return load("res://game/gameplay/rulesets/dynamic_ruleset.tres")
 		_:
 			return null
 	
