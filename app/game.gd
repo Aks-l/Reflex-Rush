@@ -94,13 +94,13 @@ func _ready():
 		_rng.randomize()
 		_actual_seed = _rng.seed
 
-	#Load default ruleset if none assigned
-	if not ruleset:
-		ruleset = _load_ruleset_from_settings()
-
-		if not ruleset:
-			ruleset = load("res://game/gameplay/rulesets/average_ruleset.tres")
-			push_warning("No ruleset assigned, using average_ruleset.tres")
+	#Load ruleset from settings for singleplayer
+	var settings_ruleset = _load_ruleset_from_settings()
+	if settings_ruleset:
+		ruleset = settings_ruleset
+	elif not ruleset:
+		ruleset = load("res://game/gameplay/rulesets/average_ruleset.tres")
+		push_warning("No ruleset assigned, using average_ruleset.tres")
 	
 	var ruleset_display_name = ruleset.ruleset_name if (ruleset and not ruleset.ruleset_name.is_empty()) else "Unnamed"	
 
