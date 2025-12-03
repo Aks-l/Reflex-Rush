@@ -74,8 +74,8 @@ func load_leaderboards() -> void:
 		+current_mode+"&limit="+limit+"&cursor="+str(cursor))
 	await query_done
 	http_node.get_request(
-	Globals.backend_ip+"/leaderboard/"+current_period+"/?mode="+current_mode+
-	"&username="+Globals.username+"&limit="+limit+"&cursor="+str(cursor))
+		Globals.backend_ip+"/leaderboard/"+current_period+"/?mode="+current_mode+
+		"&username="+Globals.username+"&limit="+limit+"&cursor="+str(cursor))
 	check_for_empty_tab(start_tab)
 
 ##Populate the leaderboard UI with player data
@@ -92,7 +92,7 @@ func populate_leaderboard(players_data: Array[PlayerEntry],board: VBoxContainer)
 		var score_lbl: Label = entry.get_node("Score") as Label
 		var country_lbl: Label = entry.get_node("Country/CountryLabel") as Label
 
-		rank_lbl.text = str(cursor+i +1)
+		rank_lbl.text = str(cursor + i + 1)
 		name_lbl.text = player.name
 		score_lbl.text = "%.2f" % player.score
 		country_lbl.text = country_code_to_flag(player.country_code)
@@ -167,8 +167,6 @@ func country_code_to_flag(code: String) -> String:
 		flag += String.chr(base + offset)
 	
 	return flag
-	
-	
 ##Checks if the given tab contains any data, and makes an error message visible if it is
 ##@param tab: the index of the tab 0,1,2 ...
 func check_for_empty_tab(tab: int) -> void:
@@ -215,7 +213,6 @@ func _on_period_option_button_item_selected(index: int) -> void:
 		1:  current_period = "monthlyscores"
 		2:  current_period = "yearlyscores"
 	clear()
-	
 
 ##Occurs if user switches tabs
 func _on_tab_container_tab_changed(tab: int) -> void:
@@ -225,15 +222,14 @@ func _on_tab_container_tab_changed(tab: int) -> void:
 		clear()
 	check_for_empty_tab(current_tab)
 
-	
 func _on_next_button_pressed() -> void:
 	$BackButton.visible = true
-	cursor += int(limit);
+	cursor += int(limit)
 	clear_leaderboard()
 	load_leaderboards()
-	
+
 func _on_back_button_pressed() -> void:
-	cursor -= int(limit);
+	cursor -= int(limit)
 	clear_leaderboard()
 	load_leaderboards()
 	if cursor <= 0:

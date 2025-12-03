@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strconv"
 
+	globals "backend-API/Globals"
 	models "backend-API/Models"
 	util "backend-API/Utils"
 )
@@ -90,15 +91,15 @@ func parseLeaderboardParams(r *http.Request) (*models.LeaderboardParams, error) 
 		cursorVal = sql.NullInt64{Valid: false}
 	}
 
-	limit := 20 // incase limit is not set
+	limit := globals.LeaderboardDefaultLimit
 
 	if l := r.URL.Query().Get("limit"); l != "" {
 		if v, err := strconv.Atoi(l); err == nil && v > 0 {
 			limit = v
 		}
 	}
-	if limit > 100 || limit < 0 {
-		limit = 100
+	if limit > globals.LeaderboardMaxLimit || limit < 0 {
+		limit = globals.LeaderboardMaxLimit
 	}
 
 	validModes := map[string]bool{"singleplayer": true, "multiplayer": true, "custom": true}

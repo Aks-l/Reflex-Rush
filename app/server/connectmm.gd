@@ -41,9 +41,9 @@ func _process(_dt):
 	# When socket first becomes OPEN, send queue request once.
 	if st == WebSocketPeer.STATE_OPEN and not _queued_sent:
 		if mode == "casual":
-			WSHandlers.join_mm_casual(ws, MatchContext.player_id)
+			WSHandlers.join_mm_casual(ws)
 		elif mode == "ranked":
-			WSHandlers.join_mm_ranked(ws, MatchContext.player_id)
+			WSHandlers.join_mm_ranked(ws)
 		else: assert(false, "unrecognized game mode")
 		_queued_sent = true
 		status.text = "Queued. Waiting for opponent…"
@@ -75,19 +75,19 @@ func _on_ws_msg(msg):
 		"match_found":
 			var MC = MatchContext
 			MC.game_id = int(msg.get("game_id", 0))
-			var p1 = int(msg.get("player1_id", 0))
-			var p2 = int(msg.get("player2_id", 0))
-			MC.opponent_id = (p2 if MC.player_id == p1 else p1)
+			var player1_username = str(msg.get("player1_username", ""))
+			var player2_username = str(msg.get("player2_username", ""))
+			#Determine opponent username
+			MC.opponent_username = player2_username if Globals.username == player1_username else player1_username
 			MC.seed = int(msg.get("seed", 0))
 			MC.server_ip = str(msg.get("server_ip", "localhost"))
 			MC.server_port = int(msg.get("server_port", 3456))
 			MC.mode = msg.get("game_mode", "")
-			print(MC.server_ip, MC.server_port, MC.mode)
+			print("Match found! Opponent: ", MC.opponent_username, " | Server: ", MC.server_ip, ":", MC.server_port, " | Mode: ", MC.mode)
 
-			# TODO: Record ALL matches (casual + ranked) to limiter here when backend sends "mode" field
-			# var mode = str(msg.get("mode", "casual"))
-			# var is_ranked = (mode == "ranked")
-			# MatchLimiter.new().record_match(is_ranked)
+			# Record match to limiter now that match is actually found
+			var is_ranked = (MC.mode == "versus")  # versus mode is ranked, casual is not
+			MatchLimiter.record_match(is_ranked)
 
 			status.text = "Match found! Joining server…"
 			_connect_to_game_server()
@@ -96,7 +96,11 @@ func _on_ws_msg(msg):
 			_expected_close = true
 			# Let the client close AFTER processing the message.
 		"error":
-			status.text = "Matchmaking error: %s" % str(msg.get("info", ""))
+			var info = str(msg.get("info", ""))
+			if info == "no_ranked_games":
+				status.text = "No ranked games remaining today"
+			else:
+				status.text = "Matchmaking error: %s" % info
 
 func _connect_to_game_server():
 	print("Successfully connected to game server!")

@@ -9,6 +9,7 @@
 [ext_resource type="StyleBox" uid="uid://c8sbo6abdrfc" path="res://themes/button_styles/button_normal.tres" id="6_1uf0a"]
 [ext_resource type="StyleBox" path="res://themes/button_styles/button_pressed.tres" id="7_651ya"]
 [ext_resource type="StyleBox" uid="uid://kca46rqf837i" path="res://themes/Buttonflat.tres" id="8_y1cjk"]
+[ext_resource type="Theme" uid="uid://b8llt17ymeiar" path="res://themes/menuTheme.tres" id="10_rok57"]
 
 [sub_resource type="Theme" id="Theme_d4sox"]
 resource_local_to_scene = true
@@ -82,18 +83,6 @@ Button/styles/pressed = ExtResource("7_651ya")
 PopupMenu/styles/hover = ExtResource("5_rok57")
 PopupMenu/styles/panel = ExtResource("8_y1cjk")
 
-[sub_resource type="Theme" id="Theme_t7a7g"]
-resource_local_to_scene = true
-Button/colors/font_color = Color(1, 1, 1, 1)
-Button/colors/font_hover_color = Color(1, 1, 1, 1)
-Button/colors/font_pressed_color = Color(0.9, 0.9, 0.9, 1)
-Button/fonts/font = ExtResource("4_y1cjk")
-Button/styles/hover = ExtResource("5_rok57")
-Button/styles/normal = ExtResource("6_1uf0a")
-Button/styles/pressed = ExtResource("7_651ya")
-PopupMenu/styles/hover = ExtResource("5_rok57")
-PopupMenu/styles/panel = ExtResource("6_1uf0a")
-
 [node name="mainMenu" type="Control"]
 layout_direction = 4
 layout_mode = 3
@@ -110,17 +99,16 @@ pulse_intensity = 0.2
 
 [node name="VBoxContainer" type="VBoxContainer" parent="."]
 layout_mode = 1
-anchors_preset = 8
+anchors_preset = 7
 anchor_left = 0.5
-anchor_top = 0.5
+anchor_top = 1.0
 anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -160.5
-offset_top = -241.0
-offset_right = 160.5
-offset_bottom = 308.0
+anchor_bottom = 1.0
+offset_left = -168.0
+offset_top = -590.0
+offset_right = 168.0
 grow_horizontal = 2
-grow_vertical = 2
+grow_vertical = 0
 theme_override_constants/separation = 18
 
 [node name="SinglePlayerButton" parent="VBoxContainer" instance=ExtResource("2_d2nv2")]
@@ -160,11 +148,42 @@ theme = SubResource("Theme_rok57")
 text = "Stats
 "
 
-[node name="QuitButton" parent="VBoxContainer" instance=ExtResource("2_d2nv2")]
+[node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer"]
 layout_mode = 2
-theme = SubResource("Theme_t7a7g")
-text = "Quit
-"
+
+[node name="LimitLabel" type="Label" parent="VBoxContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("4_y1cjk")
+theme_override_font_sizes/font_size = 20
+text = "Total matches left today: 20
+Ranked matches left today: 10"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="AuthContainer" type="HBoxContainer" parent="VBoxContainer/VBoxContainer"]
+layout_mode = 2
+alignment = 1
+
+[node name="LoginButton" type="Button" parent="VBoxContainer/VBoxContainer/AuthContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+theme = ExtResource("10_rok57")
+text = "Sign-In"
+
+[node name="LoggedInContainer" type="HBoxContainer" parent="VBoxContainer/VBoxContainer/AuthContainer"]
+visible = false
+layout_mode = 2
+
+[node name="UsernameLabel" type="Label" parent="VBoxContainer/VBoxContainer/AuthContainer/LoggedInContainer"]
+layout_mode = 2
+text = "aaaaaaaaaa"
+
+[node name="LogoutButton" type="Button" parent="VBoxContainer/VBoxContainer/AuthContainer/LoggedInContainer"]
+layout_mode = 2
+theme = ExtResource("10_rok57")
+text = "Sign-out"
 
 [node name="TextureRect" type="TextureRect" parent="."]
 layout_mode = 1
@@ -176,31 +195,11 @@ offset_top = -10.0
 offset_right = 126.5
 offset_bottom = 158.667
 grow_horizontal = 2
+scale = Vector2(0.9954442, 1.0727273)
 mouse_filter = 2
 texture = ExtResource("4_ick24")
 expand_mode = 5
 stretch_mode = 4
-
-[node name="LimitLabel" type="Label" parent="."]
-layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -168.0
-offset_top = -59.0
-offset_right = 168.0
-offset_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 0
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_fonts/font = ExtResource("4_y1cjk")
-theme_override_font_sizes/font_size = 20
-text = "Total matches left today: 20
-Ranked matches left today: 10"
-horizontal_alignment = 1
-vertical_alignment = 1
 
 [connection signal="pressed" from="VBoxContainer/SinglePlayerButton" to="." method="_on_single_player_button_pressed"]
 [connection signal="pressed" from="VBoxContainer/GenericButton" to="." method="_on_multiplayer_pressed"]
@@ -208,4 +207,3 @@ vertical_alignment = 1
 [connection signal="pressed" from="VBoxContainer/leaderBoardButton" to="." method="_on_leader_board_pressed"]
 [connection signal="pressed" from="VBoxContainer/HowToPlayButton" to="." method="_on_how_to_play_pressed"]
 [connection signal="pressed" from="VBoxContainer/StatsButton" to="." method="_on_stats_button_pressed"]
-[connection signal="pressed" from="VBoxContainer/QuitButton" to="." method="_on_quit_pressed"]

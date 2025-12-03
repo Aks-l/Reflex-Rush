@@ -9,23 +9,23 @@ import (
 )
 
 // Adds a user to the matchmaking queue
-func Enqueue(ctx context.Context, db *sql.DB, userID int64, mode string) error {
-	_, err := db.ExecContext(ctx, "INSERT INTO matchmaking_queue (user_id, queued_at, game_mode) VALUES ($1, now(), $2)", userID, mode)
+func Enqueue(ctx context.Context, db *sql.DB, username string, mode string) error {
+	_, err := db.ExecContext(ctx, "INSERT INTO matchmaking_queue (username, queued_at, game_mode) VALUES ($1, now(), $2)", username, mode)
 	return err
 }
 
 // Removes a user from the matchmaking queue
-func Dequeue(ctx context.Context, db *sql.DB, userID int64) error {
-	_, err := db.ExecContext(ctx, "DELETE FROM matchmaking_queue WHERE user_id = $1", userID)
+func Dequeue(ctx context.Context, db *sql.DB, username string) error {
+	_, err := db.ExecContext(ctx, "DELETE FROM matchmaking_queue WHERE username = $1", username)
 	return err
 }
 
 type Game struct {
-	ID        int64
-	Player1ID int64
-	Player2ID int64
-	Seed      int64
-	Mode      string
+	ID              int64
+	Player1Username string
+	Player2Username string
+	Seed            int64
+	Mode            string
 }
 
 // matchmaking/matchmaking.go
@@ -65,7 +65,7 @@ func GetMatch(ctx context.Context, db *sql.DB) (*Game, error) {
 
 	// Step 2: lock and fetch two players for that mode.
 	rows, err := tx.QueryContext(ctx, `
-        SELECT id, user_id
+        SELECT id, username
         FROM matchmaking_queue
         WHERE game_mode = $1
         ORDER BY queued_at
@@ -78,10 +78,10 @@ func GetMatch(ctx context.Context, db *sql.DB) (*Game, error) {
 	defer rows.Close()
 
 	var ids [2]int64
-	var users [2]int64
+	var usernames [2]string
 	i := 0
 	for rows.Next() && i < 2 {
-		if err := rows.Scan(&ids[i], &users[i]); err != nil {
+		if err := rows.Scan(&ids[i], &usernames[i]); err != nil {
 			return nil, fmt.Errorf("scan: %w", err)
 		}
 		i++
@@ -101,12 +101,17 @@ func GetMatch(ctx context.Context, db *sql.DB) (*Game, error) {
 	}
 
 	seed := rand.Int63()
-	g := &Game{Player1ID: users[0], Player2ID: users[1], Seed: seed, Mode: mode.String}
+	g := &Game{
+		Player1Username: usernames[0],
+		Player2Username: usernames[1],
+		Seed:            seed,
+		Mode:            mode.String,
+	}
 	if err := tx.QueryRowContext(ctx, `
-        INSERT INTO matches (player1_id, player2_id, seed, game_mode)
+        INSERT INTO matches (player1_username, player2_username, seed, game_mode)
         VALUES ($1,$2,$3,$4)
         RETURNING id
-    `, users[0], users[1], seed, mode.String).Scan(&g.ID); err != nil {
+    `, usernames[0], usernames[1], seed, mode.String).Scan(&g.ID); err != nil {
 		return nil, fmt.Errorf("insert: %w", err)
 	}
 

@@ -4,3 +4,4 @@
 deploy/config.sh
 */*.secret
 export_presets.cfg
+.vscode/settings.json

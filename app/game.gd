@@ -186,6 +186,8 @@ func _process(_delta: float) -> void:
 					_vs.recieve_opponent_click(resp.coordx, resp.coordy, resp.timestamp)
 				if resp.type == "ended":
 					_on_gametimer_timeout()
+				if resp.type == "opponent_resigned":
+					_on_opponent_resigned()
 	if _vs and _vs.is_active() and timer:
 		var elapsed := (_game_total_time - timer.time_left)
 		_vs.play_until(elapsed)
@@ -203,14 +205,17 @@ func _on_gametimer_timeout() -> void:
 	for m in get_tree().get_nodes_in_group("spawned_moles"):
 		if is_instance_valid(m):
 			m.queue_free()
-	game_over_ui.call("show_game_over", _score_mgr.score)
-	local_save_game(_score_mgr.score,Globals.username)
-	# TODO: hardcoded
 	
-	send_to_leaderboard()
-	var winner = MatchContext.player_id if _score_mgr.score > oppscore else MatchContext.opponent_id 
-	await WSHandlers.end_game(MatchContext.ws, winner)
-	MatchContext.ws = WSHandlers.close_connection(MatchContext.ws)
+	if is_multiplayer:
+		# Show ranked result with win/draw/loss
+		game_over_ui.call("show_game_over_ranked", _score_mgr.score, oppscore)
+		WSHandlers.end_game(MatchContext.ws)
+		MatchContext.ws = WSHandlers.close_connection(MatchContext.ws)
+		send_to_leaderboard()
+	else:
+		game_over_ui.call("show_game_over", _score_mgr.score)
+		local_save_game(_score_mgr.score, Globals.username)
+		send_to_leaderboard()
 
 
 ##Called when spawn timer times out
@@ -235,7 +240,7 @@ func _on_mole_pressed(points:float) -> void:
 	print("mole pressed")
 	if MatchContext.ws:
 		print("sending msg")
-		WSHandlers.send_score(MatchContext.ws, MatchContext.player_id, _score_mgr.score)
+		WSHandlers.send_score(MatchContext.ws, _score_mgr.score)
 
 ##Called when a mole is missed (times out)
 func _on_mole_missed(mole_type: MoleType) -> void:
@@ -304,24 +309,35 @@ func local_save_game(score: float, name: String = "guest") -> void:
 	f.flush()
 	f.close()
 
+##Send score to online leaderboard if authenticated
 func send_to_leaderboard():
-	print("score sent")
+	if not Globals.is_authenticated():
+		print("Not logged in, skipping score submission to server")
+		return
+	
+	if Globals.username.is_empty():
+		print("Username is empty, skipping score submission")
+		return
+	
 	var mode: String = "singleplayer"
 	if is_multiplayer:
 		mode = "multiplayer"
-	#TODO: fix username
+	
 	var body = {
-		"username" : Globals.username,	 
+		"username": Globals.username,
 		"mode": mode,
 		"value": _score_mgr.score
 	}
-	http_node.payload_request(Globals.backend_ip+"/scores/",body,HTTPClient.METHOD_POST)
+	print("Sending score to server: ", body)
+	http_node.payload_request(Globals.backend_ip + "/scores/", body, HTTPClient.METHOD_POST)
 
 
-func _on_restapi_request_done(data: Variant,error: bool) -> void:
-	print(data)
-	print(error)
-	#TODO: handle putting something more here ?
+##Response handler for score submission
+func _on_restapi_request_done(data: Variant, error: bool) -> void:
+	if error:
+		print("Score submission failed: ", data)
+	else:
+		print("Score submission response: ", data)
 ##Creates pause menu if none exists, then shows it
 func _on_pause_button_pressed() -> void:
 	if _pause_menu == null:
@@ -402,12 +418,24 @@ func _vs_on_press(points: float, pos: Vector2) -> void:
 	_update_score_hud()
 	topbar.set_streak(_score_mgr.streak)
 	if MatchContext.ws:
-		WSHandlers.send_click(MatchContext.ws, MatchContext.player_id, _game_total_time - timer.time_left, pos)
-		WSHandlers.send_score(MatchContext.ws, MatchContext.player_id, _score_mgr.score)
+		WSHandlers.send_click(MatchContext.ws, _game_total_time - timer.time_left, pos)
+		WSHandlers.send_score(MatchContext.ws, _score_mgr.score)
 
 func _vs_on_miss(mt: MoleType) -> void:
 	_score_mgr.on_miss(mt)
 	topbar.set_streak(_score_mgr.streak)
+
+##Called when opponent resigns -> player wins by resignation
+func _on_opponent_resigned() -> void:
+	if is_instance_valid(spawn_timer):
+		spawn_timer.stop()
+	if timer:
+		timer.stop()
+	for m in get_tree().get_nodes_in_group("spawned_moles"):
+		if is_instance_valid(m):
+			m.queue_free()
+	game_over_ui.call("show_game_over_resigned", _score_mgr.score)
+	MatchContext.ws = WSHandlers.close_connection(MatchContext.ws)
 
 ## Flash the screen white briefly (for blue mole lightning effect)
 func flash_screen() -> void:

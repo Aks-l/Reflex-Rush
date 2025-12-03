@@ -19,5 +19,5 @@ func toggle_visible():
 	self.visible = !self.visible
 
 func send_emote(id: int):
-	WSHandlers.send_emote(MatchContext.ws, MatchContext.player_id, id)
+	WSHandlers.send_emote(MatchContext.ws, id)
 	self.visible = false

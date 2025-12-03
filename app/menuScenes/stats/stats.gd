@@ -21,6 +21,12 @@ signal query_done
 ##Runs a get request to get the all stats data and match history
 ##Starts a timer which changes loading message to an error message
 func _ready() -> void:
+	#Show message if not logged in
+	if Globals.username.is_empty():
+		$Panel/MarginContainer/statslabel.text = "Error: Please log in to view stats"
+		$matchpanel/matchlabel.text = "Error: Please log in to view matches"
+		return
+	
 	current_request = REQUEST_TYPE.FRIENDS
 	http_node.get_request(Globals.backend_ip+"/profile/"+Globals.username+"/friends")
 	await query_done
@@ -98,11 +104,12 @@ func _on_restapi_request_done(data: Variant, error: bool) -> void:
 					stats_label.visible = false
 					create_stats(data["stats"])
 			if data.has("matches"):
-				if data["matches"].size() == 0:
+				var matches = data["matches"]
+				if matches == null or matches.size() == 0:
 					set_labels(match_label,"Error: found no matches to display" )
 				else:
 					match_label.visible = false
-					create_matches(data["matches"])
+					create_matches(matches)
 			
 	else:
 		
