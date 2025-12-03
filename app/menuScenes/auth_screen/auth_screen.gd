@@ -15,7 +15,7 @@ extends Control
 @onready var register_confirm_input = $VBoxContainer/TabContainer/Register/VBoxContainer/register_confirm_input
 @onready var register_button = $VBoxContainer/TabContainer/Register/VBoxContainer/register_button
 @onready var register_error_label = $VBoxContainer/TabContainer/Register/VBoxContainer/register_error_label
-@onready var close_button = get_node_or_null("CloseButton")
+@onready var back_button: Button = $VBoxContainer/BackPanel/MarginContainer/BackButton
 @onready var http_node = $restapi
 
 #State, is login or register
@@ -34,11 +34,10 @@ func _ready():
 	http_node.request_done.connect(_on_request_done)
 	http_node.request_error.connect(_on_request_error)
 	
-	if close_button:
-		close_button.pressed.connect(_on_close_pressed)
+	back_button.pressed.connect(_on_back_pressed)
 
-##Handle close button press
-func _on_close_pressed() -> void:
+
+func _on_back_pressed() -> void:
 	queue_free()
 
 ##Handle login button press

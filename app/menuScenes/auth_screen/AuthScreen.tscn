@@ -41,6 +41,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 0
 theme = SubResource("Theme_wdqeh")
+theme_override_constants/separation = 0
 
 [node name="TabContainer" type="TabContainer" parent="VBoxContainer"]
 layout_mode = 2
@@ -158,5 +159,20 @@ layout_mode = 2
 [node name="register_button" type="Button" parent="VBoxContainer/TabContainer/Register/VBoxContainer"]
 layout_mode = 2
 text = "Register"
+
+[node name="BackPanel" type="PanelContainer" parent="VBoxContainer"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_em4he")
+
+[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/BackPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 50
+theme_override_constants/margin_top = 15
+theme_override_constants/margin_right = 50
+theme_override_constants/margin_bottom = 15
+
+[node name="BackButton" type="Button" parent="VBoxContainer/BackPanel/MarginContainer"]
+layout_mode = 2
+text = "Back"
 
 [node name="restapi" parent="." instance=ExtResource("2_restapi")]
