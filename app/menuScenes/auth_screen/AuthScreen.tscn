@@ -1,0 +1,162 @@
+[gd_scene load_steps=8 format=3 uid="uid://b32imtnxfdiug"]
+
+[ext_resource type="Script" uid="uid://78rolidad4k7" path="res://menuScenes/auth_screen/auth_screen.gd" id="1_wdqeh"]
+[ext_resource type="PackedScene" uid="uid://bbg04veltw3qx" path="res://api/restapi.tscn" id="2_restapi"]
+
+[sub_resource type="Theme" id="Theme_wdqeh"]
+
+[sub_resource type="Theme" id="Theme_y3was"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_em4he"]
+bg_color = Color(0.15847227, 0.15847233, 0.15847221, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_b7xwc"]
+bg_color = Color(0.15686275, 0.15686275, 0.15686275, 1)
+
+[sub_resource type="Theme" id="Theme_b7xwc"]
+
+[node name="AuthScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_wdqeh")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+custom_minimum_size = Vector2(350, 500)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+theme = SubResource("Theme_wdqeh")
+
+[node name="TabContainer" type="TabContainer" parent="VBoxContainer"]
+layout_mode = 2
+theme = SubResource("Theme_y3was")
+theme_override_constants/side_margin = 8
+theme_override_styles/panel = SubResource("StyleBoxFlat_em4he")
+theme_override_styles/tabbar_background = SubResource("StyleBoxFlat_b7xwc")
+current_tab = 0
+
+[node name="Login" type="MarginContainer" parent="VBoxContainer/TabContainer"]
+layout_mode = 2
+theme = SubResource("Theme_b7xwc")
+theme_override_constants/margin_left = 50
+theme_override_constants/margin_top = 25
+theme_override_constants/margin_right = 50
+theme_override_constants/margin_bottom = 25
+metadata/_tab_index = 0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/TabContainer/Login"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Username" type="Label" parent="VBoxContainer/TabContainer/Login/VBoxContainer"]
+layout_mode = 2
+text = "Username:"
+
+[node name="username_input" type="LineEdit" parent="VBoxContainer/TabContainer/Login/VBoxContainer"]
+layout_mode = 2
+placeholder_text = "username"
+max_length = 12
+
+[node name="Password" type="Label" parent="VBoxContainer/TabContainer/Login/VBoxContainer"]
+layout_mode = 2
+text = "Passord:"
+
+[node name="password_input" type="LineEdit" parent="VBoxContainer/TabContainer/Login/VBoxContainer"]
+layout_mode = 2
+placeholder_text = "passord"
+secret = true
+
+[node name="login_error_label" type="Label" parent="VBoxContainer/TabContainer/Login/VBoxContainer"]
+modulate = Color(1, 0, 0, 1)
+layout_mode = 2
+
+[node name="login_button" type="Button" parent="VBoxContainer/TabContainer/Login/VBoxContainer"]
+layout_mode = 2
+text = "Login"
+
+[node name="Register" type="MarginContainer" parent="VBoxContainer/TabContainer"]
+visible = false
+layout_mode = 2
+theme_override_constants/margin_left = 50
+theme_override_constants/margin_top = 25
+theme_override_constants/margin_right = 50
+theme_override_constants/margin_bottom = 25
+metadata/_tab_index = 1
+
+[node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/TabContainer/Register"]
+layout_mode = 2
+
+[node name="Username" type="Label" parent="VBoxContainer/TabContainer/Register/VBoxContainer"]
+layout_mode = 2
+text = "Username (max length 12):"
+
+[node name="register_username_input" type="LineEdit" parent="VBoxContainer/TabContainer/Register/VBoxContainer"]
+layout_mode = 2
+placeholder_text = "Username"
+max_length = 12
+
+[node name="Email" type="Label" parent="VBoxContainer/TabContainer/Register/VBoxContainer"]
+layout_mode = 2
+text = "E-mail:"
+
+[node name="register_email_input" type="LineEdit" parent="VBoxContainer/TabContainer/Register/VBoxContainer"]
+layout_mode = 2
+placeholder_text = "mail@place.com"
+
+[node name="Display Name" type="Label" parent="VBoxContainer/TabContainer/Register/VBoxContainer"]
+layout_mode = 2
+text = "Display Name (max length 12):"
+
+[node name="register_displayname_input" type="LineEdit" parent="VBoxContainer/TabContainer/Register/VBoxContainer"]
+layout_mode = 2
+placeholder_text = "DisplayName"
+max_length = 12
+
+[node name="Country Code" type="Label" parent="VBoxContainer/TabContainer/Register/VBoxContainer"]
+layout_mode = 2
+text = "Country Code (2-letter ISO):"
+
+[node name="register_country_input" type="LineEdit" parent="VBoxContainer/TabContainer/Register/VBoxContainer"]
+layout_mode = 2
+placeholder_text = "Country Code"
+max_length = 2
+
+[node name="Password" type="Label" parent="VBoxContainer/TabContainer/Register/VBoxContainer"]
+layout_mode = 2
+text = "Password:"
+
+[node name="register_password_input" type="LineEdit" parent="VBoxContainer/TabContainer/Register/VBoxContainer"]
+layout_mode = 2
+placeholder_text = "Password"
+
+[node name="Confirm Password" type="Label" parent="VBoxContainer/TabContainer/Register/VBoxContainer"]
+layout_mode = 2
+text = "Confirm Password"
+
+[node name="register_confirm_input" type="LineEdit" parent="VBoxContainer/TabContainer/Register/VBoxContainer"]
+layout_mode = 2
+placeholder_text = "Password"
+
+[node name="register_error_label" type="Label" parent="VBoxContainer/TabContainer/Register/VBoxContainer"]
+layout_mode = 2
+
+[node name="register_button" type="Button" parent="VBoxContainer/TabContainer/Register/VBoxContainer"]
+layout_mode = 2
+text = "Register"
+
+[node name="restapi" parent="." instance=ExtResource("2_restapi")]

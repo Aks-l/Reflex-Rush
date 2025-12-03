@@ -5,7 +5,7 @@ import (
 	"database/sql"
 )
 
-func EndGame(ctx context.Context, db *sql.DB, playerid int64) error {
-	_, err := db.ExecContext(ctx, "UPDATE matches SET winner_id = $1 WHERE winner_id IS NULL AND (player1_id = $1 OR player2_id = $1);", playerid)
+func EndGame(ctx context.Context, db *sql.DB, username string) error {
+	_, err := db.ExecContext(ctx, "UPDATE matches SET winner_username = $1 WHERE winner_username IS NULL AND (player1_username = $1 OR player2_username = $1);", username)
 	return err
 }

@@ -21,14 +21,14 @@ func _ready() -> void:
 
 
 ##Surrender the match, close websocket, and return to main menu
-##TODO: Handle any additional cleanup if needed and ensure match is properly terminated
+##Opponent wins when player surrenders
 func surrender() -> void:
 	_close_menu()
 	surrender_requested.emit()
 	
 	if MatchContext.ws:
 		print("surrendering")
-		WSHandlers.end_game(MatchContext.ws, MatchContext.opponent_id)
+		WSHandlers.surrender(MatchContext.ws)
 		MatchContext.ws.close()
 		MatchContext.ws = null
 	

@@ -8,6 +8,7 @@ import (
 	"database/sql"
 	"fmt"
 	"net/http"
+	"strings"
 )
 
 // ProfileHandler: returns an HTTP handler function that serves the profile endpoint.
@@ -29,11 +30,12 @@ func ProfileHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		switch r.Method {
 		case http.MethodGet:
-			if r.PathValue("friends") != "" {
+			// Check if path ends with /friends
+			if strings.HasSuffix(r.URL.Path, "/friends") {
 				getFriends(w, r, db)
-			} else {
-				getProfile(w, r, db)
+				return
 			}
+			getProfile(w, r, db)
 
 		default:
 			util.LogInfo(fmt.Sprintf("Profile: method not allowed: %s", r.Method))
@@ -125,7 +127,7 @@ func getProfile(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 	var exists bool
 	err := db.QueryRow("SELECT EXISTS(SELECT 1 FROM users WHERE username = $1)", username).Scan(&exists)
 	if err != nil {
-		util.LogError(err, fmt.Sprintf("Error checking if user exists %s: %v", username))
+		util.LogError(err, fmt.Sprintf("Error checking if user exists %s", username))
 		util.WriteJSONError(w, "internal server error", http.StatusNotFound)
 		return
 	}
@@ -162,29 +164,27 @@ func getProfile(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 	util.WriteJSONResponse(w, profile, http.StatusOK)
 }
 
-// Gets the last 10 matches the user played from the database, and returns them as a slice of Match structs.
+// Gets the last N matches the user played from the database, and returns them as a slice of Match structs.
 //
 // Possible errors:
 //   - Failed to fetch matches
 func getMatches(db *sql.DB, username string) ([]models.Match, error) {
-	query := `
+	query := fmt.Sprintf(`
 		SELECT 
 			u1.username as username1,
 			u2.username as username2,
 			COALESCE(u1.display_name, u1.username) as display_name1,
 			COALESCE(u2.display_name, u2.username) as display_name2,
 			m.game_mode,
-			m.winner_id,
-			u_current.id as current_user_id,
+			m.winner_username,
 			m.date_added
 		FROM matches m
-		JOIN users u1 ON m.player1_id = u1.id
-		JOIN users u2 ON m.player2_id = u2.id
-		JOIN users u_current ON u_current.username = $1
+		JOIN users u1 ON m.player1_username = u1.username
+		JOIN users u2 ON m.player2_username = u2.username
 		WHERE u1.username = $1 OR u2.username = $1
 		ORDER BY m.date_added DESC
-		LIMIT 10
-	`
+		LIMIT %d
+	`, globals.ProfileMatchHistoryLimit)
 
 	rows, err := db.Query(query, username)
 	if err != nil {
@@ -195,17 +195,16 @@ func getMatches(db *sql.DB, username string) ([]models.Match, error) {
 	var matches []models.Match
 	for rows.Next() {
 		var (
-			username1     string
-			username2     string
-			displayName1  string
-			displayName2  string
-			gameMode      string
-			winnerID      sql.NullInt64
-			currentUserID int64
-			dateAdded     string
+			username1      string
+			username2      string
+			displayName1   string
+			displayName2   string
+			gameMode       string
+			winnerUsername sql.NullString
+			dateAdded      string
 		)
 
-		err := rows.Scan(&username1, &username2, &displayName1, &displayName2, &gameMode, &winnerID, &currentUserID, &dateAdded)
+		err := rows.Scan(&username1, &username2, &displayName1, &displayName2, &gameMode, &winnerUsername, &dateAdded)
 		if err != nil {
 			return []models.Match{}, err
 		}
@@ -226,9 +225,9 @@ func getMatches(db *sql.DB, username string) ([]models.Match, error) {
 
 		// Determine result
 		var result = globals.NewMatchResult()
-		if !winnerID.Valid {
+		if !winnerUsername.Valid || winnerUsername.String == "" {
 			match.Result = result.UNDECIDED
-		} else if (isPlayer1 && winnerID.Int64 == currentUserID) || (!isPlayer1 && winnerID.Int64 == currentUserID) {
+		} else if winnerUsername.String == username {
 			match.Result = result.WIN
 		} else {
 			match.Result = result.LOSS
@@ -249,12 +248,22 @@ func getMatches(db *sql.DB, username string) ([]models.Match, error) {
 	return matches, nil
 }
 
-// Gets the stats for a user from the database.
+// Formats a float64 score to a string with two decimal places
+//
+// Params:
+//   - score: the score to format
+func formatScore(score float64) string {
+	return fmt.Sprintf("%.2f", score)
+}
+
+// Gets the stats for a user from the database
+//
+// Params:
+//   - db: database connection
+//   - username: the username of the user whose stats to fetch
 //
 // Possible errors:
-//   - Failed to fetch user stats
-//
-// Returns a Stats struct pointer and and possibly error
+//   - sql.ErrNoRows: if the user has no stats
 func getUserStats(db *sql.DB, username string) (*models.Stats, error) {
 	stats := &models.Stats{}
 
@@ -293,8 +302,7 @@ func getUserStats(db *sql.DB, username string) (*models.Stats, error) {
 	err = db.QueryRow(`
 		SELECT COUNT(*) 
 		FROM matches m
-		JOIN users u ON m.winner_id = u.id
-		WHERE u.username = $1
+		WHERE m.winner_username = $1
 	`, username).Scan(&stats.TotalWins)
 	if err != nil {
 		return &models.Stats{}, err
@@ -304,10 +312,10 @@ func getUserStats(db *sql.DB, username string) (*models.Stats, error) {
 	err = db.QueryRow(`
 		SELECT COUNT(*) 
 		FROM matches m
-		JOIN users u ON (m.player1_id = u.id OR m.player2_id = u.id)
-		WHERE u.username = $1
-		AND m.winner_id IS NOT NULL
-		AND m.winner_id != u.id
+		WHERE (m.player1_username = $1 OR m.player2_username = $1)
+		AND m.winner_username IS NOT NULL
+		AND m.winner_username != ''
+		AND m.winner_username != $1
 	`, username).Scan(&stats.TotalLosses)
 	if err != nil {
 		return &models.Stats{}, err

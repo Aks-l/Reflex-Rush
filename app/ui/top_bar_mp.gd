@@ -10,7 +10,14 @@ var _opp_score: float = 0.0
 func _init() -> void:
 	score_label_path = ^"HBoxContainer/ScoreBox/VBoxContainer/ScoreCounter"
 
+func _ready() -> void:
+	super._ready()
+	# Update opponent label to show username if available
+	if opp_score_label and MatchContext.opponent_username:
+		opp_score_label.text = "%s: 0" % MatchContext.opponent_username
+
 ## Update label with correct score
 func set_opp_score(_opp_score: float) -> void:
 	if opp_score_label:
-		opp_score_label.text = "Opponent: %d" % int(_opp_score)
+		var opponent_name = MatchContext.opponent_username if MatchContext.opponent_username else "Opponent"
+		opp_score_label.text = "%s: %d" % [opponent_name, int(_opp_score)]
