@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_hf7xq")
-ruleset_name = "Default"
+ruleset_name = "Average"
 base_spawn_interval = 1.2
 use_burst_pattern = true
 burst_mole_count_min = 3

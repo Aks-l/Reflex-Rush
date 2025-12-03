@@ -68,6 +68,7 @@ grow_vertical = 2
 
 [node name="MenuBackground" parent="." instance=ExtResource("4_flbjb")]
 layout_mode = 1
+pulse_intensity = 0.2
 
 [node name="PanelContainer" type="PanelContainer" parent="."]
 layout_mode = 1

@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_hf7xq")
-ruleset_name = "Default"
+ruleset_name = "Dynamic"
 base_spawn_interval = 1.0
 use_burst_pattern = true
 burst_mole_count_min = 3
