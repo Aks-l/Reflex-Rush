@@ -17,4 +17,4 @@ func _ready() -> void:
 		quit_button.pressed.connect(quit)
 
 func _on_quit() -> void:
-	get_tree().change_scene_to_file("res://menuScenes/main_menu/mainmenu.tscn")
+	get_tree().change_scene_to_file("res://scenes/menu/main_menu/mainmenu.tscn")

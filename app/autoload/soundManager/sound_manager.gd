@@ -11,10 +11,10 @@ const SFX_THUNDER_DB_ADJUST := -6.0  # Thunder effect
 @onready var sfx_player_2: AudioStreamPlayer = %SFXPlayer2  # For overlapping sounds
 
 # Preload audio streams
-var music_main_menu := preload("res://audio/music/Mole-Dance.mp3")
-var music_gameplay := preload("res://audio/music/Pixel-Rush.mp3")
-var sfx_button_click := preload("res://audio/sfx/button-click.mp3")
-var sfx_thunder := preload("res://audio/sfx/thunder-sound-effect.mp3")
+var music_main_menu := preload("res://resources/audio/music/Mole-Dance.mp3")
+var music_gameplay := preload("res://resources/audio/music/Pixel-Rush.mp3")
+var sfx_button_click := preload("res://resources/audio/sfx/button-click.mp3")
+var sfx_thunder := preload("res://resources/audio/sfx/thunder-sound-effect.mp3")
 
 var current_music: AudioStream = null
 

@@ -1,0 +1,20 @@
+[gd_scene load_steps=4 format=3 uid="uid://yssv1tagv26q"]
+
+[ext_resource type="Texture2D" uid="uid://dmre83lhig0sg" path="res://moles/moleRED.png" id="1_dmcpu"]
+[ext_resource type="Script" uid="uid://d2a84t34vrocs" path="res://scenes/entities/mole.gd" id="1_mr4gk"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fo5de"]
+size = Vector2(434.56, 428.24)
+
+[node name="Area2D" type="Area2D"]
+script = ExtResource("1_mr4gk")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.216518, 0.235849)
+texture = ExtResource("1_dmcpu")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+scale = Vector2(0.111607, 0.117925)
+shape = SubResource("RectangleShape2D_fo5de")
+
+[connection signal="input_event" from="." to="." method="_on_click_mole"]

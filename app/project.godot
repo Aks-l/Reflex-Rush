@@ -15,6 +15,10 @@ run/main_scene="uid://drpo5j6y0i36p"
 config/features=PackedStringArray("4.5", "Mobile")
 config/icon="res://images/icon.svg"
 
+[audio]
+
+buses/default_bus_layout="res://scenes/menu/settings_menu/default_bus_layout.tres"
+
 [autoload]
 
 MatchContext="*res://autoload/MatchContext.gd"

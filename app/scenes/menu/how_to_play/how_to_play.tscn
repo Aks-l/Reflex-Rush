@@ -1,0 +1,156 @@
+[gd_scene load_steps=14 format=3 uid="uid://g7t0w3c1h2la"]
+
+[ext_resource type="Script" uid="uid://c5vo4nwcl0y1r" path="res://scenes/menu/how_to_play/how_to_play.gd" id="1_j9k2m"]
+[ext_resource type="PackedScene" uid="uid://dn7b3d4uuhsug" path="res://scenes/menu/components/generic_button/generic_button.tscn" id="2_bq1fz"]
+[ext_resource type="Texture2D" uid="uid://dmre83lhig0sg" path="res://resources/moles/moleRED.png" id="3_h4r9m"]
+[ext_resource type="Texture2D" uid="uid://cqsnpohguyj81" path="res://resources/moles/moleORANGE.png" id="4_k2t7n"]
+[ext_resource type="Texture2D" uid="uid://ln7xvc7tb2m2" path="res://resources/moles/moleYELLOW.png" id="5_y8l0s"]
+[ext_resource type="Texture2D" uid="uid://dbf6df0x447rn" path="res://resources/moles/moleBLUE.png" id="6_b1u5c"]
+[ext_resource type="PackedScene" uid="uid://bq8vx3h4m5n2p" path="res://scenes/menu/components/menu_background/menu_background.tscn" id="7_3pywc"]
+[ext_resource type="FontFile" uid="uid://bbkfj5vv8dge6" path="res://themes/fonts/Orbitron-Bold.ttf" id="8_6mn11"]
+[ext_resource type="StyleBox" uid="uid://bpeb8lms7daue" path="res://resources/themes/button_styles/button_hover.tres" id="9_scbhb"]
+[ext_resource type="StyleBox" uid="uid://c8sbo6abdrfc" path="res://resources/themes/button_styles/button_normal.tres" id="10_3p1wh"]
+[ext_resource type="StyleBox" path="res://themes/button_styles/button_pressed.tres" id="11_5rf84"]
+[ext_resource type="StyleBox" uid="uid://kca46rqf837i" path="res://resources/themes/Buttonflat.tres" id="12_0cexx"]
+
+[sub_resource type="Theme" id="Theme_sdlwm"]
+resource_local_to_scene = true
+Button/colors/font_color = Color(1, 1, 1, 1)
+Button/colors/font_hover_color = Color(1, 1, 1, 1)
+Button/colors/font_pressed_color = Color(0.9, 0.9, 0.9, 1)
+Button/fonts/font = ExtResource("8_6mn11")
+Button/styles/hover = ExtResource("9_scbhb")
+Button/styles/normal = ExtResource("10_3p1wh")
+Button/styles/pressed = ExtResource("11_5rf84")
+PopupMenu/styles/hover = ExtResource("9_scbhb")
+PopupMenu/styles/panel = ExtResource("12_0cexx")
+
+[node name="HowToPlay" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_j9k2m")
+
+[node name="MenuBackground" parent="." instance=ExtResource("7_3pywc")]
+layout_mode = 1
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="MainVBox" type="VBoxContainer" parent="MarginContainer"]
+layout_mode = 2
+
+[node name="ScrollContainer" type="ScrollContainer" parent="MarginContainer/MainVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+follow_focus = true
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/MainVBox/ScrollContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="QuickStart" type="RichTextLabel" parent="MarginContainer/MainVBox/ScrollContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+bbcode_enabled = true
+text = "[font_size=26]Quick start: Hit red, orange and yellow buttons fast.[/font_size]"
+fit_content = true
+scroll_active = false
+
+[node name="QuickRow" type="HBoxContainer" parent="MarginContainer/MainVBox/ScrollContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Red" type="TextureRect" parent="MarginContainer/MainVBox/ScrollContainer/VBoxContainer/QuickRow"]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+size_flags_horizontal = 3
+texture = ExtResource("3_h4r9m")
+expand_mode = 2
+stretch_mode = 5
+
+[node name="Orange" type="TextureRect" parent="MarginContainer/MainVBox/ScrollContainer/VBoxContainer/QuickRow"]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+size_flags_horizontal = 3
+texture = ExtResource("4_k2t7n")
+expand_mode = 2
+stretch_mode = 5
+
+[node name="Yellow" type="TextureRect" parent="MarginContainer/MainVBox/ScrollContainer/VBoxContainer/QuickRow"]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+size_flags_horizontal = 3
+texture = ExtResource("5_y8l0s")
+expand_mode = 2
+stretch_mode = 5
+
+[node name="AvoidLabel" type="RichTextLabel" parent="MarginContainer/MainVBox/ScrollContainer/VBoxContainer"]
+layout_mode = 2
+bbcode_enabled = true
+text = "[font_size=26]Avoid blue buttons![/font_size]"
+fit_content = true
+scroll_active = false
+
+[node name="Blue" type="TextureRect" parent="MarginContainer/MainVBox/ScrollContainer/VBoxContainer"]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+size_flags_horizontal = 3
+texture = ExtResource("6_b1u5c")
+expand_mode = 2
+stretch_mode = 5
+
+[node name="HSeparator" type="HSeparator" parent="MarginContainer/MainVBox/ScrollContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="Details" type="RichTextLabel" parent="MarginContainer/MainVBox/ScrollContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Details: Red, orange, yellow and blue buttons give 10,7, 4 and -30 points respectively.
+
+Points decay over time, so fast reflexes really count. Buttons with high score decay faster, so they should be taken asap. 
+
+Get as many points as possible before time runs out!"
+fit_content = true
+scroll_active = false
+
+[node name="HSeparator2" type="HSeparator" parent="MarginContainer/MainVBox/ScrollContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="DailyLimits" type="RichTextLabel" parent="MarginContainer/MainVBox/ScrollContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+bbcode_enabled = true
+text = "[font_size=22]Daily Limits[/font_size]
+
+You can play up to 20 matches per day. This resets every 24 hours.
+
+In multiplayer mode, only the first 10 matches each day will be \"ranked\" - meaning they will update your leaderboard position and ELO rating. After 10 ranked matches, you can still play multiplayer, but it won't affect your ranking."
+fit_content = true
+scroll_active = false
+
+[node name="ButtonContainer" type="MarginContainer" parent="MarginContainer/MainVBox"]
+layout_mode = 2
+theme_override_constants/margin_top = 15
+
+[node name="CenterContainer" type="CenterContainer" parent="MarginContainer/MainVBox/ButtonContainer"]
+layout_mode = 2
+
+[node name="BackButton" parent="MarginContainer/MainVBox/ButtonContainer/CenterContainer" instance=ExtResource("2_bq1fz")]
+layout_mode = 2
+theme = SubResource("Theme_sdlwm")
+text = "Back"

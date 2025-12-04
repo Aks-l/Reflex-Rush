@@ -33,4 +33,4 @@ func surrender() -> void:
 		MatchContext.ws = null
 	
 	MatchContext.reset()
-	get_tree().change_scene_to_file("res://menuScenes/main_menu/mainmenu.tscn")
+	get_tree().change_scene_to_file("res://scenes/menu/main_menu/mainmenu.tscn")
