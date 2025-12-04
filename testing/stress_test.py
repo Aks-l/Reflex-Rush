@@ -333,11 +333,11 @@ class StressTest:
             self.running = False
             print("\n\nStopping virtual users...")
             
-            # Wait for tasks to complete (with timeout)
-            await asyncio.wait_for(
-                asyncio.gather(*tasks, return_exceptions=True),
-                timeout=10
-            )
+            # Wait for tasks to complete
+            for task in tasks:
+                task.cancel()
+
+            await asyncio.gather(*tasks, return_exceptions=True)
 
             # Cleanup
             await self._cleanup_test_users(session)
