@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3 uid="uid://g7t0w3c1h2la"]
+[gd_scene load_steps=13 format=3 uid="uid://g7t0w3c1h2la"]
 
 [ext_resource type="Script" uid="uid://c5vo4nwcl0y1r" path="res://scenes/menu/how_to_play/how_to_play.gd" id="1_j9k2m"]
 [ext_resource type="PackedScene" uid="uid://dn7b3d4uuhsug" path="res://scenes/menu/components/generic_button/generic_button.tscn" id="2_bq1fz"]
@@ -7,10 +7,9 @@
 [ext_resource type="Texture2D" uid="uid://ln7xvc7tb2m2" path="res://resources/moles/moleYELLOW.png" id="5_y8l0s"]
 [ext_resource type="Texture2D" uid="uid://dbf6df0x447rn" path="res://resources/moles/moleBLUE.png" id="6_b1u5c"]
 [ext_resource type="PackedScene" uid="uid://bq8vx3h4m5n2p" path="res://scenes/menu/components/menu_background/menu_background.tscn" id="7_3pywc"]
-[ext_resource type="FontFile" uid="uid://bbkfj5vv8dge6" path="res://themes/fonts/Orbitron-Bold.ttf" id="8_6mn11"]
+[ext_resource type="FontFile" uid="uid://bbkfj5vv8dge6" path="res://resources/themes/fonts/Orbitron-Bold.ttf" id="8_6mn11"]
 [ext_resource type="StyleBox" uid="uid://bpeb8lms7daue" path="res://resources/themes/button_styles/button_hover.tres" id="9_scbhb"]
 [ext_resource type="StyleBox" uid="uid://c8sbo6abdrfc" path="res://resources/themes/button_styles/button_normal.tres" id="10_3p1wh"]
-[ext_resource type="StyleBox" path="res://themes/button_styles/button_pressed.tres" id="11_5rf84"]
 [ext_resource type="StyleBox" uid="uid://kca46rqf837i" path="res://resources/themes/Buttonflat.tres" id="12_0cexx"]
 
 [sub_resource type="Theme" id="Theme_sdlwm"]
@@ -21,7 +20,7 @@ Button/colors/font_pressed_color = Color(0.9, 0.9, 0.9, 1)
 Button/fonts/font = ExtResource("8_6mn11")
 Button/styles/hover = ExtResource("9_scbhb")
 Button/styles/normal = ExtResource("10_3p1wh")
-Button/styles/pressed = ExtResource("11_5rf84")
+Button/styles/pressed = null
 PopupMenu/styles/hover = ExtResource("9_scbhb")
 PopupMenu/styles/panel = ExtResource("12_0cexx")
 

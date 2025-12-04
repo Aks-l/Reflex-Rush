@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://bq8vx3h4m5n2p" path="res://scenes/menu/components/menu_background/menu_background.tscn" id="4_flbjb"]
 [ext_resource type="StyleBox" uid="uid://bpeb8lms7daue" path="res://resources/themes/button_styles/button_hover.tres" id="5_ovndh"]
 [ext_resource type="StyleBox" uid="uid://c8sbo6abdrfc" path="res://resources/themes/button_styles/button_normal.tres" id="6_76qua"]
-[ext_resource type="StyleBox" path="res://resources/themes/button_styles/button_pressed.tres" id="7_xtpmi"]
+[ext_resource type="StyleBox" uid="uid://c7gbcof26k2xq" path="res://resources/themes/button_styles/button_pressed.tres" id="7_xtpmi"]
 [ext_resource type="StyleBox" uid="uid://kca46rqf837i" path="res://resources/themes/Buttonflat.tres" id="8_ovndh"]
 
 [sub_resource type="Theme" id="Theme_76qua"]

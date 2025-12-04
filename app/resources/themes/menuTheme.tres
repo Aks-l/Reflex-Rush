@@ -1,8 +1,8 @@
 [gd_resource type="Theme" load_steps=6 format=3 uid="uid://b8llt17ymeiar"]
 
 [ext_resource type="StyleBox" uid="uid://c8sbo6abdrfc" path="res://resources/themes/button_styles/button_normal.tres" id="1_x6qv2"]
-[ext_resource type="StyleBox" uid="uid://bpeb8lms7daue" path="res://resources\themes\button_styles\button_hover.tres" id="2_h9jci"]
-[ext_resource type="StyleBox" path="res://resources/themes/button_styles/button_pressed.tres" id="3_zepnb"]
+[ext_resource type="StyleBox" uid="uid://bpeb8lms7daue" path="res://resources/themes/button_styles/button_hover.tres" id="2_h9jci"]
+[ext_resource type="StyleBox" uid="uid://c7gbcof26k2xq" path="res://resources/themes/button_styles/button_pressed.tres" id="3_zepnb"]
 [ext_resource type="FontFile" uid="uid://bbkfj5vv8dge6" path="res://resources/themes/fonts/Orbitron-Bold.ttf" id="4_3tb1r"]
 [ext_resource type="StyleBox" uid="uid://kca46rqf837i" path="res://resources/themes/Buttonflat.tres" id="5_ad20e"]
 
