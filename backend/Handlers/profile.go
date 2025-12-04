@@ -26,6 +26,7 @@ import (
 //	@Failure 405 {object} map[string]interface{} "Method not allowed"
 //	@Failure 500 {object} map[string]interface{} "Internal server error"
 //	@Router /profile/{username} [get]
+//	@Router /profile/{username}/friends [get]
 func ProfileHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		switch r.Method {

@@ -17,7 +17,7 @@ import (
 // @description API for backend service for the game "Reflex Rush"
 // @termsOfService http://swagger.io/terms/
 
-// @contact.name Gruppe 6 - Ninjareflex
+// @contact.name Gruppe 6 - Reflex Rush
 // @contact.email nikolos@stud.ntnu.no
 
 // @license.name MIT

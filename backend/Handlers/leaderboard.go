@@ -34,6 +34,7 @@ import (
 // @Failure 405 {object} map[string]interface{} "Method not allowed"
 // @Failure 500 {object} map[string]interface{} "Database query failed"
 // @Router /leaderboard/{period} [get]
+// @Router /leaderboard [get]
 func LeaderboardHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet {
