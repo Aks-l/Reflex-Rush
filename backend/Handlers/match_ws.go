@@ -571,6 +571,16 @@ func notifyBoth(db *sql.DB, g *mm.Game) {
 //
 // Returns:
 //   - http.HandlerFunc: the WebSocket handler function
+//
+// @Summary Matchmaking WebSocket
+// @Description WebSocket endpoint for real-time matchmaking and in-game message exchange. Supports message types: queue_me, update_score, send_click, emote, surrender, end, dequeue. Requires Authorization header with valid session token.
+// @Tags websocket
+// @Accept json
+// @Produce json
+// @Param Authorization header string true "Bearer <token>"
+// @Success 101 {string} string "Switching Protocols"
+// @Failure 401 {object} map[string]string "authentication required"
+// @Router /ws/match [get]
 func WSMux(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		Util.LogInfo(fmt.Sprintf("WebSocket: new connection from %s", r.RemoteAddr))

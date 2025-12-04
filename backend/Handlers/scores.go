@@ -20,6 +20,8 @@ import (
 //   - Any other HTTP method responds with "method not allowed".
 //
 // All responses are returned as JSON with appropriate status codes.
+// This is an internal router - see individual endpoint documentation for:
+// POST /scores/, GET /scores/, GET /scores/{id}/, PUT /scores/, DELETE /scores/{id}/
 func ScoreHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		switch r.Method {
@@ -43,17 +45,19 @@ func ScoreHandler(db *sql.DB) http.HandlerFunc {
 }
 
 // CreateScore inserts a new score for a user into the scores table.
-// Expects: JSON body: {"user_id": int, "value": int}
+// Expects: JSON body: {"username": string, "mode": string, "value": float}
 // Returns: 201 Created on success, or appropriate error
 //
 // @Summary Create a new score
-// @Description Adds a new score for a user and creates entries in daily, monthly, and yearly score tables
+// @Description Adds a new score for a user and creates entries in daily, monthly, and yearly score tables. Requires authentication - user can only submit their own scores.
 // @Tags scores
 // @Accept json
 // @Produce json
-// @Param score body object{username=string,mode=string,value=int} true "Score data"
-// @Success 201 {object} map[string]string "Score created successfully"
-// @Failure 400 {object} utilities.ErrorResponse "Invalid JSON body"
+// @Param Authorization header string true "Bearer <token>"
+// @Param score body object{username=string,mode=string,value=number} true "Score data"
+// @Success 201 {object} map[string]string "Score created successfully with ID"
+// @Failure 400 {object} utilities.ErrorResponse "Invalid JSON body or missing required fields"
+// @Failure 401 {object} utilities.ErrorResponse "Authentication required"
 // @Failure 500 {object} utilities.ErrorResponse "Failed to insert score"
 // @Router /scores/ [post]
 func createScore(db *sql.DB) http.HandlerFunc {
@@ -126,14 +130,16 @@ func createScore(db *sql.DB) http.HandlerFunc {
 }
 
 // Fetches all scores from the database, returning them as JSON
-// Expects: GET request
+// Expects: GET request with valid authentication
 // Returns: 200 OK with list of scores, or appropriate error
 //
 // @Summary Get all scores
-// @Description Retrieves all scores from the database
+// @Description Retrieves all scores from the database. Requires authentication.
 // @Tags scores
 // @Produce json
+// @Param Authorization header string true "Bearer <token>"
 // @Success 200 {array} models.LeaderboardEntry "List of all scores"
+// @Failure 401 {object} utilities.ErrorResponse "Authentication required"
 // @Failure 500 {object} utilities.ErrorResponse "Internal server error"
 // @Router /scores/ [get]
 func readAllScores(db *sql.DB) http.HandlerFunc {
@@ -176,16 +182,18 @@ func readAllScores(db *sql.DB) http.HandlerFunc {
 // fetches a single Score based on received id
 // if not found returns an empty leaderboardEntry and the error
 // otherwise returns score as JSON
-// Expects: GET request with "id" path parameter
+// Expects: GET request with "id" path parameter and valid authentication
 // Returns: 200 OK with score details, or appropriate error
 //
 // @Summary Get score by ID
-// @Description Retrieves a single score by its ID
+// @Description Retrieves a single score by its ID. Requires authentication.
 // @Tags scores
 // @Produce json
+// @Param Authorization header string true "Bearer <token>"
 // @Param id path int true "Score ID"
 // @Success 200 {object} models.LeaderboardEntry "Score details"
 // @Failure 400 {object} utilities.ErrorResponse "Invalid ID parameter"
+// @Failure 401 {object} utilities.ErrorResponse "Authentication required"
 // @Failure 404 {object} utilities.ErrorResponse "Score not found"
 // @Failure 500 {object} utilities.ErrorResponse "Internal server error"
 // @Router /scores/{id}/ [get]
@@ -226,15 +234,19 @@ func readScore(db *sql.DB, idStr string) http.HandlerFunc {
 // If the score with the given ID is not found, it responds with a 404 error.
 // If the update succeeds, it responds with a success message.
 // Any JSON decoding errors or database errors are returned with appropriate HTTP status codes.
+// Requires admin authentication.
 //
 // @Summary Update a score
-// @Description Updates an existing score by ID
+// @Description Updates an existing score by ID. Requires admin authentication.
 // @Tags scores
 // @Accept json
 // @Produce json
-// @Param score body object{id=int,username=string,mode=string,value=int} true "Score update data"
+// @Param Authorization header string true "Bearer <token> - admin required"
+// @Param score body object{id=int,username=string,mode=string,value=number} true "Score update data"
 // @Success 200 {object} map[string]string "Score updated successfully"
 // @Failure 400 {object} utilities.ErrorResponse "Invalid JSON body"
+// @Failure 401 {object} utilities.ErrorResponse "Authentication required"
+// @Failure 403 {object} utilities.ErrorResponse "Admin access required"
 // @Failure 404 {object} utilities.ErrorResponse "Score not found"
 // @Failure 500 {object} utilities.ErrorResponse "Failed to update score"
 // @Router /scores/ [put]
@@ -279,18 +291,22 @@ func updateScore(db *sql.DB) http.HandlerFunc {
 }
 
 // deleteScore handles HTTP requests to delete a score from the database.
-// It expects an "id" path or query parameter specifying the score to delete.
+// It expects an "id" path parameter specifying the score to delete.
 // If the score with the given ID is not found, it responds with a 404 error.
 // On successful deletion, it responds with a success message.
 // Any errors in parsing the ID or executing the database query are returned with appropriate HTTP status codes.
+// Requires admin authentication.
 //
 // @Summary Delete a score
-// @Description Deletes a score by ID
+// @Description Deletes a score by ID. Requires admin authentication.
 // @Tags scores
 // @Produce json
+// @Param Authorization header string true "Bearer <token> - admin required"
 // @Param id path int true "Score ID"
 // @Success 200 {object} map[string]string "Score deleted successfully"
 // @Failure 400 {object} utilities.ErrorResponse "Invalid or missing ID parameter"
+// @Failure 401 {object} utilities.ErrorResponse "Authentication required"
+// @Failure 403 {object} utilities.ErrorResponse "Admin access required"
 // @Failure 404 {object} utilities.ErrorResponse "Score not found"
 // @Failure 500 {object} utilities.ErrorResponse "Internal server error"
 // @Router /scores/{id}/ [delete]
