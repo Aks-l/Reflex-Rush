@@ -53,7 +53,7 @@ API documentation: http://localhost:8080/docs
 
 ## Part 3: Android Export
 
-> 📖 **Full guide:** [Godot Exporting for Android](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_android.html)
+**Full guide:** [Godot Exporting for Android](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_android.html)
 
 ### Setup
 
@@ -75,7 +75,7 @@ API documentation: http://localhost:8080/docs
 
 ### Install on Device
 
-Enable [Developer Options & USB Debugging](https://developer.android.com/studio/debug/dev-options), then transfer APK to device and install, or use Godot's one-click deploy (Android icon in toolbar).
+Enable [Developer Options & USB Debugging](https://developer.android.com/studio/debug/dev-options), then transfer APK to device and install, or use Godots one-click deploy (Android icon in toolbar).
 
 ---
 
@@ -84,16 +84,16 @@ Enable [Developer Options & USB Debugging](https://developer.android.com/studio/
 | Scenario | `globals.gd` Configuration |
 |----------|---------------------------|
 | Local (same machine) | `http://localhost:8080/v1` |
-| Local network (phone to PC) | `http://192.168.x.x:8080/v1` (PC's IP via `ipconfig`/`ifconfig`) |
+| Local network (phone to PC) | `http://192.168.x.x:8080/v1` (PCs IP via `ipconfig`/`ifconfig`) |
 | Production | `http://YOUR_SERVER_IP/v1` |
 
-⚠️ **Re-export APK after changing `globals.gd`**
+**Re-export APK after changing `globals.gd`**
 
 ---
 
 ## Part 5: OpenStack Deployment
 
-> 📖 **Full guide:** [deploy/README-DEPLOYMENT.md](../deploy/README-DEPLOYMENT.md)
+**Full guide:** [deploy/README-DEPLOYMENT.md](../deploy/README-DEPLOYMENT.md)
 
 ```bash
 cd deploy
@@ -112,8 +112,8 @@ cp config.sh.example config.sh  # Edit with SSH key path and DB password
 
 | Problem | Solution |
 |---------|----------|
-| Docker won't start | `docker-compose logs` to check errors |
-| Can't connect from Android | Use PC's network IP, not `localhost`; check firewall |
+| Docker wont start | `docker-compose logs` to check errors |
+| Cant connect from Android | Use PC's network IP, not `localhost`; check firewall |
 | Android export fails | Verify SDK/JDK paths; delete `app/android/build/` and retry |
 | Export templates missing | Editor > Manage Export Templates > Download |
 
