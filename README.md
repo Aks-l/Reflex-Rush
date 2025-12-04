@@ -70,6 +70,15 @@ Denne tilnærmingen lar spillere nyte spillet uten bekymring for å bli manipule
 
 ## Installasjon
 
+**For fullstendig installasjonsguide, se [`docs/INSTALLATION.md`](docs/INSTALLATION.md)**
+
+Den komplette guiden dekker:
+ - Backend-oppsett (Docker og manuelt)
+ - Godot-prosjektimportering
+ - Android SDK-konfigurasjon
+ - APK-eksportering
+ - OpenStack-deployment
+
 ### Forutsetninger
 
 **For Backend-utvikling:**
@@ -405,6 +414,7 @@ Dette prosjektet er lisensiert under MIT-lisensen - se LICENSE-filen for detalje
 Dette prosjektet er under aktiv utvikling som en del av PROG2052-emnet. Utviklingen kan avsluttes ved slutten av det akademiske semesteret.
 
 ## Tilleggsdokumentasjon
+- **Installasjonsguide**: [`docs/INSTALLATION.md`](docs/INSTALLATION.md)
 - **Testguide**: [`testing/TESTING.md`](testing/TESTING.md)
 - **Deployment-guide**: [`deploy/README-DEPLOYMENT.md`](deploy/README-DEPLOYMENT.md)
 
