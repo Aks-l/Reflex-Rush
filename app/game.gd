@@ -95,14 +95,15 @@ func _ready():
 		_actual_seed = _rng.seed
 
 	#Load ruleset from settings for singleplayer
-	var settings_ruleset = _load_ruleset_from_settings()
-	if settings_ruleset:
-		ruleset = settings_ruleset
-	elif not ruleset:
-		ruleset = load("res://game/gameplay/rulesets/average_ruleset.tres")
-		push_warning("No ruleset assigned, using average_ruleset.tres")
-	
-	var ruleset_display_name = ruleset.ruleset_name if (ruleset and not ruleset.ruleset_name.is_empty()) else "Unnamed"	
+	if not multiplayer:
+		var settings_ruleset = _load_ruleset_from_settings()
+		if settings_ruleset:
+			ruleset = settings_ruleset
+		elif not ruleset:
+			ruleset = load("res://game/gameplay/rulesets/average_ruleset.tres")
+			push_warning("No ruleset assigned, using average_ruleset.tres")
+		
+		var ruleset_display_name = ruleset.ruleset_name if (ruleset and not ruleset.ruleset_name.is_empty()) else "Unnamed"	
 
 	grid_manager.spawn_area = spawn_area
 	grid_manager.initialize(ruleset.initial_grid_x, ruleset.initial_grid_y, _rng)
