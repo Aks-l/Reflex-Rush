@@ -298,6 +298,17 @@ pip install requests
 python testing/integration_test.py http://localhost:8080
 ```
 
+### Stresstester (Python)
+
+Lasttesting-verktøy som simulerer samtidige virtuelle brukere for å måle backend-ytelse under belastning.
+
+```bash
+# Installer avhengigheter
+pip install aiohttp websockets
+
+python testing/stress_test.py http://localhost:8080 --users <num_users> --duration <test_duration> --ramp <> [--ws|--verbose]
+```
+
 Se [`testing/TESTING.md`](testing/TESTING.md) for omfattende testdokumentasjon.
 
 ## Deployment
@@ -392,16 +403,6 @@ Dette prosjektet er lisensiert under MIT-lisensen - se LICENSE-filen for detalje
 **Status**: Aktiv utvikling (Akademisk prosjekt - Høst 2025)
 
 Dette prosjektet er under aktiv utvikling som en del av PROG2052-emnet. Utviklingen kan avsluttes ved slutten av det akademiske semesteret.
-
-### Veikart
-
-- [x] Kjernespillmekanikk
-- [x] Flerspiller matchmaking
-- [x] Globale ledetavler
-- [x] Docker deployment
-- [ ] Google Play Store-utgivelse
-- [ ] Avanserte spillmoduser
-- [ ] Sosiale funksjoner og vennesystem
 
 ## Tilleggsdokumentasjon
 - **Testguide**: [`testing/TESTING.md`](testing/TESTING.md)
