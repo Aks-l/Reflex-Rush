@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MoleType" load_steps=4 format=3 uid="uid://c5tfj3qlav21h"]
+
+[ext_resource type="Script" uid="uid://eu8f2f08lxm" path="res://resources/moles/MoleType.gd" id="1_abwuw"]
+[ext_resource type="Texture2D" uid="uid://ln7xvc7tb2m2" path="res://resources/moles/moleYELLOW.png" id="2_3uvy5"]
+[ext_resource type="Script" uid="uid://68uldy68xcp5" path="res://scripts/gameplay/scoring/LinearTimeFractionScoring.gd" id="3_score"]
+
+[resource]
+script = ExtResource("1_abwuw")
+texture = ExtResource("2_3uvy5")
+points = 4
+lifetime = 4.0
+scoring = ExtResource("3_score")
+metadata/_custom_type_script = "uid://eu8f2f08lxm"

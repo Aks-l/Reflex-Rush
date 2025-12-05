@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MoleType" load_steps=3 format=3 uid="uid://c7h1w82albipf"]
+
+[ext_resource type="Script" uid="uid://eu8f2f08lxm" path="res://resources/moles/MoleType.gd" id="1_he88k"]
+[ext_resource type="Texture2D" uid="uid://dbf6df0x447rn" path="res://resources/moles/moleBLUE.png" id="2_c2q10"]
+
+[resource]
+script = ExtResource("1_he88k")
+texture = ExtResource("2_c2q10")
+points = -30
+lifetime = 3.0
+metadata/_custom_type_script = "uid://eu8f2f08lxm"

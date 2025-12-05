@@ -303,16 +303,18 @@ func validateID(id string) (int64, error) {
 }
 
 // Gets a single user by ID
-// Expects: GET request with "id" path parameter
+// Expects: GET request with "id" query parameter and valid authentication
 // Returns: 200 OK with user details, or appropriate error
 //
 // @Summary Get user by ID
-// @Description Retrieves user information by user ID
+// @Description Retrieves user information by user ID. Requires authentication.
 // @Tags users
 // @Produce json
+// @Param Authorization header string true "Bearer <token>"
 // @Param id query int true "User ID"
 // @Success 200 {object} models.User "User data"
 // @Failure 400 {object} utilities.ErrorResponse "Invalid or missing user ID"
+// @Failure 401 {object} utilities.ErrorResponse "Authentication required"
 // @Failure 404 {object} utilities.ErrorResponse "User not found"
 // @Failure 500 {object} utilities.ErrorResponse "Internal server error"
 // @Router /users [get]
@@ -416,16 +418,19 @@ func postUserHandlerWithExecutor(db DBExecutor) http.HandlerFunc {
 }
 
 // Deletes a user by ID
-// Expects: DELETE request with "id" query parameter
+// Expects: DELETE request with "id" query parameter and admin authentication
 // Returns: 200 OK on success, or appropriate error
 //
 // @Summary Delete a user
-// @Description Removes a user from the system by user ID
+// @Description Removes a user from the system by user ID. Requires admin authentication.
 // @Tags users
 // @Produce json
+// @Param Authorization header string true "Bearer <token> - admin required"
 // @Param id query int true "User ID"
 // @Success 200 {object} map[string]string "User deleted successfully"
 // @Failure 400 {object} utilities.ErrorResponse "Invalid or missing user ID"
+// @Failure 401 {object} utilities.ErrorResponse "Authentication required"
+// @Failure 403 {object} utilities.ErrorResponse "Admin access required"
 // @Failure 404 {object} utilities.ErrorResponse "User not found"
 // @Failure 500 {object} utilities.ErrorResponse "Internal server error"
 // @Router /users [delete]
@@ -469,17 +474,21 @@ func deleteUserHandlerWithExecutor(db DBExecutor) http.HandlerFunc {
 
 // Updates user fields based on provided data
 // Expects: PUT request with "id" query parameter and update data in JSON body
+// Requires admin authentication
 // Returns: 200 OK with updated user details, or appropriate error
 //
 // @Summary Update user information
-// @Description Updates user fields based on provided data
+// @Description Updates user fields based on provided data. Requires admin authentication.
 // @Tags users
 // @Accept json
 // @Produce json
+// @Param Authorization header string true "Bearer <token> - admin required"
 // @Param id query int true "User ID"
 // @Param updates body models.UserDataStruct true "Fields to update"
 // @Success 200 {object} models.User "Updated user data"
 // @Failure 400 {object} utilities.ErrorResponse "Invalid request body, missing ID, or validation error"
+// @Failure 401 {object} utilities.ErrorResponse "Authentication required"
+// @Failure 403 {object} utilities.ErrorResponse "Admin access required"
 // @Failure 404 {object} utilities.ErrorResponse "User not found"
 // @Failure 409 {object} utilities.ErrorResponse "Email or username already exists"
 // @Failure 500 {object} utilities.ErrorResponse "Internal server error"
@@ -550,17 +559,21 @@ func putUserHandlerWithExecutor(db DBExecutor) http.HandlerFunc {
 
 // Updates user fields based on provided data
 // Expects: PATCH request with "id" query parameter and update data in JSON body
+// Requires admin authentication
 // Returns: 200 OK with updated user details, or appropriate error
 //
 // @Summary Update user information (partial)
-// @Description Updates user fields based on provided data (partial update supported)
+// @Description Updates user fields based on provided data (partial update supported). Requires admin authentication.
 // @Tags users
 // @Accept json
 // @Produce json
+// @Param Authorization header string true "Bearer <token> - admin required"
 // @Param id query int true "User ID"
 // @Param updates body models.UserDataStruct true "Fields to update"
 // @Success 200 {object} models.User "Updated user data"
 // @Failure 400 {object} utilities.ErrorResponse "Invalid request body, missing ID, or validation error"
+// @Failure 401 {object} utilities.ErrorResponse "Authentication required"
+// @Failure 403 {object} utilities.ErrorResponse "Admin access required"
 // @Failure 404 {object} utilities.ErrorResponse "User not found"
 // @Failure 409 {object} utilities.ErrorResponse "Email or username already exists"
 // @Failure 500 {object} utilities.ErrorResponse "Internal server error"
@@ -579,6 +592,8 @@ func patchUserHandlerWithExecutor(db DBExecutor) http.HandlerFunc {
 
 // UserHandler routes HTTP requests for user-related operations based on the request method.
 // All responses are returned as JSON with appropriate status codes.
+// This is an internal router - see individual endpoint documentation for:
+// GET /users?id=, POST /users, PUT /users?id=, PATCH /users?id=, DELETE /users?id=
 func UserHandler(db *sql.DB) http.HandlerFunc {
 	dbExec := &SQLDBAdapter{DB: db}
 	return UserHandlerWithExecutor(dbExec)
@@ -696,15 +711,19 @@ func CanPlayRanked(ctx context.Context, db *sql.DB, username string) (bool, erro
 }
 
 // GetRankedLimits returns the current ranked limits for the specified user.
+// Requires authentication.
 //
 // @Summary Get ranked game limits
-// @Description Returns the number of ranked games remaining for a user
+// @Description Returns the number of ranked games remaining for a user. Requires authentication.
 // @Tags users
 // @Produce json
+// @Param Authorization header string true "Bearer <token>"
 // @Param username path string true "Username"
 // @Success 200 {object} RankedLimitsResponse "Ranked limits data"
 // @Failure 400 {object} utilities.ErrorResponse "Missing username"
+// @Failure 401 {object} utilities.ErrorResponse "Authentication required"
 // @Failure 404 {object} utilities.ErrorResponse "User not found"
+// @Failure 405 {object} utilities.ErrorResponse "Method not allowed"
 // @Failure 500 {object} utilities.ErrorResponse "Internal server error"
 // @Router /users/{username}/ranked-limits [get]
 func GetRankedLimits(db *sql.DB) http.HandlerFunc {

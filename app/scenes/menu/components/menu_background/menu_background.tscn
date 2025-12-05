@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3 uid="uid://bq8vx3h4m5n2p"]
+
+[ext_resource type="Script" uid="uid://dvcvievm6are5" path="res://scenes/menu/components/menu_background/animated_menu_background.gd" id="1_ha9wt"]
+
+[node name="MenuBackground" type="ColorRect"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_ha9wt")
+pulse_intensity = 0.1

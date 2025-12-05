@@ -19,8 +19,8 @@ KEY_NAME="managerIP"
 FLOATING_NETWORK="ntnu-internal"
 
 #Flavors
-DB_FLAVOR="gx1.2c2r"
-API_FLAVOR="gx1.2c2r"
+DB_FLAVOR="gx3.6c8r"
+API_FLAVOR="gx3.6c8r"
 LB_FLAVOR="gx1.1c1r"
 
 #Security groups

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="GameplayRuleset" load_steps=2 format=3 uid="uid://bjhb71lxugwgv"]
+
+[ext_resource type="Script" uid="uid://cu1f51sbq3vkf" path="res://scripts/gameplay/rulesets/gameplay_ruleset.gd" id="1_hf7xq"]
+
+[resource]
+script = ExtResource("1_hf7xq")
+ruleset_name = "Dynamic"
+base_spawn_interval = 1.0
+use_burst_pattern = true
+burst_mole_count_min = 3
+burst_mole_count_max = 6
+burst_spawn_delay = 0.01
+burst_probability = 0.15
+lull_duration_min = 2
+lull_duration_max = 2.5
+lull_probability = 0.0
+use_dynamic_lull_probability = true
+lull_max_probability = 0.35
+lull_moles_for_max = 7
+lull_curve_exponent = 2.0
+normal_spawn_variance = 0.4 
+use_difficulty_progression = true
+difficulty_increase_interval = 20.0
+spawn_interval_reduction_per_step = 0.95
+min_spawn_interval = 0.30
+max_simultaneous_moles = 10
+use_grid_scaling = true
+initial_grid_x = 3
+initial_grid_y = 5
+grid_expansion_stages = Array[Dictionary]([{
+"grid_x": 4,
+"grid_y": 6,
+"time": 30.0
+}])
+match_duration_sec = 60.0
