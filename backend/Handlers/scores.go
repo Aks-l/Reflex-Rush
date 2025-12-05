@@ -23,6 +23,14 @@ import (
 // This is an internal router - see individual endpoint documentation for:
 // POST /scores/, GET /scores/, GET /scores/{id}/, PUT /scores/, DELETE /scores/{id}/
 func ScoreHandler(db *sql.DB) http.HandlerFunc {
+	// Wrap the *sql.DB in an adapter to satisfy the DBExecutor interface
+	dbExec := &SQLDBAdapter{DB: db}
+	return ScoreHandlerWithExecutor(dbExec)
+}
+
+// ScoreHandlerWithExecutor is the testable version that accepts a DBExecutor interface.
+// This allows dependency injection of mock databases for testing.
+func ScoreHandlerWithExecutor(db DBExecutor) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		switch r.Method {
 		case http.MethodPost:
@@ -60,7 +68,7 @@ func ScoreHandler(db *sql.DB) http.HandlerFunc {
 // @Failure 401 {object} utilities.ErrorResponse "Authentication required"
 // @Failure 500 {object} utilities.ErrorResponse "Failed to insert score"
 // @Router /scores/ [post]
-func createScore(db *sql.DB) http.HandlerFunc {
+func createScore(db DBExecutor) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		switch r.Method {
 		case http.MethodPost:
@@ -142,7 +150,7 @@ func createScore(db *sql.DB) http.HandlerFunc {
 // @Failure 401 {object} utilities.ErrorResponse "Authentication required"
 // @Failure 500 {object} utilities.ErrorResponse "Internal server error"
 // @Router /scores/ [get]
-func readAllScores(db *sql.DB) http.HandlerFunc {
+func readAllScores(db DBExecutor) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		rows, err := db.QueryContext(r.Context(),
 			`SELECT s.value, s.mode, COALESCE(u.display_name, s.username) as display_name 
@@ -197,7 +205,7 @@ func readAllScores(db *sql.DB) http.HandlerFunc {
 // @Failure 404 {object} utilities.ErrorResponse "Score not found"
 // @Failure 500 {object} utilities.ErrorResponse "Internal server error"
 // @Router /scores/{id}/ [get]
-func readScore(db *sql.DB, idStr string) http.HandlerFunc {
+func readScore(db DBExecutor, idStr string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Expecting ?id=123
 
@@ -250,7 +258,7 @@ func readScore(db *sql.DB, idStr string) http.HandlerFunc {
 // @Failure 404 {object} utilities.ErrorResponse "Score not found"
 // @Failure 500 {object} utilities.ErrorResponse "Failed to update score"
 // @Router /scores/ [put]
-func updateScore(db *sql.DB) http.HandlerFunc {
+func updateScore(db DBExecutor) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
 			Id       int     `json:"id"`
@@ -310,7 +318,7 @@ func updateScore(db *sql.DB) http.HandlerFunc {
 // @Failure 404 {object} utilities.ErrorResponse "Score not found"
 // @Failure 500 {object} utilities.ErrorResponse "Internal server error"
 // @Router /scores/{id}/ [delete]
-func deleteScore(db *sql.DB) http.HandlerFunc {
+func deleteScore(db DBExecutor) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Expecting ?id=123
 		idStr := r.PathValue("id")

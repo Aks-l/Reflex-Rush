@@ -68,6 +68,20 @@ func GetUserFromContext(r *http.Request) (username string, isAdmin bool, ok bool
 	return username, isAdmin, ok1 && ok2
 }
 
+// Returns a new context with the user info set
+// Parameters:
+//   - ctx: existing context
+//   - username: username to set
+//   - isAdmin: admin status to set
+//
+// Returns:
+//   - context.Context: new context with user info
+func SetUserInContext(ctx context.Context, username string, isAdmin bool) context.Context {
+	ctx = context.WithValue(ctx, usernameKey, username)
+	ctx = context.WithValue(ctx, isAdminKey, isAdmin)
+	return ctx
+}
+
 // GetAuthError returns auth error from context
 func GetAuthError(r *http.Request) (error, bool) {
 	err, ok := r.Context().Value(authErrorKey).(error)

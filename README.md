@@ -70,6 +70,15 @@ Denne tilnærmingen lar spillere nyte spillet uten bekymring for å bli manipule
 
 ## Installasjon
 
+**For fullstendig installasjonsguide, se [`docs/INSTALLATION.md`](docs/INSTALLATION.md)**
+
+Den komplette guiden dekker:
+ - Backend-oppsett (Docker og manuelt)
+ - Godot-prosjektimportering
+ - Android SDK-konfigurasjon
+ - APK-eksportering
+ - OpenStack-deployment
+
 ### Forutsetninger
 
 **For Backend-utvikling:**
@@ -298,6 +307,17 @@ pip install requests
 python testing/integration_test.py http://localhost:8080
 ```
 
+### Stresstester (Python)
+
+Lasttesting-verktøy som simulerer samtidige virtuelle brukere for å måle backend-ytelse under belastning.
+
+```bash
+# Installer avhengigheter
+pip install aiohttp websockets
+
+python testing/stress_test.py http://localhost:8080 --users <num_users> --duration <test_duration> --ramp <> [--ws|--verbose]
+```
+
 Se [`testing/TESTING.md`](testing/TESTING.md) for omfattende testdokumentasjon.
 
 ## Deployment
@@ -393,17 +413,8 @@ Dette prosjektet er lisensiert under MIT-lisensen - se LICENSE-filen for detalje
 
 Dette prosjektet er under aktiv utvikling som en del av PROG2052-emnet. Utviklingen kan avsluttes ved slutten av det akademiske semesteret.
 
-### Veikart
-
-- [x] Kjernespillmekanikk
-- [x] Flerspiller matchmaking
-- [x] Globale ledetavler
-- [x] Docker deployment
-- [ ] Google Play Store-utgivelse
-- [ ] Avanserte spillmoduser
-- [ ] Sosiale funksjoner og vennesystem
-
 ## Tilleggsdokumentasjon
+- **Installasjonsguide**: [`docs/INSTALLATION.md`](docs/INSTALLATION.md)
 - **Testguide**: [`testing/TESTING.md`](testing/TESTING.md)
 - **Deployment-guide**: [`deploy/README-DEPLOYMENT.md`](deploy/README-DEPLOYMENT.md)
 

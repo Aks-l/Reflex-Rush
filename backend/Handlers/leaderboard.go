@@ -3,7 +3,6 @@ package handlers
 import (
 	"database/sql"
 	"fmt"
-	"log"
 	"net/http"
 	"strconv"
 
@@ -47,7 +46,7 @@ func LeaderboardHandler(db *sql.DB) http.HandlerFunc {
 		params, err := parseLeaderboardParams(r)
 		if err != nil {
 			util.WriteJSONError(w, err.Error(), http.StatusBadRequest)
-			log.Println("param parse error:", err)
+			util.LogError(err, "param parse error:")
 			return
 		}
 
@@ -55,7 +54,7 @@ func LeaderboardHandler(db *sql.DB) http.HandlerFunc {
 		results, err := getLeaderboard(db, params.Period, params.Mode, params.Limit, params.Cursor, params.Username)
 		if err != nil {
 			util.WriteJSONError(w, "db query failed", http.StatusInternalServerError)
-			log.Println("db error:", err)
+			util.LogError(err, "db error:")
 			return
 		}
 
