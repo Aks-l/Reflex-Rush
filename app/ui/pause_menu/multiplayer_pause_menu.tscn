@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3 uid="uid://bw7xj8k2q3m5p"]
 
 [ext_resource type="Script" path="res://ui/pause_menu/multiplayer_pause_menu.gd" id="1_3j6wb"]
-[ext_resource type="Theme" uid="uid://b8llt17ymeiar" path="res://themes/menuTheme.tres" id="2_6w6j8"]
+[ext_resource type="Theme" uid="uid://b8llt17ymeiar" path="res://resources/themes/hovered.tres" id="2_6w6j8"]
 
 [node name="MultiplayerPauseMenu" type="Control"]
 process_mode = 3

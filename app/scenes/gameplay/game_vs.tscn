@@ -1,0 +1,56 @@
+[gd_scene load_steps=13 format=3 uid="uid://b5tfh7u7hibgj"]
+
+[ext_resource type="Script" uid="uid://nmuwcyae7krb" path="res://scenes/gameplay/game.gd" id="1_pysyg"]
+[ext_resource type="Script" uid="uid://eu8f2f08lxm" path="res://resources/moles/MoleType.gd" id="3_toklj"]
+[ext_resource type="Resource" uid="uid://c7h1w82albipf" path="res://resources/moles/moleBLUE.tres" id="4_71toa"]
+[ext_resource type="Resource" uid="uid://dtc1oijkw5td8" path="res://resources/moles/moleRED.tres" id="5_y6haf"]
+[ext_resource type="PackedScene" uid="uid://yssv1tagv26q" path="res://scenes/entities/mole.tscn" id="6_pysyg"]
+[ext_resource type="Resource" uid="uid://c5tfj3qlav21h" path="res://resources/moles/moleYELLOW.tres" id="6_s0siy"]
+[ext_resource type="Resource" uid="uid://dav2m1nq7s0e3" path="res://resources/moles/moleORANGE.tres" id="7_rvjlr"]
+[ext_resource type="Script" uid="uid://dxlod3sywwxcd" path="res://scripts/gameplay/managers/grid_manager.gd" id="9_4hy6y"]
+[ext_resource type="Script" uid="uid://ctljjm0brs4yi" path="res://scripts/gameplay/managers/spawn_controller.gd" id="10_4b0gv"]
+[ext_resource type="Resource" uid="uid://c3a5tn3ir8tx4" path="res://scripts/gameplay/rulesets/intense_ruleset.tres" id="11_x37o0"]
+[ext_resource type="Script" uid="uid://c71hxw06too1m" path="res://scripts/gameplay/managers/mole_spawner.gd" id="12_ddj1a"]
+[ext_resource type="PackedScene" uid="uid://cgxv3nd508sfq" path="res://scenes/gameOver/gameOver.tscn" id="13_yss04"]
+
+[node name="Game2" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_pysyg")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="GridManager" type="Node" parent="."]
+script = ExtResource("9_4hy6y")
+
+[node name="SpawnController" type="Node" parent="."]
+script = ExtResource("10_4b0gv")
+ruleset = ExtResource("11_x37o0")
+
+[node name="MoleSpawner" type="Node" parent="."]
+script = ExtResource("12_ddj1a")
+mole_scene = ExtResource("6_pysyg")
+possible_moles = Array[ExtResource("3_toklj")]([ExtResource("4_71toa"), ExtResource("5_y6haf"), ExtResource("6_s0siy"), ExtResource("7_rvjlr")])
+
+[node name="GlobalTimer" type="Timer" parent="."]
+wait_time = 120.0
+one_shot = true
+autostart = true
+
+[node name="GameOver" parent="." instance=ExtResource("13_yss04")]
+layout_mode = 1
+
+[connection signal="timeout" from="GlobalTimer" to="." method="_on_gametimer_timeout"]

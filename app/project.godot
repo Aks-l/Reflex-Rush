@@ -15,15 +15,19 @@ run/main_scene="uid://drpo5j6y0i36p"
 config/features=PackedStringArray("4.5", "Mobile")
 config/icon="res://images/icon.svg"
 
+[audio]
+
+buses/default_bus_layout="res://scenes/menu/settings_menu/default_bus_layout.tres"
+
 [autoload]
 
 MatchContext="*res://autoload/MatchContext.gd"
 Settings="*res://autoload/settings.gd"
-UIManager="*res://ui/ui_manager/ui_manager.tscn"
 EmoteHandler="*res://ui/emote_manager/EmoteHandler.gd"
 Globals="*res://autoload/globals.gd"
 MatchLimiter="*res://autoload/match_limiter.gd"
-SoundManager="*res://game/soundManager/sound_manager.tscn"
+SoundManager="*res://autoload/soundManager/sound_manager.tscn"
+UiManager="*res://autoload/ui_manager/ui_manager.tscn"
 
 [display]
 

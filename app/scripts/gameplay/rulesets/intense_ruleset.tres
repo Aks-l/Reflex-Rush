@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="GameplayRuleset" load_steps=2 format=3 uid="uid://c3a5tn3ir8tx4"]
+
+[ext_resource type="Script" uid="uid://cu1f51sbq3vkf" path="res://scripts/gameplay/rulesets/gameplay_ruleset.gd" id="1_p2vwt"]
+
+[resource]
+script = ExtResource("1_p2vwt")
+ruleset_name = "Intense"
+base_spawn_interval = 0.9
+burst_mole_count_min = 4
+burst_mole_count_max = 12
+burst_spawn_delay = 0.1
+burst_probability = 0.35
+lull_duration_min = 1.5
+lull_duration_max = 3.0
+lull_probability = 0.1
+normal_spawn_variance = 0.5
+difficulty_increase_interval = 15.0
+spawn_interval_reduction_per_step = 0.8
+min_spawn_interval = 0.2
+max_simultaneous_moles = 10
+initial_grid_y = 6
+grid_expansion_stages = Array[Dictionary]([{
+"grid_x": 5,
+"grid_y": 8,
+"time": 40.0
+}, {
+"grid_x": 6,
+"grid_y": 10,
+"time": 70.0
+}, {
+"grid_x": 7,
+"grid_y": 11,
+"time": 100.0
+}])
